@@ -2013,7 +2013,7 @@ function drawTentacles(x, kind = "whip", color = "#adb5bd") {
   }));
   x.restore();
 }
-const SIZES={"War Machine": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-20, -8, 8, 14, 12]}, "Thanos": {"l": [-12, 6, 10, 22, 2], "t": [-14, -14, 28, 22], "a": [-22, -8, 8, 16, 14], "h": [0, -28, 12]}, "Luke Cage": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Magneto": {"l": [-10, 6, 8, 18, 2]}, "Venom": {"l": [-11, 6, 9, 20, 2], "t": [-13, -14, 26, 22], "a": [-18, -8, 6, 14, 12], "h": [0, -26, 11]}, "Carnage": {"l": [-11, 6, 9, 20, 2], "t": [-13, -14, 26, 22], "a": [-18, -8, 6, 14, 12], "h": [0, -26, 11]}, "Kingpin": {"l": [-12, 6, 10, 20, 2], "t": [-14, -14, 28, 22], "a": [-22, -8, 8, 16, 14], "h": [0, -28, 12]}, "Apocalypse": {"h": [0, -25, 10.5]}, "Rhino": {"l": [-12, 4, 10, 22, 2], "t": [-14, -16, 28, 22], "a": [-22, -10, 8, 16, 14], "h": [0, -28, 12]}, "Lizard": {"b": ["drawTail", "thick", "#40c057"]}, "Scorpion": {"b": ["drawTail", "sting", "#ffd43b"]}, "Morbius": {"h": [0, -25, 10.5]}, "Tombstone": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Omega Red": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12], "b": ["drawTentacles", "whip", "#ced4da"]}, "Cull Obsidian": {"l": [-14, 4, 12, 24, 2], "t": [-16, -16, 32, 22], "a": [-26, -10, 10, 18, 16], "h": [0, -30, 13]}, "Absorbing Man": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Titania": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Surtur": {"l": [-14, 4, 12, 24, 2], "t": [-16, -16, 32, 22], "a": [-24, -10, 8, 16, 16], "h": [0, -30, 13]}, "Iron Monger": {"l": [-13, 4, 11, 22, 2], "t": [-15, -16, 30, 22], "a": [-24, -10, 9, 18, 15], "h": [0, -28, 12]}, "Executioner": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Destroyer": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}};
+const SIZES={"War Machine": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-20, -8, 8, 14, 12]}, "Thanos": {"l": [-12, 6, 10, 22, 2], "t": [-14, -14, 28, 22], "a": [-22, -8, 8, 16, 14], "h": [0, -28, 12]}, "Luke Cage": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Magneto": {"l": [-10, 6, 8, 18, 2]}, "Venom": {"l": [-11, 6, 9, 20, 2], "t": [-13, -14, 26, 22], "a": [-18, -8, 6, 14, 12], "h": [0, -26, 11]}, "Carnage": {"l": [-11, 6, 9, 20, 2], "t": [-13, -14, 26, 22], "a": [-18, -8, 6, 14, 12], "h": [0, -26, 11]}, "Kingpin": {"l": [-12, 6, 10, 20, 2], "t": [-14, -14, 28, 22], "a": [-22, -8, 8, 16, 14], "h": [0, -28, 12]}, "Apocalypse": {"h": [0, -25, 10.5]}, "Rhino": {"l": [-12, 4, 10, 22, 2], "t": [-14, -16, 28, 22], "a": [-22, -10, 8, 16, 14], "h": [0, -28, 12]}, "Lizard": {"b": ["drawTail", "thick", "#40c057"]}, "Scorpion": {"b": ["drawTail", "sting", "#ffd43b"]}, "Morbius": {"h": [0, -25, 10.5]}, "Tombstone": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Omega Red": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12], "b": ["drawTentacles", "whip", "#ced4da"]}, "Cull Obsidian": {"l": [-14, 4, 12, 24, 2], "t": [-16, -16, 32, 22], "a": [-26, -10, 10, 18, 16], "h": [0, -30, 13]}, "Absorbing Man": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Titania": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Surtur": {"l": [-14, 4, 12, 24, 2], "t": [-16, -16, 32, 22], "a": [-24, -10, 8, 16, 16], "h": [0, -30, 13]}, "Iron Monger": {"l": [-13, 4, 11, 22, 2], "t": [-15, -16, 30, 22], "a": [-24, -10, 9, 18, 15], "h": [0, -28, 12]}, "Executioner": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Destroyer": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Wasp": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9], "b": ["drawWings", "bug", "#dbeafe"]}, "Angel": {"b": ["drawWings", "feather", "#f8f9fa"]}, "Wonder Man": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Heimdall": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Odin": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Gladiator": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}};
 // Ready-made hair, helmets, beards and suits. Any colour, any character.
 const HAIR = {
   short: "M-10.3 -22Q-11.2 -35.4 0 -35.6Q11.2 -35.4 10.3 -22L8.7 -24.5Q8 -29.6 0 -29.6Q-8 -29.6 -8.7 -24.5Z",
@@ -2668,6 +2668,157 @@ ART["Invisible Woman"] = d => {
   d.suit("#f8f9fa", "hem");
   d.arms("#4c6ef5"); d.head("#f1c27d");
   d.hair("#ffd43b", "swept");
+  d.face("#1a1a1a");
+};
+// Jessica Jones: black leather jacket, dark hair, tough stance.
+ART["Jessica Jones"] = d => {
+  d.legs("#343a40"); d.torso("#343a40");
+  d.suit("#c92a2a", "sides");
+  d.arms("#343a40"); d.head("#f1c27d");
+  d.hair("#212529", "bangs");
+  d.face("#1a1a1a");
+};
+
+// Wasp: yellow and black with antennae that break the outline.
+ART["Wasp"] = d => {
+  d.legs("#ffd43b"); d.torso("#ffd43b");
+  d.suit("#212529", "vest");
+  d.arms("#ffd43b"); d.head("#f1c27d");
+  d.hair("#212529", "bangs");
+  d.shape2("#212529", "M-2 -34L-1 -40L0 -34");
+  d.face("#1a1a1a");
+};
+
+// Angel: changed hair from white to blond.
+ART["Angel"] = d => {
+  d.legs("#4c6ef5"); d.torso("#f8f9fa");
+  d.suit("#4c6ef5", "yoke");
+  d.arms("#f8f9fa"); d.pads("#4c6ef5"); d.head("#f1c27d");
+  d.hair("#ffd43b", "swept");
+  d.face("#1a1a1a");
+};
+
+// Havok: blue suit with concentric energy rings.
+ART["Havok"] = d => {
+  d.legs("#4c6ef5"); d.torso("#4c6ef5");
+  d.suit("#ffd43b", "center");
+  d.oval("#ffd43b", 0, -4, 5.5, 5);
+  d.oval("#f8f9fa", 0, -4, 2.8, 2.5);
+  d.arms("#4c6ef5"); d.head("#f1c27d");
+  d.hair("#212529", "short");
+  d.face("#1a1a1a");
+};
+
+// Banshee: green with tall sonic collar.
+ART["Banshee"] = d => {
+  d.legs("#40c057"); d.torso("#40c057");
+  d.suit("#ffd43b", "sash");
+  d.arms("#40c057"); d.collar("#ffd43b", true); d.head("#f1c27d");
+  d.hair("#ff6b6b", "slick");
+  d.face("#1a1a1a");
+};
+
+// Wonder Man: red and yellow ionic pattern.
+ART["Wonder Man"] = d => {
+  d.legs("#c92a2a"); d.torso("#ffd43b");
+  d.suit("#c92a2a", "ribs");
+  d.oval("#f8f9fa", 0, -4, 4, 3.5);
+  d.arms("#ffd43b"); d.head("#f1c27d");
+  d.hair("#212529", "short");
+  d.face("#1a1a1a");
+};
+
+// Heimdall: gold armor with all-seeing helm crest.
+ART["Heimdall"] = d => {
+  d.legs("#ffd43b"); d.torso("#ffd43b");
+  d.suit("#adb5bd", "chevron");
+  d.arms("#ffd43b"); d.head("#ffd43b");
+  d.helmet("#adb5bd", "open");
+  d.shape("#adb5bd", "M-4 -36L0 -44L4 -36Z");
+  d.lenses("#f8f9fa", 2.4, 1.2, 0);
+};
+
+// Odin: blue and gold with eyepatch and cape.
+ART["Odin"] = d => {
+  d.cape("#4c6ef5");
+  d.legs("#4c6ef5"); d.torso("#ffd43b");
+  d.suit("#4c6ef5", "robe");
+  d.arms("#ffd43b"); d.head("#f1c27d");
+  d.hair("#f8f9fa", "short");
+  d.beard("#f8f9fa");
+  d.patch("#212529", 1);
+  d.face("#1a1a1a");
+};
+
+// Sif: silver armor with long dark hair that breaks the outline.
+ART["Sif"] = d => {
+  d.longHair("#212529", 6);
+  d.legs("#adb5bd"); d.torso("#adb5bd");
+  d.suit("#c92a2a", "robe");
+  d.arms("#adb5bd"); d.head("#f1c27d");
+  d.hair("#212529", "parted");
+  d.face("#1a1a1a");
+};
+
+// Adam Warlock: added short gold hair and moved the forehead gem after the head.
+ART["Adam Warlock"] = d => {
+  d.cape("#c92a2a");
+  d.legs("#ffd43b"); d.torso("#ffd43b");
+  d.suit("#c92a2a", "sash");
+  d.arms("#ffd43b"); d.head("#ffd43b");
+  d.hair("#fff3bf", "short");
+  d.oval("#c92a2a", 0, -28, 2.2, 2.8);
+  d.face("#1a1a1a");
+};
+
+// Beta Ray Bill: orange equine face with tall horned helm and cape.
+ART["Beta Ray Bill"] = d => {
+  d.cape("#c92a2a");
+  d.legs("#ff6b6b"); d.torso("#ff6b6b");
+  d.suit("#ffd43b", "ribs");
+  d.arms("#ff6b6b"); d.head("#ff922b");
+  d.helmet("#ffd43b", "open");
+  d.shape("#ffd43b", "M-4 -32L0 -42L4 -32Z");
+  d.lenses("#1a1a1a", 2.2, 1.1, 0);
+};
+
+// Silver Surfer: removed crown, added silver surfboard under the feet before legs.
+ART["Silver Surfer"] = d => {
+  d.shape("#ced4da", "M-24 22Q0 19 24 22Q14 27 0 27Q-14 27 -24 22Z");
+  d.legs("#e9ecef"); d.torso("#e9ecef");
+  d.suit("#ced4da", "scales");
+  d.arms("#e9ecef"); d.head("#e9ecef");
+  d.lenses("#74c0fc", 2.8, 1.4, 0);
+};
+
+// Nova: gold helmet with star emblem.
+ART["Nova"] = d => {
+  d.legs("#4c6ef5"); d.torso("#4c6ef5");
+  d.suit("#ffd43b", "plates");
+  d.star("#f8f9fa", 0, -3, 4.5);
+  d.arms("#4c6ef5"); d.head("#ffd43b");
+  d.helmet("#ffd43b", "cowl");
+  d.lenses("#f8f9fa", 2.6, 1.3, 0.1);
+};
+
+// Quasar: green with quantum band glow.
+ART["Quasar"] = d => {
+  d.legs("#40c057"); d.torso("#40c057");
+  d.suit("#ffd43b", "hem");
+  d.oval("#ffd43b", 0, -4, 4, 3);
+  d.oval("#40c057", 0, -4, 2, 1.5);
+  d.arms("#40c057"); d.head("#f1c27d");
+  d.hair("#212529", "short");
+  d.face("#1a1a1a");
+};
+
+// Gladiator: removed helmet and added mohawk.
+ART["Gladiator"] = d => {
+  d.cape("#6f42c1");
+  d.legs("#6f42c1"); d.torso("#6f42c1");
+  d.suit("#ffd43b", "hem");
+  d.arms("#6f42c1"); d.head("#f1c27d");
+  d.hair("#ffd43b", "mohawk");
   d.face("#1a1a1a");
 };
 return {
