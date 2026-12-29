@@ -3025,7 +3025,7 @@ ART["Gladiator"] = d => {
   d.face("#1a1a1a");
 };
 return {
-  HAIR, has: name => Object.hasOwn(ART, name),
+  HAIR, drawTail, has: name => Object.hasOwn(ART, name),
   draw(x, name, outfit, conf, swing, amb, pose = {}) {
     setRig(name, outfit, conf, swing, amb, pose);
     const d = makeKit(x, name, swing);
@@ -4382,6 +4382,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
 
   // Nightcrawler: blue, tail, yellow eyes
   if (/nightcrawler/i.test(name)) {
+    ArtKit.drawTail(x, "point", "#4c6ef5");
     x.fillStyle = "#4c6ef5";
     legs();
     x.beginPath(); x.roundRect(-11, -12, 22, 20, 4); x.fill(); oldSuit = x.fillStyle;
@@ -4393,8 +4394,6 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     oldEye(x, -3, -24, 1.5);
     oldEye(x, 3, -24, 1.5);
-    x.strokeStyle = "#4c6ef5"; x.lineWidth = 2;
-    x.beginPath(); x.moveTo(0, 16); x.quadraticCurveTo(10, 28, 16, 36); x.stroke();
     x.restore(); return;
   }
 
@@ -6934,6 +6933,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
 
   // Squirrel Girl: brown, tail
   if (/squirrel girl/i.test(name)) {
+    ArtKit.drawTail(x, "bushy", "#a8792a");
     x.fillStyle = "#8b6914";
     legs();
     x.beginPath(); x.roundRect(-11, -12, 22, 20, 4); x.fill(); oldSuit = x.fillStyle;
@@ -6949,8 +6949,6 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -24, 1.2);
     oldEye(x, 3, -24, 1.2);
-    x.strokeStyle = "#8b6914"; x.lineWidth = 3;
-    x.beginPath(); x.moveTo(0, 16); x.quadraticCurveTo(10, 28, 8, 38); x.stroke();
     x.restore(); return;
   }
 
@@ -7016,6 +7014,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
 
   // Tigra: orange, tail
   if (/tigra/i.test(name)) {
+    ArtKit.drawTail(x, "thin", "#ff922b");
     x.fillStyle = "#ff922b";
     legs();
     x.beginPath(); x.roundRect(-11, -12, 22, 20, 4); x.fill(); oldSuit = x.fillStyle;
@@ -7028,8 +7027,6 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -24, 1.2);
     oldEye(x, 3, -24, 1.2);
-    x.strokeStyle = "#ff922b"; x.lineWidth = 3;
-    x.beginPath(); x.moveTo(0, 16); x.quadraticCurveTo(10, 28, 14, 38); x.stroke();
     x.restore(); return;
   }
 
@@ -8986,6 +8983,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
 
   // White Fox: white, tail
   if (/white fox/i.test(name)) {
+    ArtKit.drawTail(x, "bushy", "#f1f3f5");
     x.fillStyle = "#f8f9fa";
     legs();
     x.beginPath(); x.roundRect(-11, -12, 22, 20, 4); x.fill(); oldSuit = x.fillStyle;
@@ -9001,8 +8999,6 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -24, 1.2);
     oldEye(x, 3, -24, 1.2);
-    x.strokeStyle = "#f8f9fa"; x.lineWidth = 3;
-    x.beginPath(); x.moveTo(0, 16); x.quadraticCurveTo(10, 28, 12, 38); x.stroke();
     x.restore(); return;
   }
 
