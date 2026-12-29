@@ -3167,6 +3167,7 @@ return {
 // Eyes for characters without an ART block: they scowl, blink, wince and get knocked out too
 let oldFace = "";
 function oldEye(x, a, b, r) {
+  if (SKIN[oldName] && /^#(fff|ffffff|1a1a1a)$/.test(x.fillStyle)) x.fillStyle = lightness(SKIN[oldName]) > 125 ? "#1a1a1a" : "#ffffff";
   const m = a < 0 ? -1 : 1, q = Math.min(2, r + 0.6), dot = !oldFace || oldFace === "scowl" || oldFace === "fierce";
   if (dot) { x.beginPath(); x.arc(a, b, r, 0, TAU); x.fill(); if (!oldFace) return; }
   x.save(); x.strokeStyle = x.fillStyle; x.lineWidth = 1.3; x.lineCap = x.lineJoin = "round"; x.beginPath();
@@ -3179,7 +3180,55 @@ function oldEye(x, a, b, r) {
 // Top of the hair (or a cap). Remembers whether a line is needed so the long locks match.
 let oldSkin = "", oldSuit = "", oldEdge = "", oldName = "", oldDone = false, oldHeadY = -24, oldHeadR = 10;
 // Called once the head is drawn: a listed colour puts the hair on straight away
+// Face colours that differ from the drawing below: "Name": "#rrggbb"
+const SKIN = {
+  "Namorita": "#f1c27d",
+  "Strong Guy": "#f1c27d",
+  "Mister Hyde": "#f1c27d",
+  "Viper": "#f1c27d",
+  "Ares": "#f1c27d",
+  "Sabretooth": "#f1c27d",
+  "Sandman": "#f1c27d",
+  "Ms. Marvel (Kamala Khan)": "#c98a5a",
+  "Red Dagger": "#c98a5a",
+  "Echo": "#c98a5a",
+  "Talisman": "#c98a5a",
+  "Reptil": "#c98a5a",
+  "Forge": "#c98a5a",
+  "Dust": "#c98a5a",
+  "Ajak": "#dba56c",
+  "Rictor": "#dba56c",
+  "M": "#a86b3c",
+  "Sunspot": "#a86b3c",
+  "Moon Girl": "#8d5a35",
+  "Misty Knight": "#8d5a35",
+  "Storm": "#8d5a35",
+  "Shuri": "#8d5a35",
+  "Nakia": "#8d5a35",
+  "Blade": "#8d5a35",
+  "Blue Marvel": "#6b4423",
+  "Brother Voodoo": "#6b4423",
+  "Nick Fury": "#6b4423",
+  "Bishop": "#6b4423",
+  "Frenzy": "#6b4423",
+  "Falcon": "#6b4423",
+  "Okoye": "#6b4423",
+  "M'Baku": "#6b4423",
+  "Mack (Alphonso Mackenzie)": "#6b4423",
+  "Uatu the Watcher": "#f4dcc0",
+  "Domino": "#f8f9fa",
+  "Ghost Rider": "#f8f9fa",
+  "Chameleon": "#f8f9fa",
+  "Nightmare": "#e6ebef",
+  "Nebula": "#5c7cfa",
+  "Kang the Conqueror": "#5c7cfa",
+  "Blink": "#c9a0dc",
+  "Iron Fist": "#ffd43b",
+  "Drax": "#5fae6b",
+};
 function oldHead(x, y, r) {
+  const own = SKIN[oldName];
+  if (own) { x.fillStyle = own; x.beginPath(); x.arc(0, y, r, 0, TAU); x.fill(); }
   oldSkin = x.fillStyle; oldHeadY = y; oldHeadR = r;
   const [top, len, color] = styleOf(oldName);
   if (!color || oldDone) return;
@@ -5323,6 +5372,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     arms();
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     oldCap(x, -28, 10);
+    x.fillStyle = "#6b4423"; x.beginPath(); x.ellipse(0, -22.5, 7, 7.2, 0, 0, TAU); x.fill();
     x.fillStyle = "#fff";
     oldEye(x, -3, -24, 1.2);
     oldEye(x, 3, -24, 1.2);
@@ -5496,6 +5546,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     arms();
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     oldCap(x, -28, 10);
+    x.fillStyle = "#f1c27d"; x.beginPath(); x.ellipse(0, -22.5, 7, 7.2, 0, 0, TAU); x.fill();
     x.fillStyle = "#212529";
     oldEye(x, -3, -24, 1.5);
     oldEye(x, 3, -24, 1.5);
@@ -6084,15 +6135,15 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
 
   // Drax: gray, knives
   if (/drax/i.test(name)) {
-    x.fillStyle = "#868e96";
+    x.fillStyle = "#5fae6b";
     legs(-10, 6, 8, 18, 2);
     ArtKit.torso(x, -12, -12, 24, 20); oldSuit = x.fillStyle;
     x.fillStyle = "#c92a2a";
     x.fillRect(-5, -6, 10, 8);
-    x.fillStyle = "#868e96";
+    x.fillStyle = "#5fae6b";
     arms(-18, -6, 6, 14, 12);
     x.strokeStyle = "#adb5bd"; x.lineWidth = 2;
-    x.fillStyle = "#868e96";
+    x.fillStyle = "#5fae6b";
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -24, 1.2);
@@ -6263,7 +6314,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     arms();
     x.fillStyle = "#40c057";
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
-    x.fillStyle = "#ffd43b";
+    x.fillStyle = "#1a1a1a";
     x.fillRect(-6, -26, 12, 3);
     x.fillStyle = "#ffd43b";
     oldEye(x, -3, -24, 1.2);
