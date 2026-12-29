@@ -1648,6 +1648,7 @@ function drawBaton(x) {
 // pose: {a: attack progress 0 to 1, hurt, ko, flip (face left)}. Only characters with an ART block use it.
 // ==== Character art kit. In its own scope because several helpers share names with the older drawing code. ====
 // Characters listed in ART use it; everyone else keeps the drawings in drawAccurateHero.
+function edgeFor(c) { const m = /^#(..)(..)(..)$/.exec(c); return m && 0.3 * parseInt(m[1], 16) + 0.59 * parseInt(m[2], 16) + 0.11 * parseInt(m[3], 16) > 195 ? "rgba(52,64,96,0.6)" : "rgba(255,255,255,0.45)"; }
 const ArtKit = (() => {
 const stroke=(x,color,w,...p)=>{x.strokeStyle=color;x.lineWidth=w;x.lineCap="round";x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke()};
 const GEAR={
@@ -1887,6 +1888,18 @@ function drawAxe(x) {
 const EDGE_LINE = "rgba(255,255,255,0.45)";
 let RIG = null, FACE = "", BUILD = "fit";
 function darker(c, f = 0.76) { const m = /^#(..)(..)(..)$/.exec(c); return m ? "#" + m.slice(1).map(v => Math.round(parseInt(v, 16) * f).toString(16).padStart(2, "0")).join("") : c; }
+function blend(c, to, f) { const p = v => [1, 3, 5].map(i => parseInt(v.slice(i, i + 2), 16)), q = p(to); return "#" + p(c).map((v, i) => Math.round(v + (q[i] - v) * f).toString(16).padStart(2, "0")).join(""); }
+// Every flat colour becomes a soft fade from a lighter shade to a darker one
+const TONES = new WeakMap();
+function tone(x, c, top, bottom) {
+  if (!/^#[0-9a-f]{6}$/i.test(c)) return c;
+  let m = TONES.get(x); if (!m) TONES.set(x, m = new Map());
+  const id = c + top + "|" + bottom; let g = m.get(id);
+  if (!g) { g = x.createLinearGradient(0, top, 0, bottom); g.addColorStop(0, blend(c, "#fff4d6", 0.2)); g.addColorStop(0.45, c); g.addColorStop(1, blend(c, "#0a0f3c", 0.18)); m.set(id, g); }
+  return g;
+}
+// How a character looks when nothing is happening
+let REST = "smile";
 function buildOf(name, bulk) { const role = hero(name)?.[2]; return bulk >= 1.2 ? role === "Power" || bulk >= 1.35 ? "hulk" : "stocky" : ["Agility", "Stealth", "Senses", "Mystic"].includes(role) ? "slim" : role === "Power" ? "stocky" : "fit"; }
 const MOVE_OF = { gun: "shoot", guns: "shoot", sonic: "shoot", bow: "bow", spear: "thrust", glaive: "thrust", staff: "raise", rod: "raise", gauntlet: "raise", claws: "claw", gauntlets: "claw", arm: "claw", rings: "cast", repulsors: "blast", shield: "throw", crescent: "throw", boomerang: "throw", cards: "throw" };
 const SWUNG = ["sword", "blade", "swords", "blades", "knives", "daggers", "sais", "axe", "hammer", "mjolnir", "mace", "crowbar", "batons", "billyclub", "chain"], WORN = ["claws", "gauntlets", "arm", "rings", "repulsors"];
@@ -1913,15 +1926,16 @@ function setRig(name, outfit, conf, swing, amb, pose) {
   if (WORN.includes(g)) { RIG.wr = RIG.R; RIG.wl = -RIG.L; }
   FACE = pose.ko ? "ko" : pose.hurt ? "hurt" : a > 0.12 && a < 0.8 ? "fierce" : !pose.still && amb > 1 && (amb * 0.8 + (name.charCodeAt(2) || 0) * 0.37) % 3.4 < 0.1 ? "blink" : "";
   BUILD = buildOf(name, bulk);
+  const role = hero(name)?.[2]; REST = VILLAINS.has(name) ? "scowl" : role === "Power" || role === "Stealth" ? "firm" : role === "Agility" ? "smirk" : "smile";
 }
-function limbLine(x) { x.strokeStyle = EDGE_LINE; x.lineWidth = 1; x.stroke(); }
+function limbLine(x, c) { x.strokeStyle = edgeFor(c); x.lineWidth = 1; x.stroke(); }
 function rigArms(x, l, y, w, h, r) {
   const c = x.fillStyle, thin = BUILD === "slim" ? 0.86 : 1, wide = BUILD === "hulk" ? 1.22 : BUILD === "stocky" ? 1.08 : 1;
   const arm = (px, turn, reach) => {
     const W = w * thin, H = h * reach, b = W * wide;
     x.save(); x.translate(px, y + 2); x.rotate(turn); x.lineJoin = "round";
-    x.fillStyle = c; x.beginPath(); x.moveTo(-W / 2, 0); x.quadraticCurveTo(-W / 2, -3, 0, -3); x.quadraticCurveTo(W / 2, -3, W / 2, 0); x.lineTo(b / 2, H - 5); x.lineTo(-b / 2, H - 5); x.closePath(); x.fill(); limbLine(x);
-    x.fillStyle = darker(c); x.beginPath(); x.roundRect(-b / 2 - 0.4, H - 6.4, b + 0.8, 6.2, 2.8); x.fill(); limbLine(x);
+    x.fillStyle = tone(x, c, -3, H); x.beginPath(); x.moveTo(-W / 2, 0); x.quadraticCurveTo(-W / 2, -3, 0, -3); x.quadraticCurveTo(W / 2, -3, W / 2, 0); x.lineTo(b / 2, H - 5); x.lineTo(-b / 2, H - 5); x.closePath(); x.fill(); limbLine(x, c);
+    x.fillStyle = darker(c); x.beginPath(); x.roundRect(-b / 2 - 0.4, H - 6.4, b + 0.8, 6.2, 2.8); x.fill(); limbLine(x, c);
     x.restore(); return [px - (H - 3.5) * Math.sin(turn), y + 2 + (H - 3.5) * Math.cos(turn)];
   };
   RIG.hl = arm(l + w / 2, RIG.L, 1); RIG.hr = arm(r + w / 2, RIG.R, RIG.reach);
@@ -1931,8 +1945,8 @@ function rigArms(x, l, y, w, h, r) {
 function rigLegs(x, l, y, w, h, r, swing) {
   const c = x.fillStyle, W = w * (BUILD === "slim" ? 0.88 : BUILD === "stocky" ? 1.06 : 1);
   [[l + (w - W), Math.max(0, swing), -1], [r, Math.max(0, -swing), 1]].forEach(([a, up, m]) => {
-    const b = y - up * 28; x.fillStyle = c; x.beginPath(); x.roundRect(a, b, W, h - 2, 1.5); x.fill(); limbLine(x);
-    x.fillStyle = darker(c, 0.68); x.beginPath(); x.roundRect(m < 0 ? a - 2.2 : a - 0.4, b + h - 6, W + 2.6, 6, [2.6, 2.6, 1.4, 1.4]); x.fill(); limbLine(x);
+    const b = y - up * 28; x.fillStyle = tone(x, c, 4, 26); x.beginPath(); x.roundRect(a, b, W, h - 2, 1.5); x.fill(); limbLine(x, c);
+    x.fillStyle = darker(c, 0.68); x.beginPath(); x.roundRect(m < 0 ? a - 2.2 : a - 0.4, b + h - 6, W + 2.6, 6, [2.6, 2.6, 1.4, 1.4]); x.fill(); limbLine(x, c);
   });
   x.fillStyle = c; x.strokeStyle = EDGE_LINE; x.lineWidth = 1;
 }
@@ -1942,7 +1956,7 @@ function torsoPath(x, l, t, w, h) {
 }
 function rigTorso(x, l, t, w, h) {
   const c = x.fillStyle;
-  const R = w / 2; torsoPath(x, l, t, w, h); x.fill(); limbLine(x);
+  const R = w / 2; x.fillStyle = tone(x, c, t, t + h); torsoPath(x, l, t, w, h); x.fill(); limbLine(x, c);
   x.fillStyle = "rgba(0,0,0,0.16)"; x.beginPath(); x.ellipse(0, t + 1, R * 0.62, 3.2, 0, 0, Math.PI); x.fill();
   x.fillStyle = c;
 }
@@ -1951,6 +1965,7 @@ function rigEye(x, a, b, r, ry = r, turn = 0) {
   const pupil = r < 0.8, m = a < 0 ? -1 : 1;
   if (!FACE || FACE === "fierce" || r > 3.3 && !["ko", "hurt"].includes(FACE)) {
     x.beginPath(); x.ellipse(a, b, r, ry, turn, 0, TAU); x.fill();
+    if (!FACE && !pupil && r < 3.3 && ry === r && x.fillStyle === "#1a1a1a" && (REST === "scowl" || REST === "firm")) { x.save(); x.strokeStyle = x.fillStyle; x.lineWidth = 1.1; x.lineCap = "round"; x.beginPath(); x.moveTo(m * 1.4, b - ry - (REST === "scowl" ? 0.5 : 1.3)); x.lineTo(m * 5.6, b - ry - (REST === "scowl" ? 2.4 : 1.7)); x.stroke(); x.restore(); }
     if (FACE === "fierce" && !pupil && r < 3.3) { x.save(); x.strokeStyle = x.fillStyle; x.lineWidth = 1.3; x.lineCap = "round"; x.beginPath(); x.moveTo(m * 1.5, b - ry - 0.7); x.lineTo(m * 6, b - ry - 2.9); x.stroke(); x.restore(); }
     return;
   }
@@ -1967,6 +1982,8 @@ function rigMouth(x, name, b, r = 2.2) {
   x.beginPath();
   if (FACE === "ko") { x.moveTo(-3, b + 1.6); x.quadraticCurveTo(-1.5, b, 0, b + 1.6); x.quadraticCurveTo(1.5, b + 3.2, 3, b + 1.6); }
   else if (VILLAINS.has(name)) { x.moveTo(-r, b + 1.4); x.quadraticCurveTo(0, b - 0.6, r, b + 1.4); }
+  else if (REST === "firm") { x.moveTo(-r, b + 1); x.quadraticCurveTo(0, b + 1.5, r, b + 0.8); }
+  else if (REST === "smirk") { x.moveTo(-r * 0.8, b + 1.2); x.quadraticCurveTo(r * 0.5, b + 2.2, r * 1.2, b - 0.2); }
   else x.arc(0, b, r, 0.2, Math.PI - 0.2);
   x.stroke();
 }
@@ -2060,7 +2077,8 @@ function makeKit(x, name, swing) {
   const onBody = () => { x.translate(T[0] + T[2] / 2, T[1] + T[3] / 2); x.scale(T[2] / 22, T[3] / 20); x.translate(0, 2); };
   const inZone = f => { x.save(); if (zone === "free") {} else if (zone === "head" || zone === "hair") onHead(); else onBody(); f(); x.restore(); };
   const both = f => { f(); x.save(); x.scale(-1, 1); f(); x.restore(); };
-  const shape = (c, p) => { x.fillStyle = c; x.fill(new Path2D(p)); };
+  const fade = c => zone === "free" ? c : zone === "head" ? tone(x, c, -40, -13) : zone === "hair" ? tone(x, c, -36, 8) : zone === "back" ? tone(x, c, -10, 32) : tone(x, c, -13, 10);
+  const shape = (c, p) => { x.fillStyle = fade(c); x.fill(new Path2D(p)); };
   const oval = (c, a, b, rx, ry = rx, t = 0) => { x.fillStyle = c; x.beginPath(); x.ellipse(a, b, rx, ry, t, 0, TAU); x.fill(); };
   const line = (c, w, p) => { x.strokeStyle = c; x.lineWidth = w; x.lineCap = x.lineJoin = "round"; x.stroke(new Path2D(p)); };
   const free = () => { if (held) { x.restore(); held = false; } };
@@ -2072,7 +2090,7 @@ function makeKit(x, name, swing) {
     arms: (c, metal) => { // a second colour gives one arm its own colour
       free(); const half = (q, l) => { x.save(); x.beginPath(); x.rect(l, -60, 60, 120); x.clip(); x.fillStyle = q; rigArms(x, ...A); x.restore(); };
       if (metal) { half(c, -60); half(metal, 0); } else { x.fillStyle = c; rigArms(x, ...A); } zone = "over"; },
-    head: c => { free(); x.fillStyle = c; x.beginPath(); x.arc(...H, 0, TAU); x.fill(); zone = "head"; },
+    head: c => { free(); x.fillStyle = tone(x, c, H[1] - H[2], H[1] + H[2] * 1.15); x.beginPath(); x.arc(...H, 0, TAU); x.fill(); zone = "head"; },
     shape: (c, p) => inZone(() => shape(c, p)), shape2: (c, p) => inZone(() => both(() => shape(c, p))),
     oval: (...a) => inZone(() => oval(...a)), oval2: (...a) => inZone(() => both(() => oval(...a))),
     line: (...a) => inZone(() => line(...a)), line2: (...a) => inZone(() => both(() => line(...a))),
@@ -2831,13 +2849,25 @@ return {
   }
 };
 })();
+// Eyes for characters without an ART block: they scowl, blink, wince and get knocked out too
+let oldFace = "";
+function oldEye(x, a, b, r) {
+  const m = a < 0 ? -1 : 1, q = Math.min(2, r + 0.6), dot = !oldFace || oldFace === "scowl" || oldFace === "fierce";
+  if (dot) { x.beginPath(); x.arc(a, b, r, 0, TAU); x.fill(); if (!oldFace) return; }
+  x.save(); x.strokeStyle = x.fillStyle; x.lineWidth = 1.3; x.lineCap = x.lineJoin = "round"; x.beginPath();
+  if (dot) { const up = oldFace === "fierce" ? 1.1 : 0.7; x.moveTo(a - m * 1.8, b - r - up); x.lineTo(a + m * 2.4, b - r - up - 1.9); }
+  else if (oldFace === "ko") { x.moveTo(a - q, b - q); x.lineTo(a + q, b + q); x.moveTo(a + q, b - q); x.lineTo(a - q, b + q); }
+  else if (oldFace === "hurt") { x.moveTo(a + m * q, b - q); x.lineTo(a - m * q * 0.8, b); x.lineTo(a + m * q, b + q); }
+  else { x.moveTo(a - q, b); x.quadraticCurveTo(a, b + 1.2, a + q, b); }
+  x.stroke(); x.restore();
+}
 function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
   const h = hero(name);
   if (!h) return;
   const n = name.toLowerCase();
   const idle = acting ? 0 : Math.sin(amb * 2.1 + (name.charCodeAt(0) || 0)) * 1.2;
   const swing = Math.sin(amb * 6 + (name.charCodeAt(1) || 0)) * 0.25;
-  const part = (a, b, w, h) => { x.fillRect(a, b, w, h); x.strokeStyle = "rgba(255,255,255,0.45)"; x.lineWidth = 1; x.strokeRect(a, b, w, h); };
+  const part = (a, b, w, h) => { x.fillRect(a, b, w, h); x.strokeStyle = edgeFor(x.fillStyle); x.lineWidth = 1; x.strokeRect(a, b, w, h); };
   const legs = (l = -9, y = 6, w = 7, h = 18, r = 2) => { part(l, y - Math.max(0, swing) * 28, w, h); part(r, y - Math.max(0, -swing) * 28, w, h); };
   const arms = (l = -18, y = -6, w = 7, h = 14, r = 11) => { part(l, y + swing * 8, w, h); part(r, y - swing * 8, w, h); };
   const outfit = getOutfit(name, h[2]);
@@ -2848,7 +2878,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
   x.scale(bulk, bulk);
 
   // Attack glow ring for all characters
-  if (acting) {
+  if (acting && pose.ring !== false) {
     x.globalAlpha = 0.28;
     x.strokeStyle = conf.color;
     x.lineWidth = 2.5;
@@ -2858,6 +2888,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
   x.strokeStyle = "#1a1a1a"; x.lineWidth = 1.2;
 
   if (ArtKit.has(name)) { ArtKit.draw(x, name, outfit, conf, swing, amb, pose); x.restore(); return; }
+
+  oldFace = pose.ko ? "ko" : pose.hurt ? "hurt" : pose.a > 0.12 && pose.a < 0.8 ? "fierce" : amb > 1 && (amb * 0.8 + (name.charCodeAt(2) || 0) * 0.37) % 3.4 < 0.1 ? "blink" : VILLAINS.has(name) ? "scowl" : "";
 
   // Non-human specials restored
 
@@ -2941,8 +2973,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     // Head with red eyes
     x.beginPath(); x.arc(0, -20, 10, 0, TAU); x.fill();
     x.fillStyle = "#c92a2a";
-    x.beginPath(); x.arc(-4, -22, 2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(4, -22, 2, 0, TAU); x.fill();
+    oldEye(x, -4, -22, 2);
+    oldEye(x, 4, -22, 2);
     // Root tendrils
     x.strokeStyle = "#6b4423"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(-6, -16); x.lineTo(-8, -10); x.stroke();
@@ -2969,8 +3001,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.roundRect(-10, -32, 20, 18, 4); x.fill();
     // Eyes
     x.fillStyle = "#ffd43b";
-    x.beginPath(); x.arc(-4, -24, 2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(4, -24, 2, 0, TAU); x.fill();
+    oldEye(x, -4, -24, 2);
+    oldEye(x, 4, -24, 2);
     x.restore(); return;
   }
   if (outfit.nonHuman === "zola") {
@@ -3161,8 +3193,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.arc(0, -30, 8, Math.PI, 0); x.fill();
     // Face
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -25, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -25, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -25, 1.2);
+    oldEye(x, 3, -25, 1.2);
     // Mjolnir
     x.fillStyle = "#868e96"; x.fillRect(16, 4, 4, 12);
     x.fillStyle = "#adb5bd"; x.fillRect(12, -6, 12, 10);
@@ -3194,8 +3226,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#868e96";
     x.fillRect(-6, -24, 12, 6);
     x.fillStyle = "#ffd43b";
-    x.beginPath(); x.arc(-3, -22, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -22, 1.5, 0, TAU); x.fill();
+    oldEye(x, -3, -22, 1.5);
+    oldEye(x, 3, -22, 1.5);
     x.restore(); return;
   }
 
@@ -3263,8 +3295,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-4, -24, 3, 2, 0, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(4, -24, 3, 2, 0, 0, TAU); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-4, -24, 1, 0, TAU); x.fill();
-    x.beginPath(); x.arc(4, -24, 1, 0, TAU); x.fill();
+    oldEye(x, -4, -24, 1);
+    oldEye(x, 4, -24, 1);
     x.restore(); return;
   }
 
@@ -3288,8 +3320,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.arc(0, -34, 8, Math.PI, 0); x.fill();
     // Face
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-4, -28, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(4, -28, 1.5, 0, TAU); x.fill();
+    oldEye(x, -4, -28, 1.5);
+    oldEye(x, 4, -28, 1.5);
     x.beginPath(); x.arc(0, -24, 2, 0.2, Math.PI - 0.2); x.stroke();
     x.restore(); return;
   }
@@ -3334,8 +3366,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f1c27d";
     x.beginPath(); x.ellipse(0, -26, 6, 5, 0, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -27, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -27, 1.5, 0, TAU); x.fill();
+    oldEye(x, -3, -27, 1.5);
+    oldEye(x, 3, -27, 1.5);
     x.restore(); return;
   }
 
@@ -3377,8 +3409,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(6, -16, 6, 3, 0.2, 0, TAU); x.fill();
     // Eyes
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -20, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(2, -20, 1.5, 0, TAU); x.fill();
+    oldEye(x, -3, -20, 1.5);
+    oldEye(x, 2, -20, 1.5);
     // Legs
     x.fillStyle = "#ff922b";
     legs(-6, 12, 4, 10, 2);
@@ -3428,8 +3460,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.font = "bold 8px sans-serif";
     x.fillText("A", -3, -22);
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     // Shield
     x.fillStyle = "#c92a2a"; x.beginPath(); x.arc(20, 2, 10, 0, TAU); x.fill();
     x.fillStyle = "#fff"; x.beginPath(); x.arc(20, 2, 7, 0, TAU); x.fill();
@@ -3454,8 +3486,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.arc(0, -26, 9, Math.PI, 0); x.fill();
     x.fillRect(-8, -26, 16, 6);
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -24, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.5, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.5);
+    oldEye(x, 3, -24, 1.5);
     x.restore(); return;
   }
 
@@ -3511,8 +3543,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.moveTo(-4, -30); x.lineTo(-6, -38); x.lineTo(-1, -32); x.closePath(); x.fill();
     x.beginPath(); x.moveTo(4, -30); x.lineTo(6, -38); x.lineTo(1, -32); x.closePath(); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -24, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.5, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.5);
+    oldEye(x, 3, -24, 1.5);
     x.strokeStyle = "#c92a2a"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -4); x.lineTo(16, 8); x.stroke();
     x.restore(); return;
@@ -3532,8 +3564,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-4, -24, 4, 2, 0, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(4, -24, 4, 2, 0, 0, TAU); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-4, -24, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(4, -24, 1.5, 0, TAU); x.fill();
+    oldEye(x, -4, -24, 1.5);
+    oldEye(x, 4, -24, 1.5);
     x.strokeStyle = "#adb5bd"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(-16, -8); x.lineTo(-24, 6); x.stroke();
     x.beginPath(); x.moveTo(16, -8); x.lineTo(24, 6); x.stroke();
@@ -3558,8 +3590,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.moveTo(-6, -30); x.lineTo(-14, -42); x.lineTo(-2, -32); x.closePath(); x.fill();
     x.beginPath(); x.moveTo(6, -30); x.lineTo(14, -42); x.lineTo(2, -32); x.closePath(); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#ffd43b"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -10); x.lineTo(16, 10); x.stroke();
     x.restore(); return;
@@ -3581,8 +3613,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(0, -30, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -3637,8 +3669,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     x.fillRect(-8, -30, 16, 4);
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-4, -28, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(4, -28, 1.5, 0, TAU); x.fill();
+    oldEye(x, -4, -28, 1.5);
+    oldEye(x, 4, -28, 1.5);
     // Gauntlet
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(20, 0, 6, 0, TAU); x.fill();
@@ -3686,8 +3718,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-4, -16, 4, 10, -0.3, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(4, -16, 4, 10, 0.3, 0, TAU); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -3707,8 +3739,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 4, 8, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 4, 8, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -3730,8 +3762,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#adb5bd";
     x.beginPath(); x.arc(0, -32, 4, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -3754,8 +3786,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.moveTo(-6, -32); x.lineTo(-8, -38); x.lineTo(-3, -34); x.closePath(); x.fill();
     x.beginPath(); x.moveTo(6, -32); x.lineTo(8, -38); x.lineTo(3, -34); x.closePath(); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -3793,8 +3825,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#6f42c1";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#ffd43b"; x.lineWidth = 2;
     x.beginPath(); x.arc(18, 2, 8, 0.4, Math.PI - 0.4); x.stroke();
     x.restore(); return;
@@ -3835,8 +3867,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     x.beginPath(); x.arc(0, -28, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.fillStyle = "#495057";
     x.fillRect(14, -2, 8, 3); x.fillRect(-22, -2, 8, 3);
     x.restore(); return;
@@ -3861,8 +3893,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.fillStyle = "#495057";
     x.fillRect(14, 0, 8, 3);
     x.restore(); return;
@@ -3880,8 +3912,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f1c27d";
     x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-4, -28, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(4, -28, 1.5, 0, TAU); x.fill();
+    oldEye(x, -4, -28, 1.5);
+    oldEye(x, 4, -28, 1.5);
     x.restore(); return;
   }
 
@@ -3897,8 +3929,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -3918,8 +3950,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.moveTo(-8, -26); x.lineTo(-12, -30); x.lineTo(-6, -28); x.closePath(); x.fill();
     x.beginPath(); x.moveTo(8, -26); x.lineTo(12, -30); x.lineTo(6, -28); x.closePath(); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -26, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -26, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -26, 1.2);
+    oldEye(x, 3, -26, 1.2);
     x.restore(); return;
   }
 
@@ -3931,8 +3963,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     arms();
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#fff"; x.lineWidth = 1;
     x.beginPath(); x.moveTo(-6, -16); x.lineTo(-4, -8); x.stroke();
     x.beginPath(); x.moveTo(6, -16); x.lineTo(4, -8); x.stroke();
@@ -3952,8 +3984,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -3995,8 +4027,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#c92a2a"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(-16, 2); x.lineTo(-22, 8); x.stroke();
     x.beginPath(); x.moveTo(16, 2); x.lineTo(22, 8); x.stroke();
@@ -4018,8 +4050,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -18, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -18, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -26, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -26, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -26, 1.2);
+    oldEye(x, 3, -26, 1.2);
     x.restore(); return;
   }
 
@@ -4036,8 +4068,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#868e96";
     x.beginPath(); x.arc(0, -30, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -26, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -26, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -26, 1.2);
+    oldEye(x, 3, -26, 1.2);
     x.restore(); return;
   }
 
@@ -4055,8 +4087,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.moveTo(-6, -30); x.lineTo(-4, -24); x.stroke();
     x.beginPath(); x.moveTo(6, -30); x.lineTo(4, -24); x.stroke();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-4, -28, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(4, -28, 1.5, 0, TAU); x.fill();
+    oldEye(x, -4, -28, 1.5);
+    oldEye(x, 4, -28, 1.5);
     x.restore(); return;
   }
 
@@ -4076,8 +4108,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 7, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 7, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#ffd43b";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -4099,8 +4131,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 7, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 7, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -4120,8 +4152,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ff6b6b";
     x.fillRect(-5, -25, 10, 2);
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1);
+    oldEye(x, 3, -24, 1);
     x.restore(); return;
   }
 
@@ -4137,8 +4169,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.roundRect(12, -8, 10, 16, 3); x.fill();
     x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -26, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -26, 1.5, 0, TAU); x.fill();
+    oldEye(x, -3, -26, 1.5);
+    oldEye(x, 3, -26, 1.5);
     x.restore(); return;
   }
 
@@ -4153,8 +4185,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     arms();
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.fillStyle = "#ffd43b";
-    x.beginPath(); x.arc(-3, -24, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.5, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.5);
+    oldEye(x, 3, -24, 1.5);
     x.strokeStyle = "#4c6ef5"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(0, 16); x.quadraticCurveTo(10, 28, 16, 36); x.stroke();
     x.restore(); return;
@@ -4174,8 +4206,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#8b6914";
     x.beginPath(); x.arc(0, -30, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#8b6914"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -8); x.lineTo(16, 12); x.stroke();
     x.restore(); return;
@@ -4197,8 +4229,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#e64980"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -4); x.lineTo(26, 6); x.stroke();
     x.restore(); return;
@@ -4220,8 +4252,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#adb5bd"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(-16, -6); x.lineTo(-22, 4); x.stroke();
     x.beginPath(); x.moveTo(16, -6); x.lineTo(22, 4); x.stroke();
@@ -4242,8 +4274,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.fillRect(-7, -26, 14, 3);
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1);
+    oldEye(x, 3, -24, 1);
     x.strokeStyle = "#adb5bd"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -8); x.lineTo(24, 8); x.stroke();
     x.restore(); return;
@@ -4263,8 +4295,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 2);
+    oldEye(x, 3, -24, 2);
     x.beginPath(); x.arc(0, -20, 2, 0.2, Math.PI - 0.2); x.stroke();
     x.strokeStyle = "#adb5bd"; x.lineWidth = 1.5;
     x.beginPath(); x.moveTo(14, 4); x.quadraticCurveTo(22, 8, 18, 14); x.stroke();
@@ -4279,8 +4311,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     arms();
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.fillStyle = "#adb5bd";
     x.beginPath(); x.ellipse(0, 28, 16, 4, 0, 0, TAU); x.fill();
     x.restore(); return;
@@ -4302,8 +4334,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(0, -28, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.5, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.5);
+    oldEye(x, 3, -24, 1.5);
     x.fillStyle = "#adb5bd";
     x.fillRect(16, -4, 4, 12);
     x.fillStyle = "#ffd43b";
@@ -4326,8 +4358,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#adb5bd";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#495057"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(-8, -4); x.quadraticCurveTo(-20, -16, -28, -8); x.stroke();
     x.beginPath(); x.moveTo(8, -4); x.quadraticCurveTo(20, -16, 28, -8); x.stroke();
@@ -4350,8 +4382,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#6f42c1";
     x.beginPath(); x.arc(0, -28, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#ffd43b";
-    x.beginPath(); x.arc(-3, -24, 2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 2);
+    oldEye(x, 3, -24, 2);
     x.fillStyle = "#6f42c1";
     x.beginPath(); x.ellipse(0, 28, 14, 3, 0, 0, TAU); x.fill();
     x.restore(); return;
@@ -4371,8 +4403,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#adb5bd"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(-8, -6); x.quadraticCurveTo(-24, -20, -32, -4); x.stroke();
     x.beginPath(); x.moveTo(8, -6); x.quadraticCurveTo(24, -20, 32, -4); x.stroke();
@@ -4394,8 +4426,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#6f42c1";
     x.beginPath(); x.arc(0, -24, 6, 0, TAU); x.fill();
     x.fillStyle = "#ffd43b";
-    x.beginPath(); x.arc(-2, -24, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(2, -24, 1.5, 0, TAU); x.fill();
+    oldEye(x, -2, -24, 1.5);
+    oldEye(x, 2, -24, 1.5);
     x.restore(); return;
   }
 
@@ -4413,8 +4445,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#ffd43b"; x.lineWidth = 1.5;
     x.beginPath(); x.moveTo(12, -4); x.lineTo(20, -8); x.lineTo(16, 0); x.stroke();
     x.restore(); return;
@@ -4431,8 +4463,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     arms(-18, -6, 6, 14, 12);
     x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -26, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -26, 1.5, 0, TAU); x.fill();
+    oldEye(x, -3, -26, 1.5);
+    oldEye(x, 3, -26, 1.5);
     x.restore(); return;
   }
 
@@ -4448,8 +4480,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill();
     x.beginPath(); x.moveTo(0, -36); x.lineTo(-4, -44); x.lineTo(4, -44); x.closePath(); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-4, -28, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(4, -28, 1.5, 0, TAU); x.fill();
+    oldEye(x, -4, -28, 1.5);
+    oldEye(x, 4, -28, 1.5);
     x.restore(); return;
   }
 
@@ -4461,8 +4493,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     arms();
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.5, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.5);
+    oldEye(x, 3, -24, 1.5);
     x.strokeStyle = "#40c057"; x.lineWidth = 3;
     x.beginPath(); x.moveTo(0, 16); x.quadraticCurveTo(12, 30, 18, 40); x.stroke();
     x.restore(); return;
@@ -4482,8 +4514,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#ffd43b"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(0, 16); x.quadraticCurveTo(16, 32, 12, 42); x.stroke();
     x.fillStyle = "#ffd43b";
@@ -4505,8 +4537,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -30, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#8b6914"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -10); x.lineTo(16, 12); x.stroke();
     x.fillStyle = "#adb5bd";
@@ -4526,8 +4558,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f8f9fa";
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.fillStyle = "#212529";
-    x.beginPath(); x.arc(-3, -24, 2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 2);
+    oldEye(x, 3, -24, 2);
     x.beginPath(); x.arc(0, -20, 2, 0.2, Math.PI - 0.2); x.stroke();
     x.strokeStyle = "#adb5bd"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -6); x.lineTo(24, 6); x.stroke();
@@ -4548,8 +4580,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.fillStyle = "#212529";
-    x.beginPath(); x.arc(-3, -24, 2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 2);
+    oldEye(x, 3, -24, 2);
     x.beginPath(); x.arc(0, -20, 3, 0.2, Math.PI - 0.2); x.stroke();
     x.restore(); return;
   }
@@ -4569,8 +4601,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(0, -28, 7, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-2, -22, 1, 0, TAU); x.fill();
-    x.beginPath(); x.arc(2, -22, 1, 0, TAU); x.fill();
+    oldEye(x, -2, -22, 1);
+    oldEye(x, 2, -22, 1);
     x.strokeStyle = "#adb5bd"; x.lineWidth = 1.5;
     x.beginPath(); x.moveTo(-6, -8); x.quadraticCurveTo(-16, -20, -22, -6); x.stroke();
     x.beginPath(); x.moveTo(6, -8); x.quadraticCurveTo(16, -20, 22, -6); x.stroke();
@@ -4591,8 +4623,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(0, -30, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.fillStyle = "#f8f9fa";
     x.beginPath(); x.moveTo(-8, -6); x.quadraticCurveTo(-22, -18, -28, -2); x.quadraticCurveTo(-18, 4, -8, 4); x.closePath(); x.fill();
     x.beginPath(); x.moveTo(8, -6); x.quadraticCurveTo(22, -18, 28, -2); x.quadraticCurveTo(18, 4, 8, 4); x.closePath(); x.fill();
@@ -4613,8 +4645,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#c92a2a"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(-8, -6); x.quadraticCurveTo(-20, -16, -26, -2); x.stroke();
     x.beginPath(); x.moveTo(8, -6); x.quadraticCurveTo(20, -16, 26, -2); x.stroke();
@@ -4659,7 +4691,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.fillRect(-6, -26, 4, 2);
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#ffd43b"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -12); x.lineTo(16, 12); x.stroke();
     x.restore(); return;
@@ -4679,8 +4711,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(0, -28, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#adb5bd"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -8); x.lineTo(24, 8); x.stroke();
     x.restore(); return;
@@ -4702,8 +4734,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#adb5bd"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -8); x.lineTo(24, 8); x.stroke();
     x.restore(); return;
@@ -4727,8 +4759,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.moveTo(-6, -32); x.lineTo(-10, -42); x.lineTo(-2, -34); x.closePath(); x.fill();
     x.beginPath(); x.moveTo(6, -32); x.lineTo(10, -42); x.lineTo(2, -34); x.closePath(); x.fill();
     x.fillStyle = "#40c057";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -4749,8 +4781,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     x.fillRect(-6, -26, 12, 3);
     x.fillStyle = "#ffd43b";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -4768,8 +4800,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#4c6ef5";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#4c6ef5"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -12); x.lineTo(16, 14); x.stroke();
     x.fillStyle = "#4c6ef5";
@@ -4791,8 +4823,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#ffd43b";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#ffd43b"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -10); x.lineTo(16, 12); x.stroke();
     x.fillStyle = "#ffd43b";
@@ -4833,8 +4865,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -4852,8 +4884,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#40c057";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.fillStyle = "#adb5bd";
     x.fillRect(16, -4, 5, 14);
     x.fillStyle = "#40c057";
@@ -4873,8 +4905,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     arms(-18, -6, 6, 14, 12);
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.fillStyle = "#f8f9fa";
-    x.beginPath(); x.arc(-3, -24, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.5, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.5);
+    oldEye(x, 3, -24, 1.5);
     x.strokeStyle = "#f8f9fa"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -10); x.lineTo(24, 10); x.stroke();
     x.restore(); return;
@@ -4894,8 +4926,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#f8f9fa"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -10); x.lineTo(24, 10); x.stroke();
     x.restore(); return;
@@ -4917,8 +4949,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -4936,8 +4968,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -4957,8 +4989,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#adb5bd"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -8); x.lineTo(24, 8); x.stroke();
     x.restore(); return;
@@ -4980,8 +5012,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#6f42c1"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -10); x.lineTo(16, 12); x.stroke();
     x.restore(); return;
@@ -5000,8 +5032,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.beginPath(); x.arc(0, -28, 10, Math.PI, 0); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -5021,8 +5053,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#ffd43b"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(-16, -4); x.lineTo(-22, 4); x.stroke();
     x.beginPath(); x.moveTo(16, -4); x.lineTo(22, 4); x.stroke();
@@ -5045,8 +5077,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.fillStyle = "#495057";
     x.fillRect(14, 0, 8, 3);
     x.restore(); return;
@@ -5063,8 +5095,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.moveTo(-6, -30); x.lineTo(-10, -40); x.lineTo(-2, -32); x.closePath(); x.fill();
     x.beginPath(); x.moveTo(6, -30); x.lineTo(10, -40); x.lineTo(2, -32); x.closePath(); x.fill();
     x.fillStyle = "#ffd43b";
-    x.beginPath(); x.arc(-3, -24, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.5, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.5);
+    oldEye(x, 3, -24, 1.5);
     x.restore(); return;
   }
 
@@ -5098,8 +5130,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     // Face in flames
     x.strokeStyle = "#1a1a1a";
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-4, -22, 2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(4, -22, 2, 0, TAU); x.fill();
+    oldEye(x, -4, -22, 2);
+    oldEye(x, 4, -22, 2);
     x.beginPath(); x.arc(0, -18, 3, 0.2, Math.PI - 0.2); x.stroke();
     x.restore(); return;
   }
@@ -5118,8 +5150,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -30, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#40c057"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -10); x.lineTo(16, 12); x.stroke();
     x.restore(); return;
@@ -5141,8 +5173,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -5162,8 +5194,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.arc(0, -30, 10, Math.PI, 0); x.fill();
     x.beginPath(); x.arc(0, -28, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -5180,8 +5212,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.beginPath(); x.arc(0, -28, 10, Math.PI, 0); x.fill();
     x.fillStyle = "#212529";
-    x.beginPath(); x.arc(-3, -24, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.5, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.5);
+    oldEye(x, 3, -24, 1.5);
     x.restore(); return;
   }
 
@@ -5196,8 +5228,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     arms(-24, -10, 9, 18, 15);
     x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-4, -28, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(4, -28, 1.5, 0, TAU); x.fill();
+    oldEye(x, -4, -28, 1.5);
+    oldEye(x, 4, -28, 1.5);
     x.restore(); return;
   }
 
@@ -5214,8 +5246,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -34, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-4, -28, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(4, -28, 1.5, 0, TAU); x.fill();
+    oldEye(x, -4, -28, 1.5);
+    oldEye(x, 4, -28, 1.5);
     x.restore(); return;
   }
 
@@ -5233,8 +5265,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#8b6914";
     x.beginPath(); x.arc(0, -32, 10, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-4, -28, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(4, -28, 1.5, 0, TAU); x.fill();
+    oldEye(x, -4, -28, 1.5);
+    oldEye(x, 4, -28, 1.5);
     x.restore(); return;
   }
 
@@ -5255,8 +5287,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(0, -30, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -5279,8 +5311,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-2, -14, 2, 5, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(2, -14, 2, 5, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-2, -22, 1, 0, TAU); x.fill();
-    x.beginPath(); x.arc(2, -22, 1, 0, TAU); x.fill();
+    oldEye(x, -2, -22, 1);
+    oldEye(x, 2, -22, 1);
     x.restore(); return;
   }
 
@@ -5301,8 +5333,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -5320,7 +5352,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(-4, -24, 3, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, 3, -24, 1.2);
     x.fillStyle = "#495057";
     x.fillRect(14, 0, 8, 3);
     x.restore(); return;
@@ -5341,9 +5373,9 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f8f9fa";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#ffd43b";
-    x.beginPath(); x.arc(-3, -24, 1.5, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.5);
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, 3, -24, 1.2);
     x.fillStyle = "#495057";
     x.fillRect(14, -2, 10, 4);
     x.restore(); return;
@@ -5363,8 +5395,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.fillStyle = "#495057";
     x.fillRect(14, 0, 8, 3);
     x.restore(); return;
@@ -5384,8 +5416,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -5405,8 +5437,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-2, -14, 2, 5, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(2, -14, 2, 5, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-2, -22, 1, 0, TAU); x.fill();
-    x.beginPath(); x.arc(2, -22, 1, 0, TAU); x.fill();
+    oldEye(x, -2, -22, 1);
+    oldEye(x, 2, -22, 1);
     x.restore(); return;
   }
 
@@ -5426,8 +5458,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-2, -14, 2, 5, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(2, -14, 2, 5, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-2, -22, 1, 0, TAU); x.fill();
-    x.beginPath(); x.arc(2, -22, 1, 0, TAU); x.fill();
+    oldEye(x, -2, -22, 1);
+    oldEye(x, 2, -22, 1);
     x.restore(); return;
   }
 
@@ -5447,8 +5479,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-2, -14, 2, 5, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(2, -14, 2, 5, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-2, -22, 1, 0, TAU); x.fill();
-    x.beginPath(); x.arc(2, -22, 1, 0, TAU); x.fill();
+    oldEye(x, -2, -22, 1);
+    oldEye(x, 2, -22, 1);
     x.restore(); return;
   }
 
@@ -5469,8 +5501,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -5488,8 +5520,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f8f9fa";
     x.beginPath(); x.arc(0, -30, 10, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -5505,8 +5537,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f1c27d";
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -5526,8 +5558,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -5545,8 +5577,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
         x.strokeStyle = "#4c6ef5"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(-18, 0); x.lineTo(-28, 4); x.stroke();
     x.beginPath(); x.moveTo(18, 0); x.lineTo(28, 4); x.stroke();
@@ -5569,8 +5601,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -5589,8 +5621,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.beginPath(); x.arc(0, -30, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -5608,8 +5640,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     x.beginPath(); x.arc(0, -28, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -5629,8 +5661,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(0, -30, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -5650,8 +5682,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -5671,8 +5703,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -5690,8 +5722,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -30, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.fillStyle = "#adb5bd";
     x.fillRect(16, -4, 4, 12);
     x.fillStyle = "#ffd43b";
@@ -5713,8 +5745,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(0, -28, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#adb5bd"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -8); x.lineTo(24, 8); x.stroke();
     x.restore(); return;
@@ -5736,8 +5768,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#adb5bd"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(-16, -6); x.lineTo(-22, 4); x.stroke();
     x.beginPath(); x.moveTo(16, -6); x.lineTo(22, 4); x.stroke();
@@ -5760,8 +5792,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#adb5bd"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -8); x.lineTo(24, 8); x.stroke();
     x.restore(); return;
@@ -5783,8 +5815,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#adb5bd"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -6); x.lineTo(24, 6); x.stroke();
     x.restore(); return;
@@ -5805,8 +5837,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#868e96";
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -5824,8 +5856,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#adb5bd";
     x.fillRect(-6, -26, 12, 3);
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -5845,8 +5877,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.moveTo(-3, -32); x.lineTo(-3, -40); x.stroke();
     x.beginPath(); x.moveTo(3, -32); x.lineTo(3, -40); x.stroke();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -5864,8 +5896,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.moveTo(-6, -30); x.lineTo(-4, -24); x.stroke();
     x.beginPath(); x.moveTo(6, -30); x.lineTo(4, -24); x.stroke();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-4, -28, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(4, -28, 1.5, 0, TAU); x.fill();
+    oldEye(x, -4, -28, 1.5);
+    oldEye(x, 4, -28, 1.5);
     x.restore(); return;
   }
 
@@ -5958,8 +5990,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -5977,8 +6009,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     x.fillRect(-6, -26, 12, 3);
     x.fillStyle = "#ffd43b";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(16, -2, 4, 0, TAU); x.fill();
     x.restore(); return;
@@ -5998,8 +6030,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
         x.strokeStyle = "#ffd43b"; x.lineWidth = 1.5;
     x.beginPath(); x.moveTo(-16, -4); x.lineTo(-22, -8); x.stroke();
     x.beginPath(); x.moveTo(16, -4); x.lineTo(22, -8); x.stroke();
@@ -6024,8 +6056,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -6045,8 +6077,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#adb5bd"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -8); x.lineTo(26, 8); x.stroke();
     x.restore(); return;
@@ -6066,8 +6098,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#ffd43b"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -10); x.lineTo(16, 12); x.stroke();
     x.fillStyle = "#adb5bd";
@@ -6090,8 +6122,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f8f9fa";
     x.beginPath(); x.arc(0, -32, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -26, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -26, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -26, 1.2);
+    oldEye(x, 3, -26, 1.2);
     x.restore(); return;
   }
 
@@ -6111,8 +6143,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.fillStyle = "#adb5bd";
     x.beginPath(); x.arc(-16, -2, 3, 0, TAU); x.fill();
     x.beginPath(); x.arc(16, -2, 3, 0, TAU); x.fill();
@@ -6170,8 +6202,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     arms(-18, -6, 6, 14, 12);
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.fillStyle = "#c92a2a";
-    x.beginPath(); x.arc(-3, -24, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.5, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.5);
+    oldEye(x, 3, -24, 1.5);
     x.restore(); return;
   }
 
@@ -6220,8 +6252,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     x.beginPath(); x.arc(0, -24, 12, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.5, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.5);
+    oldEye(x, 3, -24, 1.5);
     x.restore(); return;
   }
 
@@ -6239,8 +6271,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#adb5bd"; x.lineWidth = 1.5;
     x.beginPath(); x.moveTo(14, 2); x.quadraticCurveTo(22, 6, 18, 12); x.stroke();
     x.restore(); return;
@@ -6260,8 +6292,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(-16, -2, 4, 0, TAU); x.fill();
     x.beginPath(); x.arc(16, -2, 4, 0, TAU); x.fill();
@@ -6282,8 +6314,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     x.beginPath(); x.arc(0, -28, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#ffd43b";
-    x.beginPath(); x.arc(-3, -24, 2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 2);
+    oldEye(x, 3, -24, 2);
     x.fillStyle = "#4c6ef5";
     x.beginPath(); x.ellipse(0, 28, 14, 3, 0, 0, TAU); x.fill();
     x.restore(); return;
@@ -6305,8 +6337,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.5, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.5);
+    oldEye(x, 3, -24, 1.5);
     x.fillStyle = "#495057";
     x.fillRect(14, 0, 8, 3);
     x.restore(); return;
@@ -6329,7 +6361,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.fillRect(-6, -26, 4, 2);
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, 3, -24, 1.2);
     x.fillStyle = "#495057";
     x.fillRect(14, 0, 8, 3);
     x.restore(); return;
@@ -6351,8 +6383,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.fillStyle = "#495057";
     x.fillRect(14, 0, 8, 3);
     x.restore(); return;
@@ -6374,8 +6406,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.fillStyle = "#495057";
     x.fillRect(14, 0, 8, 3);
     x.restore(); return;
@@ -6395,8 +6427,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f8f9fa";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -6416,8 +6448,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.fillStyle = "#495057";
     x.fillRect(14, 0, 8, 3);
     x.restore(); return;
@@ -6439,8 +6471,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#ffd43b"; x.lineWidth = 2;
     x.beginPath(); x.arc(18, 2, 8, 0.4, Math.PI - 0.4); x.stroke();
     x.restore(); return;
@@ -6462,8 +6494,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#4c6ef5"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(-16, 2); x.lineTo(-22, 8); x.stroke();
     x.beginPath(); x.moveTo(16, 2); x.lineTo(22, 8); x.stroke();
@@ -6484,8 +6516,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f8f9fa";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -24, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.5, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.5);
+    oldEye(x, 3, -24, 1.5);
     x.beginPath(); x.arc(0, -20, 2, 0.2, Math.PI - 0.2); x.stroke();
     x.fillStyle = "#495057";
     x.fillRect(14, 0, 8, 3);
@@ -6506,8 +6538,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#adb5bd"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -6); x.lineTo(24, 6); x.stroke();
     x.restore(); return;
@@ -6527,8 +6559,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#adb5bd"; x.lineWidth = 1.5;
     x.beginPath(); x.moveTo(-16, -4); x.lineTo(-22, 2); x.stroke();
     x.beginPath(); x.moveTo(16, -4); x.lineTo(22, 2); x.stroke();
@@ -6548,8 +6580,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#adb5bd"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -8); x.lineTo(26, 8); x.stroke();
     x.restore(); return;
@@ -6571,8 +6603,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-2, -14, 2, 5, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(2, -14, 2, 5, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-2, -22, 1, 0, TAU); x.fill();
-    x.beginPath(); x.arc(2, -22, 1, 0, TAU); x.fill();
+    oldEye(x, -2, -22, 1);
+    oldEye(x, 2, -22, 1);
     x.strokeStyle = "#adb5bd"; x.lineWidth = 1.5;
     x.beginPath(); x.moveTo(-14, -2); x.lineTo(-20, 4); x.stroke();
     x.beginPath(); x.moveTo(14, -2); x.lineTo(20, 4); x.stroke();
@@ -6596,8 +6628,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-4, -14, 4, 10, -0.3, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(4, -14, 4, 10, 0.3, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -6617,8 +6649,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     x.beginPath(); x.arc(0, -30, 2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -6638,8 +6670,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -6657,8 +6689,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -30, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -26, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -26, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -26, 1.2);
+    oldEye(x, 3, -26, 1.2);
     x.restore(); return;
   }
 
@@ -6676,8 +6708,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
         x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(0, -28, 3, Math.PI, 0); x.fill();
     x.restore(); return;
@@ -6699,8 +6731,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(-16, -2, 3, 0, TAU); x.fill();
     x.beginPath(); x.arc(16, -2, 3, 0, TAU); x.fill();
@@ -6721,8 +6753,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -6742,8 +6774,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#8b6914"; x.lineWidth = 3;
     x.beginPath(); x.moveTo(0, 16); x.quadraticCurveTo(10, 28, 8, 38); x.stroke();
     x.restore(); return;
@@ -6805,8 +6837,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -6822,8 +6854,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ff922b";
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#ff922b"; x.lineWidth = 3;
     x.beginPath(); x.moveTo(0, 16); x.quadraticCurveTo(10, 28, 14, 38); x.stroke();
     x.restore(); return;
@@ -6845,8 +6877,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#8b6914";
     x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -26, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -26, 1.5, 0, TAU); x.fill();
+    oldEye(x, -3, -26, 1.5);
+    oldEye(x, 3, -26, 1.5);
     x.restore(); return;
   }
 
@@ -6989,8 +7021,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -32, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -26, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -26, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -26, 1.2);
+    oldEye(x, 3, -26, 1.2);
     x.strokeStyle = "#adb5bd"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -8); x.lineTo(24, 8); x.stroke();
     x.restore(); return;
@@ -7010,8 +7042,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
         x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(0, -30, 4, Math.PI, 0); x.fill();
     x.restore(); return;
@@ -7028,8 +7060,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     arms(-22, -10, 8, 16, 14);
     x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-4, -28, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(4, -28, 1.5, 0, TAU); x.fill();
+    oldEye(x, -4, -28, 1.5);
+    oldEye(x, 4, -28, 1.5);
     x.restore(); return;
   }
 
@@ -7044,8 +7076,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     arms(-22, -10, 8, 16, 14);
     x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-4, -28, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(4, -28, 1.5, 0, TAU); x.fill();
+    oldEye(x, -4, -28, 1.5);
+    oldEye(x, 4, -28, 1.5);
     x.restore(); return;
   }
 
@@ -7065,8 +7097,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-2, -14, 2, 5, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(2, -14, 2, 5, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-2, -22, 1, 0, TAU); x.fill();
-    x.beginPath(); x.arc(2, -22, 1, 0, TAU); x.fill();
+    oldEye(x, -2, -22, 1);
+    oldEye(x, 2, -22, 1);
     x.restore(); return;
   }
 
@@ -7085,8 +7117,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -7104,8 +7136,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
         x.strokeStyle = "#40c057"; x.lineWidth = 1;
     x.beginPath(); x.arc(0, -22, 6, 0.3, Math.PI - 0.3); x.stroke();
     x.restore(); return;
@@ -7123,8 +7155,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -7142,8 +7174,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.fillStyle = "#c92a2a";
     x.beginPath(); x.arc(-16, -2, 3, 0, TAU); x.fill();
     x.beginPath(); x.arc(16, -2, 3, 0, TAU); x.fill();
@@ -7166,8 +7198,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -7204,8 +7236,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#adb5bd"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -6); x.lineTo(24, 6); x.stroke();
     x.restore(); return;
@@ -7225,8 +7257,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
         x.strokeStyle = "#40c057"; x.lineWidth = 1;
     x.beginPath(); x.moveTo(-4, -32); x.lineTo(-6, -38); x.stroke();
     x.beginPath(); x.moveTo(4, -32); x.lineTo(6, -38); x.stroke();
@@ -7247,8 +7279,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(0, -28, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#ffd43b";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -7266,8 +7298,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
         x.fillStyle = "#c92a2a";
     x.fillRect(-5, -6, 10, 4);
     x.restore(); return;
@@ -7287,8 +7319,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
         x.fillStyle = "#e64980";
     x.beginPath(); x.arc(0, -6, 2, 0, TAU); x.fill();
     x.restore(); return;
@@ -7308,8 +7340,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
         x.fillStyle = "#c92a2a";
     x.beginPath(); x.arc(-2, -6, 2, 0, TAU); x.fill();
     x.beginPath(); x.arc(2, -6, 2, 0, TAU); x.fill();
@@ -7332,8 +7364,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -7351,8 +7383,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
         x.strokeStyle = "#c92a2a"; x.lineWidth = 1;
     x.beginPath(); x.moveTo(-18, 2); x.lineTo(-24, -2); x.stroke();
     x.beginPath(); x.moveTo(18, 2); x.lineTo(24, -2); x.stroke();
@@ -7375,8 +7407,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -7394,8 +7426,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
         x.strokeStyle = "#ffd43b"; x.lineWidth = 1.5;
     x.beginPath(); x.moveTo(-6, -6); x.quadraticCurveTo(-14, -16, -18, -4); x.stroke();
     x.beginPath(); x.moveTo(6, -6); x.quadraticCurveTo(14, -16, 18, -4); x.stroke();
@@ -7418,8 +7450,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -7437,8 +7469,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
         x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(-16, -2, 2, 0, TAU); x.fill();
     x.beginPath(); x.arc(16, -2, 2, 0, TAU); x.fill();
@@ -7459,8 +7491,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -7478,8 +7510,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(0, -28, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -7494,8 +7526,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     arms(-22, -10, 8, 16, 14);
     x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-4, -28, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(4, -28, 1.5, 0, TAU); x.fill();
+    oldEye(x, -4, -28, 1.5);
+    oldEye(x, 4, -28, 1.5);
     x.restore(); return;
   }
 
@@ -7529,8 +7561,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(0, -28, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#ffd43b";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -7548,8 +7580,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(0, -28, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#adb5bd"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -8); x.lineTo(24, 6); x.stroke();
     x.restore(); return;
@@ -7567,8 +7599,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     arms(-20, -8, 7, 16, 13);
     x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -26, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -26, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -26, 1.2);
+    oldEye(x, 3, -26, 1.2);
     x.restore(); return;
   }
 
@@ -7583,8 +7615,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     arms(-18, -6, 6, 14, 12);
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -7602,8 +7634,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     x.beginPath(); x.arc(0, -28, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#40c057";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -7621,8 +7653,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#c92a2a"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -10); x.lineTo(16, 12); x.stroke();
     x.restore(); return;
@@ -7644,8 +7676,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-2, -14, 2, 5, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(2, -14, 2, 5, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-2, -22, 1, 0, TAU); x.fill();
-    x.beginPath(); x.arc(2, -22, 1, 0, TAU); x.fill();
+    oldEye(x, -2, -22, 1);
+    oldEye(x, 2, -22, 1);
     x.restore(); return;
   }
 
@@ -7665,8 +7697,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -7681,8 +7713,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     arms(-20, -8, 7, 16, 13);
     x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill();
     x.fillStyle = "#c92a2a";
-    x.beginPath(); x.arc(-3, -26, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -26, 1.5, 0, TAU); x.fill();
+    oldEye(x, -3, -26, 1.5);
+    oldEye(x, 3, -26, 1.5);
     x.restore(); return;
   }
 
@@ -7698,8 +7730,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.5, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.5);
+    oldEye(x, 3, -24, 1.5);
     x.restore(); return;
   }
 
@@ -7721,8 +7753,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -7737,8 +7769,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     arms(-22, -10, 8, 16, 14);
     x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-4, -28, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(4, -28, 1.5, 0, TAU); x.fill();
+    oldEye(x, -4, -28, 1.5);
+    oldEye(x, 4, -28, 1.5);
     x.restore(); return;
   }
 
@@ -7758,8 +7790,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
         x.strokeStyle = "#6f42c1"; x.lineWidth = 1.5;
     x.beginPath(); x.moveTo(16, -6); x.lineTo(16, 8); x.stroke();
     x.restore(); return;
@@ -7779,8 +7811,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
         x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(0, -6, 2.5, 0, TAU); x.fill();
     x.restore(); return;
@@ -7801,8 +7833,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#c92a2a"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -10); x.lineTo(16, 12); x.stroke();
     x.restore(); return;
@@ -7822,8 +7854,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -7841,8 +7873,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
         x.fillStyle = "#ff922b";
     x.beginPath(); x.ellipse(0, 20, 6, 3, 0, 0, TAU); x.fill();
     x.restore(); return;
@@ -7862,8 +7894,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -7881,8 +7913,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -7897,8 +7929,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     arms(-20, -8, 7, 16, 13);
     x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -26, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -26, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -26, 1.2);
+    oldEye(x, 3, -26, 1.2);
     x.restore(); return;
   }
 
@@ -7916,8 +7948,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.fillStyle = "#c92a2a";
     x.beginPath(); x.arc(18, 2, 6, 0, TAU); x.fill();
     x.restore(); return;
@@ -7986,8 +8018,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(0, -30, 10, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -8007,8 +8039,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-2, -14, 2, 5, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(2, -14, 2, 5, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-2, -22, 1, 0, TAU); x.fill();
-    x.beginPath(); x.arc(2, -22, 1, 0, TAU); x.fill();
+    oldEye(x, -2, -22, 1);
+    oldEye(x, 2, -22, 1);
     x.restore(); return;
   }
 
@@ -8027,8 +8059,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -8046,8 +8078,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
         x.fillStyle = "#ffd43b";
     x.font = "bold 6px sans-serif";
     x.fillText("M", -3, -2);
@@ -8070,8 +8102,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -8091,8 +8123,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-2, -14, 2, 5, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(2, -14, 2, 5, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-2, -22, 1, 0, TAU); x.fill();
-    x.beginPath(); x.arc(2, -22, 1, 0, TAU); x.fill();
+    oldEye(x, -2, -22, 1);
+    oldEye(x, 2, -22, 1);
     x.strokeStyle = "#e64980"; x.lineWidth = 1.5;
     x.beginPath(); x.moveTo(-6, -6); x.quadraticCurveTo(-14, -16, -18, -4); x.stroke();
     x.beginPath(); x.moveTo(6, -6); x.quadraticCurveTo(14, -16, 18, -4); x.stroke();
@@ -8115,8 +8147,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -8136,8 +8168,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-2, -14, 2, 5, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(2, -14, 2, 5, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-2, -22, 1, 0, TAU); x.fill();
-    x.beginPath(); x.arc(2, -22, 1, 0, TAU); x.fill();
+    oldEye(x, -2, -22, 1);
+    oldEye(x, 2, -22, 1);
     x.restore(); return;
   }
 
@@ -8172,8 +8204,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#495057";
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.fillStyle = "#c92a2a";
-    x.beginPath(); x.arc(-3, -24, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.5, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.5);
+    oldEye(x, 3, -24, 1.5);
     x.fillStyle = "#495057";
     x.fillRect(14, 0, 8, 3);
     x.restore(); return;
@@ -8190,8 +8222,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     arms();
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.fillStyle = "#ffd43b";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -8209,8 +8241,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -8228,8 +8260,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
         x.fillStyle = "#ffd43b";
     x.fillRect(14, -2, 6, 4);
     x.restore(); return;
@@ -8252,8 +8284,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -8269,8 +8301,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -8290,8 +8322,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -8309,8 +8341,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.fillStyle = "#ff922b";
     x.beginPath(); x.arc(-16, -2, 3, 0, TAU); x.fill();
     x.beginPath(); x.arc(16, -2, 3, 0, TAU); x.fill();
@@ -8331,8 +8363,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.fillStyle = "#495057";
     x.fillRect(14, 0, 8, 3);
     x.restore(); return;
@@ -8352,8 +8384,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
         x.fillStyle = "#868e96";
     x.beginPath(); x.arc(-16, 8, 3, 0, TAU); x.fill();
     x.beginPath(); x.arc(16, 8, 3, 0, TAU); x.fill();
@@ -8374,8 +8406,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     x.beginPath(); x.arc(0, -28, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -8391,8 +8423,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -8408,8 +8440,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -8427,8 +8459,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(0, -28, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -8443,8 +8475,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     arms();
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -8464,8 +8496,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -8486,8 +8518,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
         x.fillStyle = "#ff922b";
     x.beginPath(); x.arc(-16, -2, 2.5, 0, TAU); x.fill();
     x.beginPath(); x.arc(16, -2, 2.5, 0, TAU); x.fill();
@@ -8510,8 +8542,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(-16, -2, 3, 0, TAU); x.fill();
     x.beginPath(); x.arc(16, -2, 3, 0, TAU); x.fill();
@@ -8532,8 +8564,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
         x.strokeStyle = "#40c057"; x.lineWidth = 1;
     x.beginPath(); x.arc(-16, 0, 4, 0, TAU); x.stroke();
     x.beginPath(); x.arc(16, 0, 4, 0, TAU); x.stroke();
@@ -8556,8 +8588,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -8572,8 +8604,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     arms(-20, -8, 7, 16, 13);
     x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -26, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -26, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -26, 1.2);
+    oldEye(x, 3, -26, 1.2);
     x.restore(); return;
   }
 
@@ -8593,8 +8625,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-2, -14, 2, 5, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(2, -14, 2, 5, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-2, -22, 1, 0, TAU); x.fill();
-    x.beginPath(); x.arc(2, -22, 1, 0, TAU); x.fill();
+    oldEye(x, -2, -22, 1);
+    oldEye(x, 2, -22, 1);
     x.restore(); return;
   }
 
@@ -8609,8 +8641,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     arms(-18, -6, 6, 14, 12);
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -8628,8 +8660,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#ffd43b"; x.lineWidth = 2;
     x.beginPath(); x.arc(18, 0, 6, 0.5, Math.PI - 0.5); x.stroke();
     x.restore(); return;
@@ -8649,8 +8681,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -8668,8 +8700,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     x.beginPath(); x.arc(0, -28, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.fillStyle = "#495057";
     x.fillRect(14, 0, 8, 3);
     x.restore(); return;
@@ -8708,8 +8740,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
         x.fillStyle = "#40c057";
     x.beginPath(); x.ellipse(0, -18, 4, 2, 0, 0, TAU); x.fill();
     x.restore(); return;
@@ -8730,8 +8762,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     x.beginPath(); x.arc(0, -28, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#4c6ef5";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -8751,8 +8783,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#c92a2a"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(-8, -6); x.quadraticCurveTo(-20, -16, -26, -2); x.stroke();
     x.beginPath(); x.moveTo(8, -6); x.quadraticCurveTo(20, -16, 26, -2); x.stroke();
@@ -8775,8 +8807,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#e64980"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(-8, -6); x.quadraticCurveTo(-18, -14, -24, -2); x.stroke();
     x.beginPath(); x.moveTo(8, -6); x.quadraticCurveTo(18, -14, 24, -2); x.stroke();
@@ -8797,8 +8829,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -8818,8 +8850,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#f8f9fa"; x.lineWidth = 3;
     x.beginPath(); x.moveTo(0, 16); x.quadraticCurveTo(10, 28, 12, 38); x.stroke();
     x.restore(); return;
@@ -8837,8 +8869,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#adb5bd"; x.lineWidth = 1.5;
     x.beginPath(); x.moveTo(-16, -4); x.lineTo(-22, 2); x.stroke();
     x.beginPath(); x.moveTo(16, -4); x.lineTo(22, 2); x.stroke();
@@ -8859,8 +8891,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#adb5bd"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -8); x.lineTo(24, 8); x.stroke();
     x.restore(); return;
@@ -8880,8 +8912,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -8897,8 +8929,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -8916,8 +8948,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#8b6914"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -10); x.lineTo(16, 12); x.stroke();
     x.restore(); return;
@@ -8937,8 +8969,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -30, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#fff";
-    x.beginPath(); x.arc(-3, -26, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -26, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -26, 1.2);
+    oldEye(x, 3, -26, 1.2);
     x.restore(); return;
   }
 
@@ -8956,8 +8988,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
         x.strokeStyle = "#495057"; x.lineWidth = 1.5;
     x.beginPath(); x.moveTo(16, -4); x.lineTo(22, 2); x.stroke();
     x.restore(); return;
@@ -8978,8 +9010,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -8997,8 +9029,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -9034,8 +9066,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -9053,8 +9085,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#495057";
     x.fillRect(-8, -32, 16, 6);
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -9074,8 +9106,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f8f9fa";
     x.beginPath(); x.arc(0, -30, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#c92a2a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -9098,8 +9130,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -9117,8 +9149,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f8f9fa";
     x.beginPath(); x.arc(0, -30, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#c92a2a"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(-8, 4); x.quadraticCurveTo(-16, 16, -12, 26); x.stroke();
     x.beginPath(); x.moveTo(8, 4); x.quadraticCurveTo(16, 16, 12, 26); x.stroke();
@@ -9139,8 +9171,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -9156,8 +9188,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.5, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.5, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.5);
+    oldEye(x, 3, -24, 1.5);
     x.restore(); return;
   }
 
@@ -9175,8 +9207,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(0, -28, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -9193,8 +9225,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -9214,8 +9246,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ff922b";
     x.beginPath(); x.arc(0, -30, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -9233,8 +9265,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#ffd43b"; x.lineWidth = 2;
     x.beginPath(); x.arc(16, 0, 5, 0, TAU); x.stroke();
     x.beginPath(); x.arc(-16, 0, 5, 0, TAU); x.stroke();
@@ -9253,8 +9285,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#6f42c1";
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -9270,8 +9302,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#ff6b6b"; x.lineWidth = 2;
     x.beginPath(); x.arc(16, 0, 6, -0.5, 0.5); x.stroke();
     x.restore(); return;
@@ -9289,8 +9321,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#868e96";
     x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -26, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -26, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -26, 1.2);
+    oldEye(x, 3, -26, 1.2);
     x.restore(); return;
   }
 
@@ -9310,8 +9342,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -18, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -18, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -26, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -26, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -26, 1.2);
+    oldEye(x, 3, -26, 1.2);
     x.restore(); return;
   }
 
@@ -9329,8 +9361,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
         x.fillStyle = "#c92a2a";
     x.beginPath(); x.arc(0, -28, 4, Math.PI, 0); x.fill();
     x.restore(); return;
@@ -9350,8 +9382,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f8f9fa";
     x.beginPath(); x.arc(0, -30, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -9404,8 +9436,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -9423,8 +9455,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(0, -30, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -26, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -26, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -26, 1.2);
+    oldEye(x, 3, -26, 1.2);
     x.strokeStyle = "#adb5bd"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -8); x.lineTo(24, 8); x.stroke();
     x.restore(); return;
@@ -9443,8 +9475,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     x.beginPath(); x.arc(0, -30, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -26, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -26, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -26, 1.2);
+    oldEye(x, 3, -26, 1.2);
     x.restore(); return;
   }
 
@@ -9462,8 +9494,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -9481,8 +9513,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#8b6914"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -8); x.lineTo(16, 10); x.stroke();
     x.restore(); return;
@@ -9504,8 +9536,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -9523,8 +9555,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     x.beginPath(); x.arc(0, -28, 8, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.strokeStyle = "#8b6914"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(16, -6); x.lineTo(16, 10); x.stroke();
     x.restore(); return;
@@ -9544,8 +9576,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(0, -28, 6, Math.PI, 0); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -9567,8 +9599,8 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(-3, -16, 3, 6, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -16, 3, 6, 0.2, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
-    x.beginPath(); x.arc(-3, -24, 1.2, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3, -24, 1.2, 0, TAU); x.fill();
+    oldEye(x, -3, -24, 1.2);
+    oldEye(x, 3, -24, 1.2);
     x.restore(); return;
   }
 
@@ -9688,12 +9720,14 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
   if (!outfit.mask && !outfit.helmet) {
     // Eyes
     x.fillStyle = eyeColor;
-    x.beginPath(); x.arc(-3.2, -25.5, 1.4, 0, TAU); x.fill();
-    x.beginPath(); x.arc(3.2, -25.5, 1.4, 0, TAU); x.fill();
+    oldEye(x, -3.2, -25.5, 1.4);
+    oldEye(x, 3.2, -25.5, 1.4);
     // Eye highlights
     x.fillStyle = "#fff";
+    if (!["ko", "hurt", "blink"].includes(oldFace)) {
     x.beginPath(); x.arc(-2.9, -25.8, 0.5, 0, TAU); x.fill();
     x.beginPath(); x.arc(3.5, -25.8, 0.5, 0, TAU); x.fill();
+    }
     // Mouth
     x.strokeStyle = eyeColor;
     x.lineWidth = 1;
@@ -9731,7 +9765,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
   }
 
 
-  if (acting) {
+  if (acting && pose.ring !== false) {
     x.globalAlpha = 0.28;
     x.strokeStyle = conf.color;
     x.lineWidth = 2.5;
@@ -9740,7 +9774,20 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
 
   x.restore();
 }
-function drawFighter(x,name,X,Y,R,amb,acting,pose={}){let h=hero(name);if(!h)return;x.save();x.shadowBlur=0;x.translate(X,Y-R*.1);let o=getOutfit(name,h[2]),k=R/38/Math.max(1,(o.bulk||1)/(o.nonHuman?.8:1.15));x.scale(pose.flip&&ArtKit.has(name)?-k:k,k);drawAccurateHero(x,name,getAnim(name),amb,acting,pose);x.restore()}
+// Each fighter is drawn on a spare canvas, shaded, given a light outline, then placed on the page.
+let figA=null,figB=null,figCost=0,figCount=0;
+const figKept=new Map();
+function drawFighter(x,name,X,Y,R,amb,acting,pose={}){let h=hero(name);if(!h)return;let t0=performance.now(),o=getOutfit(name,h[2]),k=R/38/Math.max(1,(o.bulk||1)/(o.nonHuman?.8:1.15)),m=x.getTransform(),px=Math.hypot(m.a,m.b)||1,half=R*1.75,size=Math.ceil(half*2*px);if(size<2)return;
+// A fighter who is only standing there is redrawn every third frame; the frames between reuse the last drawing
+let calm=!acting&&!pose.hurt&&!(pose.a>0&&pose.a<1),id=calm&&[name,size,!!pose.ko,!!pose.flip].join(),kept=calm&&figKept.get(id);
+if(kept&&kept.left-->0&&Math.abs(amb-kept.amb)<.25){x.save();x.shadowBlur=0;x.drawImage(kept.c,X-half,Y-R*.1-half,size/px,size/px);x.restore();return}
+if(!figA){figA=document.createElement("canvas");figB=document.createElement("canvas")}[figA,figB].forEach(c=>{if(c.width<size||c.height<size)c.width=c.height=size});
+let a=figA.getContext("2d"),b=figB.getContext("2d");a.setTransform(1,0,0,1,0,0);a.clearRect(0,0,size,size);a.save();a.translate(size/2,size/2);a.scale(px*k*(pose.flip&&ArtKit.has(name)?-1:1),px*k);drawAccurateHero(a,name,getAnim(name),amb,acting,{...pose,ring:false});a.restore();
+a.save();a.setTransform(px,0,0,px,size/2,size/2);a.globalCompositeOperation="source-atop";let g=a.createLinearGradient(-R*.5,-R*.95,R*.55,R*.8);g.addColorStop(0,"rgba(255,255,255,.18)");g.addColorStop(.42,"rgba(255,255,255,0)");g.addColorStop(.55,"rgba(8,10,40,0)");g.addColorStop(1,"rgba(8,10,40,.34)");a.fillStyle=g;a.fillRect(-half,-half,half*2,half*2);a.restore();
+// The outline is skipped on devices that are too slow for it
+if(figCount<40||figCost<4){let d=Math.max(.8,R*.026*px);b.save();b.clearRect(0,0,size,size);b.drawImage(figA,0,0,size,size,0,0,size,size);b.globalCompositeOperation="source-in";b.beginPath();b.rect(0,0,size,size);b.clip();b.fillStyle="#dfe8ff";b.fillRect(0,0,size,size);b.restore();a.save();a.globalCompositeOperation="destination-over";a.globalAlpha=.5;[[d,0],[-d,0],[0,d],[0,-d]].forEach(([p,q])=>a.drawImage(figB,0,0,size,size,p,q,size,size));a.restore();figCost+=(Math.min(12,performance.now()-t0)-figCost)/20;figCount++}
+x.save();x.shadowBlur=0;if(acting){let q=k*(o.bulk||1),al=x.globalAlpha;x.globalAlpha=al*.28;x.strokeStyle=getAnim(name).color;x.lineWidth=2.5*q;x.beginPath();x.arc(X,Y-R*.1,30*q,0,TAU);x.stroke();x.globalAlpha=al}x.drawImage(figA,0,0,size,size,X-half,Y-R*.1-half,size/px,size/px);x.restore();
+if(calm){if(!kept){let old=figKept.size>11&&figKept.keys().next().value;kept=old?figKept.get(old):{c:document.createElement("canvas")};if(old)figKept.delete(old);kept.left=figKept.size%3;figKept.set(id,kept)}else kept.left=2;let q=kept.c.getContext("2d");if(kept.c.width!==size)kept.c.width=kept.c.height=size;else q.clearRect(0,0,size,size);q.drawImage(figA,0,0,size,size,0,0,size,size);kept.amb=amb}}
 function paintAvatar(el,name,amb,acting,pose){let c=el.querySelector("canvas");if(!c)return;let w=c.clientWidth,d=Math.min(2,devicePixelRatio||1);if(!w)return;if(c.width!==Math.round(w*d))c.width=c.height=Math.round(w*d);let x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,w);drawFighter(x,name,w/2,w/2,el.offsetWidth/2,amb,acting,pose)}
 
 function fighterMarkup(name,side){let h=hero(name),c=getAnim(name);return `<div class="fighter ${side}"><div class="fighter-avatar" style="--anim-color:${c.color}"><canvas aria-hidden="true"></canvas></div><div class="hp" role="presentation"><i></i><b></b></div><div class="fighter-name">${h[1]}</div><div class="fighter-tag">${h[2]}</div></div>`}
