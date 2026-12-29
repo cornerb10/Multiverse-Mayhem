@@ -1656,7 +1656,7 @@ const lightness = c => { const [r, g, b] = rgbOf(c); return 0.3 * r + 0.59 * g +
 function hairShade(c, skin, ...clothes) {
   const worn = clothes.some(q => alike(c, q));
   if (!worn && !alike(c, skin)) return [c, ""];
-  const L = lightness(c), [to, f] = L > 225 ? ["#7f92c4", 0.34] : L < 60 ? ["#7d8cb0", 0.42] : ["#ffffff", L > 180 ? 0.55 : 0.36];
+  const L = lightness(c), [R, Gr, B] = rgbOf(c), [to, f] = R - B > 80 && Gr < 130 ? ["#ffa02e", 0.45] : L > 225 ? ["#7f92c4", 0.34] : L < 60 ? ["#7d8cb0", 0.42] : ["#ffffff", L > 180 ? 0.55 : 0.36];
   const out = worn ? "#" + rgbOf(c).map((v, i) => Math.round(v + (rgbOf(to)[i] - v) * f).toString(16).padStart(2, "0")).join("") : c;
   return [out, L < 60 ? "rgba(255,255,255,0.5)" : "rgba(58,36,30,0.6)"];
 }
@@ -1664,6 +1664,92 @@ function hairShade(c, skin, ...clothes) {
 // Add a second color with -streak, -temples, -tips or -half, e.g. "messy long brown white-streak". ====
 // Naming a color also gives hair to characters drawn without any. Anyone not listed keeps their current look.
 const HAIR_STYLE = {
+  "Thor": "middle long blonde",
+  "Doctor Strange": "peak black gray-temples",
+  "Hulk": "short black",
+  "Captain Marvel": "swept blonde",
+  "Human Torch": "short blonde",
+  "Hawkeye": "short blonde",
+  "Black Widow": "parted wavy red",
+  "Scarlet Witch": "middle wavy auburn",
+  "Namor": "peak black",
+  "Loki": "volume long black",
+  "Luke Cage": "buzz black",
+  "Punisher": "slick black",
+  "Morbius": "slick shoulder black",
+  "Mister Sinister": "slick black",
+  "Lady Deathstrike": "middle long black",
+  "Omega Red": "slick long blonde",
+  "Sebastian Shaw": "slick ponytail black",
+  "Toad": "balding brown",
+  "The Grandmaster": "spiky white",
+  "Mandarin": "short black",
+  "Purple Man": "slick purple",
+  "Titania": "volume wavy orange",
+  "Malekith": "slick long white",
+  "Jigsaw": "short black",
+  "Dark Phoenix": "volume windswept red",
+  "Jean Grey": "middle long red",
+  "Cyclops": "short brown",
+  "Emma Frost": "parted long blonde",
+  "Quicksilver": "wings white",
+  "Cable": "short white",
+  "Mister Fantastic": "parted brown gray-temples",
+  "Invisible Woman": "swept shoulder blonde",
+  "Jessica Jones": "parted shoulder black",
+  "Wasp": "pixie black",
+  "Angel": "swept blonde",
+  "Havok": "messy blonde",
+  "Banshee": "swept orange",
+  "Wonder Man": "short black",
+  "Odin": "middle shoulder white",
+  "Sif": "parted ponytail black",
+  "Adam Warlock": "swept blonde",
+  "Quasar": "short blonde",
+  "Gladiator": "mohawk blue",
+  "Sentry": "middle long blonde",
+  "Blue Marvel": "short black",
+  "Hyperion": "swept orange",
+  "Angela": "volume huge red",
+  "Phyla-Vell": "pixie white",
+  "Mar-Vell": "short blonde",
+  "Genis-Vell": "swept white",
+  "Hercules": "curly brown",
+  "Ares": "short black",
+  "Eros (Starfox)": "curly orange",
+  "Makkari": "short black",
+  "Thena": "parted wavy blonde",
+  "Ikaris": "swept blonde",
+  "Sersi": "parted wavy black",
+  "Kingo": "short black",
+  "Druig": "short black",
+  "Ajak": "middle long black",
+  "Clea": "peak shoulder white",
+  "Wong": "short black",
+  "Brother Voodoo": "short black",
+  "Magik": "bangs long blonde",
+  "Nico Minoru": "bangs bob black",
+  "Dagger": "parted long blonde",
+  "Elsa Bloodstone": "parted wavy orange",
+  "Blade": "short black",
+  "Moon Girl": "puffs black",
+  "Satana": "peak long red",
+  "Baron Mordo": "short black",
+  "Agatha Harkness": "bun white",
+  "Enchantress": "middle wavy blonde",
+  "Morgan le Fay": "volume long black",
+  "Werewolf by Night": "short brown",
+  "Jennifer Kale": "parted long blonde",
+  "Talisman": "middle braids black",
+  "Tigra": "wild long orange",
+  "Hellstrom": "peak red",
+  "She-Hulk": "volume wavy green",
+  "Red Hulk": "short black",
+  "Skaar": "messy long black",
+  "Mystique": "slick shoulder red",
+  "The Collector": "swept white",
+  "Beyonder": "curly black",
+  "Mole Man": "messy brown",
 };
 const HAIR_TOPS = ["short", "parted", "swept", "slick", "buzz", "bangs", "spiky", "mohawk", "curly", "afro", "bun", "pompadour", "flattop", "messy", "undercut", "peak", "pixie", "sideshave", "puffs", "wings", "horned", "wild", "caesar", "balding", "cornrows", "flame", "beehive", "fauxhawk", "middle", "bowl", "crest", "liberty", "volume"];
 const HAIR_LENGTHS = ["bob", "long", "wavy", "ponytail", "braid", "twintails", "dreads", "curls", "mullet", "braids", "side", "windswept", "shoulder", "floor", "huge", "highpony", "flip", "jagged", "tendrils"];
@@ -1673,7 +1759,7 @@ function extraOf(name) { const m = /(\w+)-(streak|temples|tips|half)\b/.exec(HAI
 const hairLine = (c, edge) => edge || (lightness(c) < 60 ? "rgba(255,255,255,0.28)" : "rgba(58,36,30,0.4)");
 const TOPS = {
   wings: "M-10 -22L-16.4 -33L-9.4 -31Q-6 -36.4 0 -36.4Q6 -36.4 9.4 -31L16.4 -33L10 -22L8.6 -26Q6 -31 0 -28.6Q-6 -31 -8.6 -26Z",
-  horned: "M-10.2 -22Q-12 -30 -11 -42Q-6 -36.6 0 -36.6Q6 -36.6 11 -42Q12 -30 10.2 -22L8.7 -26Q6 -31 0 -28.6Q-6 -31 -8.7 -26Z",
+  horned: "M-10.3 -21Q-11.4 -29 -10 -33L-11.4 -39.6Q-8 -36.8 -5 -36Q0 -35 5 -36Q8 -36.8 11.4 -39.6L10 -33Q11.4 -29 10.3 -21L8.7 -26Q5.6 -31 2.4 -31.4L0 -28L-2.4 -31.4Q-5.6 -31 -8.7 -26Z",
   wild: "M-9 -17L-14 -14.6L-13 -19.6L-17.6 -20.6L-14 -25L-17.4 -29.6L-12.6 -31L-13.4 -37L-8 -35.8L-5.4 -41L-1 -37L3.6 -41.6L6.4 -36.6L12.6 -38L12 -32L17 -30.6L14 -25.6L17.6 -21.6L13 -20L14 -14.6L9 -17L8.8 -26L5 -29L1 -27.4L-3 -29.6L-6 -27.4L-8.8 -25Z",
   caesar: "M-10.3 -22.6Q-11 -35 0 -35Q11 -35 10.3 -22.6L8.9 -27L6.6 -29L4.6 -27.6L2.4 -29L0 -27.6L-2.4 -29L-4.6 -27.6L-6.6 -29L-8.9 -27Z",
   balding: "M-8 -31Q-12.8 -28 -10.8 -18.6L-8.4 -20Q-9 -25 -8 -31ZM8 -31Q12.8 -28 10.8 -18.6L8.4 -20Q9 -25 8 -31Z",
@@ -3884,7 +3970,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#adb5bd";
-    x.beginPath(); x.arc(0, -32, 4, 0, TAU); x.fill();
+    if (!oldDone) { x.beginPath(); x.arc(0, -32, 4, 0, TAU); x.fill(); }
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -24, 1.2);
     oldEye(x, 3, -24, 1.2);
