@@ -2230,7 +2230,7 @@ function setRig(name, outfit, conf, swing, amb, pose) {
 }
 function limbLine(x, c) { x.strokeStyle = edgeFor(c); x.lineWidth = 1; x.stroke(); }
 // Gloves and boots: set to a trim colour while a costumed limb is drawn, empty for bare skin
-let LIMB_TRIM = "";
+let LIMB_TRIM = "", lastTorso = null;
 const BAREFOOT = new Set(["Hulk", "Red Hulk"]); // legs are trousers, so no boots
 function gearTrim(c, dark) { return near(LIMB_TRIM, dark) < 90 ? blend(c, "#ffffff", 0.45) : LIMB_TRIM; }
 function near(a, b) { return [1, 3, 5].reduce((t, i) => t + Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)), 0); }
@@ -2472,9 +2472,20 @@ const addStyles = (d, raw) => {
 // ---- Character kit: each character is a short list of shapes ----
 const ART = {};
 const HAIR_LOOK = {};
+// Eyes too close to the face colour get a dark rim, or are brightened on a dark face
+const EYE_FIX = new Map();
+function eyeFix(c, bg) {
+  if (!HEX.test(c) || !HEX.test(bg || "")) return [c, ""];
+  const id = c + bg; if (EYE_FIX.has(id)) return EYE_FIX.get(id);
+  const lum = h => { const [r, g, b] = [1, 3, 5].map(i => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const p = lum(c), q = lum(bg), low = (Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05) < 2.6;
+  const out = !low ? [c, ""] : q < 0.08 ? [blend(c, "#ff5a4a", 0.6), ""] : [c, "#1f2630"]; EYE_FIX.set(id, out); return out;
+}
+// On devices too slow for outlines, the finest seams and glints are skipped as well
+const slowDevice = () => figCount >= 40 && figCost >= 4;
 function makeKit(x, name, swing) {
   const S = SIZES[name] || {}, L = S.l || [-9, 6, 7, 18, 2], T = S.t || [-11, -12, 22, 20], A = S.a || [-18, -6, 7, 14, 11], H = S.h || [0, -24, 10], late = [];
-  let zone = "back", held = false, capeC = "";
+  let zone = "back", held = false, capeC = "", maskC = "";
   const onHead = () => { x.translate(H[0], H[1]); x.scale(H[2] / 10, H[2] / 10); x.translate(0, 24); };
   const onBody = () => { x.translate(T[0] + T[2] / 2, T[1] + T[3] / 2); x.scale(T[2] / 22, T[3] / 20); x.translate(0, 2); };
   const inZone = f => { x.save(); if (zone === "free") {} else if (zone === "head" || zone === "hair") onHead(); else onBody(); f(); x.restore(); };
@@ -2482,7 +2493,7 @@ function makeKit(x, name, swing) {
   const fade = c => zone === "free" ? c : zone === "head" ? tone(x, c, -40, -13) : zone === "hair" ? tone(x, c, -36, 8) : zone === "back" ? tone(x, c, -10, 32) : tone(x, c, -13, 10);
   const shape = (c, p) => { x.fillStyle = fade(c); x.fill(new Path2D(p)); };
   const oval = (c, a, b, rx, ry = rx, t = 0) => { x.fillStyle = c; x.beginPath(); x.ellipse(a, b, rx, ry, t, 0, TAU); x.fill(); };
-  const line = (c, w, p) => { x.strokeStyle = c; x.lineWidth = w; x.lineCap = x.lineJoin = "round"; x.stroke(new Path2D(p)); };
+  const line = (c, w, p) => { if (w <= 1 && c[0] === "r" && slowDevice()) return; x.strokeStyle = c; x.lineWidth = w; x.lineCap = x.lineJoin = "round"; x.stroke(new Path2D(p)); };
   const free = () => { if (held) { x.restore(); held = false; } };
   const d = {
     cape: c => {
@@ -2509,8 +2520,8 @@ function makeKit(x, name, swing) {
     text: (c, t, a, b, s) => inZone(() => { x.fillStyle = c; x.font = `900 ${s}px sans-serif`; x.textAlign = "center"; x.fillText(t, a, b); }),
     star: (c, a, b, r) => inZone(() => { x.fillStyle = c; x.beginPath(); for (let i = 0; i < 5; i++) { const q = i * 4 * Math.PI / 5 - Math.PI / 2; x.lineTo(a + Math.cos(q) * r, b + Math.sin(q) * r); } x.closePath(); x.fill(); }),
     // eyes and mouths always go on last, so nothing can cover them
-    eyes: (c, r = 1.6) => { late.push(() => { x.fillStyle = c; rigEye(x, -3.2, -24, r); rigEye(x, 3.2, -24, r); }); },
-    lenses: (c, w = 3.4, h = 2, tilt = 0.2, pupil) => { late.push(() => { x.fillStyle = c; rigEye(x, -3.9, -24, w, h, tilt); rigEye(x, 3.9, -24, w, h, -tilt); if (pupil && !["ko", "hurt"].includes(FACE)) { oval(pupil, -3.9, -24, Math.min(1.3, h * 0.6)); oval(pupil, 3.9, -24, Math.min(1.3, h * 0.6)); } }); },
+    eyes: (c, r = 1.6) => { late.push(() => { c = eyeRim(c, 3.2, r, r, 0); x.fillStyle = c; rigEye(x, -3.2, -24, r); rigEye(x, 3.2, -24, r); }); },
+    lenses: (c, w = 3.4, h = 2, tilt = 0.2, pupil) => { late.push(() => { c = eyeRim(c, 3.9, w, h, tilt); x.fillStyle = c; rigEye(x, -3.9, -24, w, h, tilt); rigEye(x, 3.9, -24, w, h, -tilt); if (pupil && !["ko", "hurt"].includes(FACE)) { oval(pupil, -3.9, -24, Math.min(1.3, h * 0.6)); oval(pupil, 3.9, -24, Math.min(1.3, h * 0.6)); } }); },
     mouth: (c = "#1a1a1a") => { late.push(() => { x.strokeStyle = c; x.lineWidth = 1.2; rigMouth(x, name, -20.2, 2.2); }); },
     face: (c = "#1a1a1a") => { d.eyes(c); if (c === "#1a1a1a") late.push(() => { x.fillStyle = "#fff"; rigEye(x, -2.8, -24.3, 0.5); rigEye(x, 3.6, -24.3, 0.5); }); d.mouth(c); },
   };
@@ -2521,7 +2532,13 @@ function makeKit(x, name, swing) {
   // over the eyes: a patch on one side, or glasses (they come off when hit)
   d.patch = (c = "#212529", side = -1) => { const m = side < 0 ? -1 : 1; d.over = () => { x.fillStyle = c; x.beginPath(); x.ellipse(m * 3.4, -24, 3, 2.7, 0, 0, TAU); x.fill(); x.strokeStyle = c; x.lineWidth = 1.1; x.beginPath(); x.moveTo(m * 9.6, -27.6); x.lineTo(m * 3, -25); x.lineTo(-m * 7.6, -30.4); x.stroke(); }; };
   d.glasses = (c = "#212529") => { d.over = () => { if (FACE === "ko" || FACE === "hurt") return; x.fillStyle = c; x.beginPath(); x.roundRect(-7.4, -26.2, 6.4, 4.4, 1.6); x.roundRect(1, -26.2, 6.4, 4.4, 1.6); x.fill(); x.strokeStyle = c; x.lineWidth = 1; x.beginPath(); x.moveTo(-9.8, -25); x.lineTo(9.8, -25); x.stroke(); }; };
+  const eyeRim = (c, a, w, h, tilt) => {
+    const [q, rim] = eyeFix(c, maskC || look.head);
+    if (rim && !["ko", "hurt", "blink"].includes(FACE)) { x.fillStyle = rim; [-1, 1].forEach(m => { x.beginPath(); x.ellipse(m * a, -24, w + 0.9, h + 0.9, -m * tilt, 0, TAU); x.fill(); }); }
+    return q;
+  };
   addStyles(d);
+  const helmet = d.helmet; d.helmet = (c, k) => { if (k === "cowl") maskC = c; helmet(c, k); };
   const gearFor = c => (look.lenses || look.helmet || near(c, look.head) > 70) ? (look.belt || blend(c, "#ffffff", 0.45)) : "";
   const look = HAIR_LOOK[name] ||= (() => { const seen = {}, spy = new Proxy({}, { get: (_, k) => c => { seen[k] ||= c; } }); ART[name](spy); return seen; })();
   const hairC = look.hair || look.longHair, [shade, edge] = hairC ? hairShade(hairC, look.head, look.torso) : [];
@@ -4983,10 +5000,10 @@ ART["Silver Sable"] = d => {
 };
 ART["Mack (Alphonso Mackenzie)"] = d => {
   d.legs("#1a1a1a");
-  d.torso("#2a2a2a");
-  d.suit("#4a4a4a", "vest");
-  d.belt("#4a4a4a", "#c0c0c0");
-  d.arms("#1a1a1a");
+  d.torso("#495057");
+  d.suit("#23282f", "straps");
+  d.belt("#23282f", "#f0c020");
+  d.arms("#495057");
   d.head("#6b4423");
   d.hair("#1a1a1a", "short");
   d.face("#ffffff");
@@ -5468,7 +5485,17 @@ ART["Cloak"] = d => {
 return {
   HAIR, has: name => Object.hasOwn(ART, name),
   // The same body, limbs, wings and weapons for characters drawn below in drawAccurateHero
-  setRig, torso: rigTorso, legs: rigLegs, weapon: drawWeapon,
+  setRig, legs: rigLegs, weapon: drawWeapon,
+  torso(x, l, t, w, h) { rigTorso(x, l, t, w, h); lastTorso = [l, t, w, h]; },
+  trim(c) { LIMB_TRIM = c; },
+  // belt for the older drawings, trimmed to the body
+  belt(x, c, buckle) {
+    if (!lastTorso) return; const [l, t, w, h] = lastTorso, b = t + h, keep = x.fillStyle; lastTorso = null;
+    x.save(); torsoPath(x, l, t, w, h); x.clip();
+    x.fillStyle = "rgba(0,0,0,0.28)"; x.fillRect(l - 4, b - 1.4, w + 8, 1.4); x.fillStyle = c; x.fillRect(l - 4, b - 4.6, w + 8, 3.3); x.fillStyle = "rgba(255,255,255,0.3)"; x.fillRect(l - 4, b - 4.5, w + 8, 0.7);
+    x.fillStyle = buckle; x.beginPath(); x.roundRect(-3.2, b - 5.2, 6.4, 4.6, 0.8); x.fill(); x.strokeStyle = "rgba(0,0,0,0.4)"; x.lineWidth = 0.8; x.strokeRect(-1.6, b - 3.9, 3.2, 2);
+    x.restore(); x.fillStyle = keep; x.strokeStyle = "#1a1a1a"; x.lineWidth = 1.2;
+  },
   arms(x, a, metal) { if (!metal) return rigArms(x, ...a); const c = x.fillStyle; [[c, -60], [metal, 0]].forEach(([q, l]) => { x.save(); x.beginPath(); x.rect(l, -60, 60, 120); x.clip(); x.fillStyle = q; rigArms(x, ...a); x.restore(); }); },
   back(x, name) { const [f, ...a] = SIZES[name]?.b || []; if (f) { x.save(); ({ drawTail, drawWings, drawTentacles, drawGlider })[f](x, ...a); x.restore(); } },
   draw(x, name, outfit, conf, swing, amb, pose = {}) {
@@ -5575,8 +5602,11 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
   const part = (a, b, w, h) => { x.fillRect(a, b, w, h); x.strokeStyle = edgeFor(x.fillStyle); x.lineWidth = 1; x.strokeRect(a, b, w, h); };
   const outfit = getOutfit(name, h[2]), rigged = !outfit.nonHuman;
   let backDone = !rigged;
-  const legs = (l = -9, y = 6, w = 7, h = 18, r = 2) => { if (!backDone) { backDone = true; const c = x.fillStyle; ArtKit.back(x, name); x.fillStyle = c; } ArtKit.legs(x, l, y, w, h, r, swing); };
-  const arms = (l = -18, y = -6, w = 7, h = 14, r = 11, metal) => ArtKit.arms(x, [l, y, w, h, r], metal);
+  const legs = (l = -9, y = 6, w = 7, h = 18, r = 2) => { if (!backDone) { backDone = true; const c = x.fillStyle; ArtKit.back(x, name); x.fillStyle = c; } dress(); ArtKit.legs(x, l, y, w, h, r, swing); ArtKit.trim(""); };
+  const trimTone = /^#[0-9a-f]{6}$/i.test(outfit.accent || "") ? outfit.accent : "#ced4da";
+  const geared = rigged && !/^(magma|living lightning)$/.test(n); // made of lava and lightning, so no clothes
+  const dress = () => ArtKit.trim(geared && !/^#(f1c27d|c98a5a|6b4423|8d5a35)$/i.test(x.fillStyle) ? trimTone : "");
+  const arms = (l = -18, y = -6, w = 7, h = 14, r = 11, metal) => { if (geared) ArtKit.belt(x, "#2b3038", trimTone); dress(); ArtKit.arms(x, [l, y, w, h, r], metal); ArtKit.trim(""); };
   const finish = () => { if (rigged && outfit.gear?.length) { x.save(); ArtKit.weapon(x, name); x.restore(); } x.restore(); };
 
   oldSkin = oldSuit = oldEdge = ""; oldDone = false; oldName = name; oldHeadY = -24; oldHeadR = 10;
