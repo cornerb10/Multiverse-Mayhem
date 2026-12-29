@@ -2300,7 +2300,7 @@ function drawTentacles(x, kind = "whip", color = "#adb5bd") {
   }));
   x.restore();
 }
-const SIZES={"Hulk": {"l": [-12, 4, 10, 22, 2], "t": [-16, -16, 32, 20], "a": [-26, -10, 10, 18, 16], "h": [0, -28, 12]}, "War Machine": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-20, -8, 8, 14, 12]}, "Thanos": {"l": [-12, 6, 10, 22, 2], "t": [-14, -14, 28, 22], "a": [-22, -8, 8, 16, 14], "h": [0, -28, 12]}, "Luke Cage": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Magneto": {"l": [-10, 6, 8, 18, 2]}, "Venom": {"l": [-11, 6, 9, 20, 2], "t": [-13, -14, 26, 22], "a": [-18, -8, 6, 14, 12], "h": [0, -26, 11]}, "Carnage": {"l": [-11, 6, 9, 20, 2], "t": [-13, -14, 26, 22], "a": [-18, -8, 6, 14, 12], "h": [0, -26, 11]}, "Kingpin": {"l": [-12, 6, 10, 20, 2], "t": [-14, -14, 28, 22], "a": [-22, -8, 8, 16, 14], "h": [0, -28, 12]}, "Apocalypse": {"h": [0, -25, 10.5]}, "Rhino": {"l": [-12, 4, 10, 22, 2], "t": [-14, -16, 28, 22], "a": [-22, -10, 8, 16, 14], "h": [0, -28, 12]}, "Lizard": {"b": ["drawTail", "thick", "#40c057"]}, "Scorpion": {"b": ["drawTail", "sting", "#ffd43b"]}, "Morbius": {"h": [0, -25, 10.5]}, "Tombstone": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Omega Red": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12], "b": ["drawTentacles", "whip", "#ced4da"]}, "Cull Obsidian": {"l": [-14, 4, 12, 24, 2], "t": [-16, -16, 32, 22], "a": [-26, -10, 10, 18, 16], "h": [0, -30, 13]}, "Absorbing Man": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Titania": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Surtur": {"l": [-14, 4, 12, 24, 2], "t": [-16, -16, 32, 22], "a": [-24, -10, 8, 16, 16], "h": [0, -30, 13]}, "Iron Monger": {"l": [-13, 4, 11, 22, 2], "t": [-15, -16, 30, 22], "a": [-24, -10, 9, 18, 15], "h": [0, -28, 12]}, "Executioner": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Destroyer": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Wasp": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9], "b": ["drawWings", "bug", "#dbeafe"]}, "Angel": {"b": ["drawWings", "feather", "#f8f9fa"]}, "Wonder Man": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Heimdall": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Odin": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Gladiator": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Thor": {"l": [-10, 8, 8, 18, 2], "t": [-12, -12, 24, 22], "a": [-20, -6, 8, 14, 12]}, "Captain Marvel": {"h": [0, -25, 11.3]}, "Iron Man": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 12, 12]}, "Black Widow": {"h": [0, -25, 11.3]}, "Tigra": {"b": ["drawTail", "thin", "#ff922b"]}, "Squirrel Girl": {"b": ["drawTail", "bushy", "#a8792a"]}, "Nightcrawler": {"b": ["drawTail", "point", "#4c6ef5"]}, "Pixie": {"b": ["drawWings", "bug", "#f783ac"]}, "Doctor Octopus": {"b": ["drawTentacles", "metal", "#868e96"]}, "Green Goblin": {"b": ["drawGlider", "#6f42c1"]}, "Hobgoblin": {"b": ["drawGlider", "#4c6ef5"]}, "Vulture": {"b": ["drawWings", "metal", "#6b7785"]}, "Falcon": {"b": ["drawWings", "metal", "#c92a2a"]}, "Deathbird": {"b": ["drawWings", "feather", "#c92a2a"]}, "Songbird": {"b": ["drawWings", "energy", "#e64980"]}, "White Fox": {"b": ["drawTail", "bushy", "#f1f3f5"]}};
+const SIZES={"Hyperion": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Hercules": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Ares": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Uatu the Watcher": {"l": [-12, 4, 10, 22, 2], "t": [-14, -16, 28, 22], "a": [-22, -10, 8, 16, 14], "h": [0, -28, 12]}, "The Living Tribunal": {"l": [-14, 4, 12, 24, 2], "t": [-16, -16, 32, 22], "a": [-24, -10, 8, 16, 16], "h": [0, -30, 13]}, "Annihilus": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Super-Skrull": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Korvac": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Ronan the Accuser": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Knull": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Moon Girl": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9]}, "Mephisto": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Blackheart": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Chthon": {"l": [-12, 4, 10, 22, 2], "t": [-14, -16, 28, 22], "a": [-22, -10, 8, 16, 14], "h": [0, -28, 12]}, "Werewolf by Night": {"l": [-10, 4, 8, 20, 2], "t": [-12, -14, 24, 20], "a": [-18, -8, 6, 16, 12], "h": [0, -26, 11]}, "She-Hulk": {"l": [-11, 4, 9, 20, 2], "t": [-14, -14, 28, 20], "a": [-22, -8, 8, 16, 14], "h": [0, -26, 11]}, "Abomination": {"l": [-13, 4, 11, 24, 2], "t": [-15, -16, 30, 22], "a": [-24, -10, 9, 18, 15], "h": [0, -28, 12]}, "Red Hulk": {"l": [-13, 4, 11, 24, 2], "t": [-15, -16, 30, 22], "a": [-24, -10, 9, 18, 15], "h": [0, -28, 12]}, "A-Bomb": {"l": [-12, 4, 10, 22, 2], "t": [-14, -16, 28, 22], "a": [-22, -10, 8, 16, 14], "h": [0, -28, 12]}, "Skaar": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Colossus": {"l": [-11, 6, 9, 20, 2], "t": [-13, -14, 26, 22], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Juggernaut": {"l": [-13, 4, 11, 24, 2], "t": [-15, -16, 30, 22], "a": [-24, -10, 9, 18, 15], "h": [0, -28, 12]}, "Sabretooth": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Beast": {"l": [-10, 4, 8, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 8, 14, 12], "h": [0, -26, 11]}, "Strong Guy": {"l": [-12, 4, 10, 22, 2], "t": [-14, -16, 28, 22], "a": [-22, -10, 8, 16, 14], "h": [0, -28, 12]}, "Mister Hyde": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "The Thing": {"l": [-12, 4, 10, 22, 2], "t": [-14, -16, 28, 22], "a": [-22, -10, 8, 16, 14], "h": [0, -28, 12]}, "Gorgon": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Drax": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Korg": {"l": [-12, 4, 10, 22, 2], "t": [-14, -16, 28, 22], "a": [-22, -10, 8, 16, 14], "h": [0, -28, 12]}, "Kitty Pryde": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9]}, "Jubilee": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9]}, "X-23": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9]}, "Dazzler": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9]}, "Boom-Boom": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9]}, "Peni Parker": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9]}, "Spider-Man (Pavitr Prabhakar)": {"h": [0, -25, 10.5]}, "Crimson Dynamo": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "The Leader": {"h": [0, -24, 12]}, "Sandman": {"l": [-10, 6, 8, 18, 2], "t": [-12, -14, 24, 22], "a": [-18, -6, 6, 14, 12], "h": [0, -26, 11]}, "A.I.M. Scientist Supreme": {"h": [0, -25, 10.5]}, "Maria Hill": {"h": [0, -25, 10.5]}, "Phil Coulson": {"h": [0, -25, 10.5]}, "Dum Dum Dugan": {"h": [0, -25, 10.5]}, "Everett Ross": {"h": [0, -25, 10.5]}, "Mack (Alphonso Mackenzie)": {"h": [0, -25, 10.5]}, "Sharon Carter": {"h": [0, -25, 10.5]}, "Contessa Valentina": {"h": [0, -25, 10.5]}, "Rick Jones": {"h": [0, -25, 10.5]}, "Rockslide": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Nature Girl": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9]}, "Lava-Man": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Silver Samurai": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Frenzy": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Terrax": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Namorita": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9]}, "Ultron": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Mysterio": {"h": [0, -24, 12]}, "Titanium Man": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Hulk": {"l": [-12, 4, 10, 22, 2], "t": [-16, -16, 32, 20], "a": [-26, -10, 10, 18, 16], "h": [0, -28, 12]}, "War Machine": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-20, -8, 8, 14, 12]}, "Thanos": {"l": [-12, 6, 10, 22, 2], "t": [-14, -14, 28, 22], "a": [-22, -8, 8, 16, 14], "h": [0, -28, 12]}, "Luke Cage": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Magneto": {"l": [-10, 6, 8, 18, 2]}, "Venom": {"l": [-11, 6, 9, 20, 2], "t": [-13, -14, 26, 22], "a": [-18, -8, 6, 14, 12], "h": [0, -26, 11]}, "Carnage": {"l": [-11, 6, 9, 20, 2], "t": [-13, -14, 26, 22], "a": [-18, -8, 6, 14, 12], "h": [0, -26, 11]}, "Kingpin": {"l": [-12, 6, 10, 20, 2], "t": [-14, -14, 28, 22], "a": [-22, -8, 8, 16, 14], "h": [0, -28, 12]}, "Apocalypse": {"h": [0, -25, 10.5]}, "Rhino": {"l": [-12, 4, 10, 22, 2], "t": [-14, -16, 28, 22], "a": [-22, -10, 8, 16, 14], "h": [0, -28, 12]}, "Lizard": {"b": ["drawTail", "thick", "#40c057"]}, "Scorpion": {"b": ["drawTail", "sting", "#ffd43b"]}, "Morbius": {"h": [0, -25, 10.5]}, "Tombstone": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Omega Red": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12], "b": ["drawTentacles", "whip", "#ced4da"]}, "Cull Obsidian": {"l": [-14, 4, 12, 24, 2], "t": [-16, -16, 32, 22], "a": [-26, -10, 10, 18, 16], "h": [0, -30, 13]}, "Absorbing Man": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Titania": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Surtur": {"l": [-14, 4, 12, 24, 2], "t": [-16, -16, 32, 22], "a": [-24, -10, 8, 16, 16], "h": [0, -30, 13]}, "Iron Monger": {"l": [-13, 4, 11, 22, 2], "t": [-15, -16, 30, 22], "a": [-24, -10, 9, 18, 15], "h": [0, -28, 12]}, "Executioner": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Destroyer": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Wasp": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9], "b": ["drawWings", "bug", "#dbeafe"]}, "Angel": {"b": ["drawWings", "feather", "#f8f9fa"]}, "Wonder Man": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Heimdall": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Odin": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Gladiator": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Thor": {"l": [-10, 8, 8, 18, 2], "t": [-12, -12, 24, 22], "a": [-20, -6, 8, 14, 12]}, "Captain Marvel": {"h": [0, -25, 11.3]}, "Iron Man": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 12, 12]}, "Black Widow": {"h": [0, -25, 11.3]}, "Tigra": {"b": ["drawTail", "thin", "#ff922b"]}, "Squirrel Girl": {"b": ["drawTail", "bushy", "#a8792a"]}, "Nightcrawler": {"b": ["drawTail", "point", "#4c6ef5"]}, "Pixie": {"b": ["drawWings", "bug", "#f783ac"]}, "Doctor Octopus": {"b": ["drawTentacles", "metal", "#868e96"]}, "Green Goblin": {"b": ["drawGlider", "#6f42c1"]}, "Hobgoblin": {"b": ["drawGlider", "#4c6ef5"]}, "Vulture": {"b": ["drawWings", "metal", "#6b7785"]}, "Falcon": {"b": ["drawWings", "metal", "#c92a2a"]}, "Deathbird": {"b": ["drawWings", "feather", "#c92a2a"]}, "Songbird": {"b": ["drawWings", "energy", "#e64980"]}, "White Fox": {"b": ["drawTail", "bushy", "#f1f3f5"]}};
 // Ready-made hair, helmets, beards and suits. Any colour, any character.
 const HAIR = {
   short: "M-10.3 -22Q-11.2 -35.4 0 -35.6Q11.2 -35.4 10.3 -22L8.7 -24.5Q8 -29.6 0 -29.6Q-8 -29.6 -8.7 -24.5Z",
@@ -2315,7 +2315,7 @@ const HAIR = {
 const HELMET = {
   open: "M-11 -21Q-11.6 -36 0 -36Q11.6 -36 11 -21L9.6 -14.4L6.8 -15.6L8 -24.6Q0 -30 -8 -24.6L-6.8 -15.6L-9.6 -14.4Z",
   cowl: "M-10.6 -24Q-10.6 -35 0 -35Q10.6 -35 10.6 -24Q10.4 -20 8.6 -19.2L5 -21.2H-5L-8.6 -19.2Q-10.4 -20 -10.6 -24Z",
-  hood: "M-12.4 -11Q-14.4 -37 0 -38.4Q14.4 -37 12.4 -11L7.6 -14.4Q10.4 -30 0 -31.4Q-10.4 -30 -7.6 -14.4Z",
+  hood: "M0 -40Q-9.4 -38.4 -12.6 -30Q-14.6 -21 -13.4 -10.8Q-8.6 -8.4 -4.4 -10.4L-7.8 -15.4Q-9.8 -30.4 0 -32.2Q9.8 -30.4 7.8 -15.4L4.4 -10.4Q8.6 -8.4 13.4 -10.8Q14.6 -21 12.6 -30Q9.4 -38.4 0 -40Z",
   crown: "M-10 -28.6L-11.2 -38.6L-6 -34.4L0 -41L6 -34.4L11.2 -38.6L10 -28.6Q0 -32.6 -10 -28.6Z",
   band: "M-10.2 -30.6Q0 -33.4 10.2 -30.6L10.2 -26.8Q0 -29.6 -10.2 -26.8Z",
 };
@@ -2334,7 +2334,14 @@ const addStyles = (d, raw) => {
   d.collar = (c, high) => d.shape2(c, high ? "M-1 -11L-9 -10L-11.6 -20L-6 -15Z" : "M0 -9L-8 -11L-6.6 -14.6L0 -13Z");
   d.pads = c => d.shape2(c, "M-6 -12.6Q-14 -15.4 -17.4 -8.4L-15 -5.6Q-11 -9 -6.4 -7.6Z");
   d.hair = (c, k) => { if (k === "curly") { [[-9, -25], [-9.6, -30], [-6, -34], [0, -35.6], [6, -34], [9.6, -30], [9, -25], [-3.4, -31.4], [3.4, -31.4]].forEach(([a, b]) => d.oval(c, a, b, 3.9)); return; } d.shape(c, HAIR[k] || HAIR.short); };
-  d.helmet = (c, k) => d.shape(c, HELMET[k] || HELMET.open);
+  d.helmet = (c, k) => {
+    d.shape(c, HELMET[k] || HELMET.open);
+    if (k !== "hood") return;
+    // shadow inside the hood, cloth folds, then a lighter edge so dark hoods still show
+    d.shape("rgba(0,0,0,0.5)", "M-7.8 -15.4Q-9.8 -30.4 0 -32.2Q9.8 -30.4 7.8 -15.4L6.8 -17.4Q7.8 -27.8 0 -29.4Q-7.8 -27.8 -6.8 -17.4Z");
+    d.line2("rgba(0,0,0,0.28)", 1, "M-3.4 -37.6Q-9.6 -33.6 -10.6 -24M-11.6 -20Q-11.4 -15 -9.6 -11.6");
+    d.line("rgba(255,255,255,0.42)", 1, "M-4.4 -10.4L-7.8 -15.4Q-9.8 -30.4 0 -32.2Q9.8 -30.4 7.8 -15.4L4.4 -10.4");
+  };
   d.beard = (c, k) => k === "goatee" ? d.shape(c, "M-3 -17.6H3L0 -11.6Z") : k === "mustache" ? d.shape(c, "M0 -22.4Q-5 -23 -6.4 -19.4Q-3 -20.8 0 -21Q3 -20.8 6.4 -19.4Q5 -23 0 -22.4Z") : d.shape(c, "M-10.2 -23Q-10.8 -12.4 0 -11Q10.8 -12.4 10.2 -23Q8.6 -19 5 -18.4Q3 -17 0 -17Q-3 -17 -5 -18.4Q-8.6 -19 -10.2 -23Z");
   d.horns = (c, k) => d.shape2(c, k === "small" ? "M-3.4 -32L-6.8 -39.6L-8 -30Z" : k === "ears" ? "M-3 -33L-9.6 -41L-10 -28Z" : "M-6 -32Q-15 -31 -14.6 -41.6Q-19 -30 -9.6 -26Z");
 };
@@ -3207,6 +3214,2121 @@ ART["Black Panther"] = d => {
   d.helmet("#1a1a1a", "cowl");
   d.horns("#1a1a1a", "ears");
   d.lenses("#e0e0e0", 3.2, 1.8, 0.15);
+};
+ART["Doctor Strange"] = d => {
+  d.cape("#c41e3a");
+  d.longHair("#1a1a1a", 4);
+  d.legs("#1a3a8c");
+  d.torso("#1a3a8c");
+  d.suit("#f0c020", "robe");
+  d.belt("#f0c020", "#1a1a1a");
+  d.shape("#c41e3a", "M0 -8L3 -5L0 -2L-3 -5Z");
+  d.arms("#1a3a8c");
+  d.collar("#f0c020");
+  d.head("#f0d0a0");
+  d.beard("#1a1a1a", "goatee");
+  d.face("#1a1a1a");
+};
+ART["Vision"] = d => {
+  d.cape("#f0c020");
+  d.legs("#c41e3a");
+  d.torso("#2d8a3e");
+  d.suit("#f0c020", "center");
+  d.belt("#f0c020", "#1a1a1a");
+  d.oval("#f0c020", 0, -3, 2.5, 2);
+  d.arms("#c41e3a");
+  d.head("#f0e68c");
+  d.helmet("#c41e3a", "open");
+  d.eyes("#1a1a1a");
+};
+ART["Daredevil"] = d => {
+  d.legs("#c41e3a");
+  d.torso("#c41e3a");
+  d.suit("#8b0000", "vest");
+  d.belt("#1a1a1a", "#f0c020");
+  d.shape("#f0c020", "M-2 -6L2 -6L1 -3L-1 -3Z");
+  d.arms("#c41e3a");
+  d.head("#c41e3a");
+  d.helmet("#c41e3a", "cowl");
+  d.horns("#c41e3a", "small");
+  d.lenses("#f0c020", 3.6, 2, 0.1);
+};
+ART["Iceman"] = d => {
+  d.legs("#a0d0f0");
+  d.torso("#e0f0ff");
+  d.suit("#60a0d0", "plates");
+  d.arms("#a0d0f0");
+  d.head("#e0f0ff");
+  d.hair("#a0d0f0", "short");
+  d.face("#1a3a8c");
+};
+ART["Hawkeye"] = d => {
+  d.legs("#4a1a8c");
+  d.torso("#1a3a8c");
+  d.suit("#c41e3a", "yoke");
+  d.belt("#1a1a1a", "#f0c020");
+  d.shape("#f0c020", "M0 -7L2 -4L0 -1L-2 -4Z");
+  d.arms("#4a1a8c");
+  d.head("#1a3a8c");
+  d.helmet("#4a1a8c", "cowl");
+  d.lenses("#f0c020", 3.2, 1.8, 0);
+};
+ART["Ant-Man"] = d => {
+  d.legs("#c41e3a");
+  d.torso("#1a1a1a");
+  d.suit("#c41e3a", "straps");
+  d.belt("#1a1a1a", "#c41e3a");
+  d.arms("#c41e3a");
+  d.head("#f0d0a0");
+  d.helmet("#c41e3a", "open");
+  d.shape2("#f0c020", "M-8 -28L-6 -32L-4 -28Z");
+  d.lenses("#f0c020", 4.2, 2.6, 0);
+};
+ART["Scarlet Witch"] = d => {
+  d.cape("#c41e3a");
+  d.longHair("#8b0000", 6);
+  d.legs("#c41e3a");
+  d.torso("#c41e3a");
+  d.suit("#f0c020", "sash");
+  d.belt("#f0c020", "#1a1a1a");
+  d.shape("#f0c020", "M0 -6L2.5 -3L0 0L-2.5 -3Z");
+  d.arms("#c41e3a");
+  d.head("#f0d0a0");
+  d.helmet("#c41e3a", "crown");
+  d.face("#1a1a1a");
+};
+ART["Namor"] = d => {
+  d.legs("#2d8a3e");
+  d.torso("#f0d0a0");
+  d.suit("#2d8a3e", "shorts");
+  d.arms("#f0d0a0");
+  d.head("#f0d0a0");
+  d.hair("#1a1a1a", "slick");
+  d.face("#1a1a1a");
+};
+ART["Moon Knight"] = d => {
+  d.cape("#f0f0f0");
+  d.legs("#f0f0f0");
+  d.torso("#f0f0f0");
+  d.belt("#1a1a1a", "#c0c0c0");
+  d.shape("#c0c0c0", "M-3 -6L3 -6L2 -3L-2 -3Z");
+  d.arms("#f0f0f0");
+  d.head("#f0f0f0");
+  d.helmet("#f0f0f0", "cowl");
+  d.lenses("#1a1a1a", 3.4, 1.9, 0);
+};
+ART["Loki"] = d => {
+  d.cape("#2d8a3e");
+  d.longHair("#1a1a1a", 5);
+  d.legs("#2d8a3e");
+  d.torso("#f0c020");
+  d.suit("#2d8a3e", "lapels");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#2d8a3e");
+  d.head("#f0d0a0");
+  d.helmet("#f0c020", "crown");
+  d.horns("#f0c020");
+  d.face("#1a1a1a");
+};
+ART["Sentry"] = d => {
+  d.cape("#f0c020");
+  d.legs("#f0c020");
+  d.torso("#f0c020");
+  d.suit("#1a3a8c", "chevron");
+  d.belt("#1a3a8c", "#f0c020");
+  d.star("#1a3a8c", 0, -3, 4);
+  d.arms("#f0c020");
+  d.head("#f0d0a0");
+  d.hair("#f0c020", "short");
+  d.face("#1a1a1a");
+};
+ART["Blue Marvel"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#1a3a8c");
+  d.suit("#f0c020", "center");
+  d.belt("#f0c020", "#1a1a1a");
+  d.oval("#f0c020", 0, -4, 2, 2.5);
+  d.arms("#1a3a8c");
+  d.head("#6b4423");
+  d.helmet("#1a3a8c", "open");
+  d.eyes("#ffffff");
+};
+ART["Hyperion"] = d => {
+  d.cape("#c41e3a");
+  d.legs("#1a3a8c");
+  d.torso("#1a3a8c");
+  d.suit("#c41e3a", "yoke");
+  d.belt("#f0c020", "#1a1a1a");
+  d.star("#f0c020", 0, -3, 4.5);
+  d.arms("#1a3a8c");
+  d.head("#f0d0a0");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["The Maker"] = d => {
+  d.legs("#f0f0f0");
+  d.torso("#1a3a8c");
+  d.suit("#f0f0f0", "vest");
+  d.belt("#1a3a8c", "#f0f0f0");
+  d.shape("#1a3a8c", "M-4 -5L4 -5L3 -2L-3 -2Z");
+  d.arms("#f0f0f0");
+  d.head("#1a3a8c");
+  d.helmet("#1a3a8c", "band");
+  d.lenses("#f0c020", 3.8, 2.1, 0);
+};
+ART["Angela"] = d => {
+  d.longHair("#c41e3a", 7);
+  d.legs("#8b0000");
+  d.torso("#c41e3a");
+  d.suit("#f0c020", "straps");
+  d.belt("#f0c020", "#1a1a1a");
+  d.pads("#f0c020");
+  d.arms("#c41e3a");
+  d.head("#f0d0a0");
+  d.helmet("#f0c020", "crown");
+  d.face("#1a1a1a");
+};
+ART["Phyla-Vell"] = d => {
+  d.longHair("#f0c020", 5);
+  d.legs("#2d8a3e");
+  d.torso("#f0f0f0");
+  d.suit("#2d8a3e", "sides");
+  d.belt("#2d8a3e", "#f0c020");
+  d.shape("#2d8a3e", "M0 -6L2 -3L0 0L-2 -3Z");
+  d.arms("#2d8a3e");
+  d.head("#f0d0a0");
+  d.face("#1a1a1a");
+};
+ART["Moondragon"] = d => {
+  d.legs("#2d8a3e");
+  d.torso("#1a3a8c");
+  d.suit("#f0c020", "sash");
+  d.belt("#f0c020", "#1a1a1a");
+  d.oval("#f0c020", 0, -4, 2.2, 2.8);
+  d.arms("#2d8a3e");
+  d.head("#f0d0a0");
+  d.hair("#1a1a1a", "buzz");
+  d.face("#1a1a1a");
+};
+ART["Mar-Vell"] = d => {
+  d.legs("#c41e3a");
+  d.torso("#1a3a8c");
+  d.suit("#f0c020", "chevron");
+  d.belt("#f0c020", "#1a1a1a");
+  d.star("#f0c020", 0, -3, 4);
+  d.arms("#c41e3a");
+  d.head("#f0d0a0");
+  d.helmet("#1a3a8c", "open");
+  d.eyes("#1a1a1a");
+};
+ART["Genis-Vell"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#c41e3a");
+  d.suit("#f0c020", "center");
+  d.belt("#f0c020", "#1a1a1a");
+  d.shape("#f0c020", "M-3 -5L3 -5L2 -2L0 1L-2 -2Z");
+  d.arms("#1a3a8c");
+  d.head("#c41e3a");
+  d.helmet("#c41e3a", "band");
+  d.lenses("#f0c020", 3.4, 1.9, 0.1);
+};
+ART["Hercules"] = d => {
+  d.cape("#c41e3a");
+  d.legs("#f0d0a0");
+  d.torso("#f0d0a0");
+  d.suit("#1a3a8c", "shorts");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#f0d0a0");
+  d.head("#e8b888");
+  d.hair("#8b4513", "short");
+  d.beard("#8b4513");
+  d.face("#1a1a1a");
+};
+ART["Ares"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#8b0000");
+  d.suit("#1a1a1a", "plates");
+  d.belt("#f0c020", "#1a1a1a");
+  d.pads("#1a1a1a");
+  d.arms("#8b0000");
+  d.head("#f1c27d");
+  d.hair("#1a1a1a", "short");
+  d.helmet("#1a1a1a", "crown");
+  d.face("#1a1a1a");
+};
+ART["Eros (Starfox)"] = d => {
+  d.cape("#f0c020");
+  d.longHair("#f0c020", 5);
+  d.legs("#1a3a8c");
+  d.torso("#f0c020");
+  d.suit("#1a3a8c", "vest");
+  d.belt("#1a3a8c", "#f0c020");
+  d.arms("#1a3a8c");
+  d.head("#f0d0a0");
+  d.face("#1a1a1a");
+};
+ART["Jack of Hearts"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#c41e3a");
+  d.suit("#1a1a1a", "center");
+  d.belt("#f0c020", "#1a1a1a");
+  d.shape("#f0c020", "M-3 -6L3 -6L2 -3L0 0L-2 -3Z");
+  d.arms("#c41e3a");
+  d.head("#c41e3a");
+  d.helmet("#1a1a1a", "cowl");
+  d.lenses("#f0c020", 3.6, 2, 0);
+};
+ART["Captain Universe"] = d => {
+  d.legs("#f0f0f0");
+  d.torso("#1a3a8c");
+  d.star("#f0c020", 0, -4, 3.5);
+  d.arms("#f0f0f0");
+  d.head("#f0e6c8");
+  d.hair("#8b6914", "short");
+  d.face("#1a1a1a");
+};
+ART["Makkari"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#f0c020");
+  d.suit("#1a3a8c", "straps");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#1a3a8c");
+  d.head("#c68642");
+  d.hair("#1a1a1a", "short");
+  d.helmet("#f0c020", "band");
+  d.face("#1a1a1a");
+};
+ART["Thena"] = d => {
+  d.longHair("#f0c020", 6);
+  d.legs("#f0f0f0");
+  d.torso("#f0c020");
+  d.suit("#1a3a8c", "lapels");
+  d.belt("#1a3a8c", "#f0c020");
+  d.arms("#f0c020");
+  d.head("#f0d0a0");
+  d.face("#1a1a1a");
+};
+ART["Ikaris"] = d => {
+  d.cape("#1a3a8c");
+  d.legs("#1a3a8c");
+  d.torso("#f0c020");
+  d.suit("#1a3a8c", "yoke");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#1a3a8c");
+  d.head("#e0b080");
+  d.hair("#3a2a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Sersi"] = d => {
+  d.longHair("#1a1a1a", 6);
+  d.legs("#2d8a3e");
+  d.torso("#f0f0f0");
+  d.suit("#2d8a3e", "sash");
+  d.belt("#2d8a3e", "#f0c020");
+  d.arms("#2d8a3e");
+  d.head("#f0d0a0");
+  d.face("#1a1a1a");
+};
+ART["Kingo"] = d => {
+  d.legs("#c41e3a");
+  d.torso("#1a1a1a");
+  d.suit("#f0c020", "vest");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#c41e3a");
+  d.head("#d4a574");
+  d.hair("#1a1a1a", "slick");
+  d.face("#1a1a1a");
+};
+ART["Druig"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#4a1a8c");
+  d.suit("#1a1a1a", "half");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#4a1a8c");
+  d.head("#f1c27d");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Ajak"] = d => {
+  d.longHair("#1a1a1a", 5);
+  d.legs("#f0c020");
+  d.torso("#1a3a8c");
+  d.suit("#f0c020", "robe");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#1a3a8c");
+  d.head("#dba56c");
+  d.face("#1a1a1a");
+};
+ART["Uatu the Watcher"] = d => {
+  d.legs("#4a6a8a");
+  d.torso("#6a8aaa");
+  d.suit("#f0f0f0", "robe");
+  d.arms("#6a8aaa");
+  d.head("#8aa0b8");
+  d.eyes("#f0c020");
+};
+ART["The Living Tribunal"] = d => {
+  d.cape("#f0f0f0");
+  d.legs("#1a1a1a");
+  d.torso("#f0c020");
+  d.suit("#1a1a1a", "scales");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#f0c020");
+  d.head("#f0e6c8");
+  d.helmet("#f0c020", "crown");
+  d.face("#1a1a1a");
+};
+ART["Annihilus"] = d => {
+  d.legs("#2d8a3e");
+  d.torso("#f0c020");
+  d.suit("#2d8a3e", "plates");
+  d.arms("#2d8a3e");
+  d.head("#2d8a3e");
+  d.helmet("#f0c020", "cowl");
+  d.horns("#f0c020", "small");
+  d.lenses("#1a1a1a", 3.2, 1.8, 0);
+};
+ART["Super-Skrull"] = d => {
+  d.legs("#2d8a3e");
+  d.torso("#2d8a3e");
+  d.suit("#1a3a8c", "muscles");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#2d8a3e");
+  d.head("#2d8a3e");
+  d.eyes("#f0c020");
+};
+ART["Korvac"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#f0f0f0");
+  d.suit("#1a3a8c", "center");
+  d.belt("#f0c020", "#1a1a1a");
+  d.oval("#f0c020", 0, -4, 2.2, 2.5);
+  d.arms("#1a3a8c");
+  d.head("#f0d0a0");
+  d.hair("#8b6914", "short");
+  d.face("#1a1a1a");
+};
+ART["Kang the Conqueror"] = d => {
+  d.cape("#4a1a8c");
+  d.legs("#1a1a1a");
+  d.torso("#4a1a8c");
+  d.suit("#f0c020", "lapels");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#4a1a8c");
+  d.head("#5c7cfa");
+  d.helmet("#1a1a1a", "open");
+  d.face("#ffffff");
+};
+ART["Ronan the Accuser"] = d => {
+  d.cape("#1a3a8c");
+  d.legs("#1a3a8c");
+  d.torso("#4a6aaa");
+  d.suit("#f0c020", "plates");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#1a3a8c");
+  d.head("#6a8aaa");
+  d.helmet("#1a3a8c", "crown");
+  d.lenses("#f0c020", 3.4, 1.9, 0);
+};
+ART["Knull"] = d => {
+  d.cape("#1a1a1a");
+  d.legs("#1a1a1a");
+  d.torso("#1a1a1a");
+  d.suit("#4a1a8c", "scales");
+  d.belt("#4a1a8c", "#c0c0c0");
+  d.shape("#c0c0c0", "M-3 -6L3 -6L2 -3L-2 -3Z");
+  d.arms("#1a1a1a");
+  d.head("#1a1a1a");
+  d.helmet("#1a1a1a", "cowl");
+  d.lenses("#c0c0c0", 3.6, 2, 0.1);
+};
+ART["Clea"] = d => {
+  d.cape("#1a3a8c");
+  d.longHair("#f0f0f0", 6);
+  d.legs("#1a3a8c");
+  d.torso("#4a1a8c");
+  d.suit("#f0c020", "sash");
+  d.belt("#f0c020", "#1a1a1a");
+  d.shape("#f0c020", "M0 -6L2.5 -3L0 0L-2.5 -3Z");
+  d.arms("#1a3a8c");
+  d.head("#c0d0e0");
+  d.face("#1a1a1a");
+};
+ART["Wong"] = d => {
+  d.legs("#8b4513");
+  d.torso("#f0c020");
+  d.suit("#c41e3a", "robe");
+  d.belt("#c41e3a", "#1a1a1a");
+  d.arms("#8b4513");
+  d.head("#d4a574");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Brother Voodoo"] = d => {
+  d.cape("#1a1a1a");
+  d.legs("#1a1a1a");
+  d.torso("#c41e3a");
+  d.suit("#f0c020", "vest");
+  d.belt("#f0c020", "#1a1a1a");
+  d.oval("#f0c020", 0, -4, 2, 2.5);
+  d.arms("#c41e3a");
+  d.head("#6b4423");
+  d.hair("#1a1a1a", "short");
+  d.face("#ffffff");
+};
+ART["Magik"] = d => {
+  d.cape("#1a1a1a");
+  d.longHair("#f0c020", 5);
+  d.legs("#1a1a1a");
+  d.torso("#c41e3a");
+  d.suit("#f0c020", "lapels");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#1a1a1a");
+  d.head("#f0d0a0");
+  d.face("#1a1a1a");
+};
+ART["Nico Minoru"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#4a1a8c");
+  d.suit("#c41e3a", "yoke");
+  d.belt("#c41e3a", "#f0c020");
+  d.shape("#f0c020", "M-2 -5L2 -5L1 -2L-1 -2Z");
+  d.arms("#1a1a1a");
+  d.head("#e0b080");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Dagger"] = d => {
+  d.legs("#f0f0f0");
+  d.torso("#f0f0f0");
+  d.suit("#f0c020", "center");
+  d.belt("#f0c020", "#1a1a1a");
+  d.star("#f0c020", 0, -4, 3.5);
+  d.arms("#f0f0f0");
+  d.head("#f0d0a0");
+  d.hair("#f0c020", "short");
+  d.face("#1a1a1a");
+};
+ART["Elsa Bloodstone"] = d => {
+  d.legs("#8b0000");
+  d.torso("#1a1a1a");
+  d.suit("#c41e3a", "vest");
+  d.belt("#c41e3a", "#f0c020");
+  d.arms("#8b0000");
+  d.head("#f0d0a0");
+  d.hair("#c41e3a", "short");
+  d.face("#1a1a1a");
+};
+ART["Blade"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#1a1a1a");
+  d.suit("#8b0000", "straps");
+  d.belt("#8b0000", "#c0c0c0");
+  d.arms("#1a1a1a");
+  d.head("#8d5a35");
+  d.hair("#1a1a1a", "short");
+  d.helmet("#1a1a1a", "band");
+  d.face("#ffffff");
+};
+ART["Moon Girl"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#f0c020");
+  d.suit("#1a3a8c", "yoke");
+  d.belt("#1a3a8c", "#f0c020");
+  d.shape("#1a3a8c", "M-3 -5L3 -5L2 -2L-2 -2Z");
+  d.arms("#f0c020");
+  d.head("#8d5a35");
+  d.hair("#1a1a1a", "short");
+  d.face("#ffffff");
+};
+ART["Satana"] = d => {
+  d.longHair("#c41e3a", 6);
+  d.legs("#1a1a1a");
+  d.torso("#c41e3a");
+  d.suit("#f0c020", "sash");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#1a1a1a");
+  d.head("#f0d0a0");
+  d.face("#1a1a1a");
+};
+ART["Mephisto"] = d => {
+  d.cape("#c41e3a");
+  d.legs("#c41e3a");
+  d.torso("#8b0000");
+  d.suit("#f0c020", "lapels");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#c41e3a");
+  d.head("#c41e3a");
+  d.horns("#f0c020");
+  d.eyes("#f0c020");
+};
+ART["Baron Mordo"] = d => {
+  d.cape("#1a1a1a");
+  d.legs("#1a1a1a");
+  d.torso("#4a1a8c");
+  d.suit("#c41e3a", "robe");
+  d.belt("#c41e3a", "#f0c020");
+  d.arms("#1a1a1a");
+  d.head("#e0b080");
+  d.hair("#1a1a1a", "short");
+  d.beard("#1a1a1a", "goatee");
+  d.face("#1a1a1a");
+};
+ART["Agatha Harkness"] = d => {
+  d.longHair("#c0c0c0", 6);
+  d.legs("#4a1a8c");
+  d.torso("#1a1a1a");
+  d.suit("#f0c020", "sash");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#4a1a8c");
+  d.head("#f0d0a0");
+  d.face("#1a1a1a");
+};
+ART["Enchantress"] = d => {
+  d.longHair("#f0c020", 7);
+  d.legs("#2d8a3e");
+  d.torso("#f0c020");
+  d.suit("#2d8a3e", "hem");
+  d.belt("#2d8a3e", "#f0c020");
+  d.arms("#f0c020");
+  d.head("#f0d0a0");
+  d.face("#1a1a1a");
+};
+ART["Blackheart"] = d => {
+  d.cape("#1a1a1a");
+  d.legs("#1a1a1a");
+  d.torso("#1a1a1a");
+  d.suit("#c41e3a", "center");
+  d.belt("#c41e3a", "#f0c020");
+  d.arms("#1a1a1a");
+  d.head("#1a1a1a");
+  d.horns("#c41e3a", "small");
+  d.eyes("#c41e3a");
+};
+ART["Nightmare"] = d => {
+  d.cape("#4a1a8c");
+  d.legs("#1a1a1a");
+  d.torso("#4a1a8c");
+  d.suit("#1a1a1a", "scales");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#4a1a8c");
+  d.head("#e6ebef");
+  d.helmet("#1a1a1a", "hood");
+  d.lenses("#1a1a1a", 3.4, 1.9, 0);
+};
+ART["Morgan le Fay"] = d => {
+  d.cape("#1a1a1a");
+  d.longHair("#1a1a1a", 6);
+  d.legs("#4a1a8c");
+  d.torso("#2d1a4a");
+  d.suit("#f0c020", "robe");
+  d.belt("#f0c020", "#1a1a1a");
+  d.shape("#f0c020", "M0 -6L2 -3L0 0L-2 -3Z");
+  d.arms("#4a1a8c");
+  d.head("#e0b080");
+  d.face("#1a1a1a");
+};
+ART["Chthon"] = d => {
+  d.cape("#8b0000");
+  d.legs("#4a1a1a");
+  d.torso("#2a0a0a");
+  d.suit("#c41e3a", "scales");
+  d.belt("#c41e3a", "#f0c020");
+  d.arms("#4a1a1a");
+  d.head("#3a1a1a");
+  d.horns("#c41e3a", "small");
+  d.eyes("#f0c020");
+};
+ART["Werewolf by Night"] = d => {
+  d.legs("#6a4a2a");
+  d.torso("#8b6914");
+  d.suit("#4a3a2a", "fur");
+  d.arms("#6a4a2a");
+  d.head("#5a3a2a");
+  d.hair("#3a2a1a", "short");
+  d.face("#ffffff");
+};
+ART["Jennifer Kale"] = d => {
+  d.longHair("#1a1a1a", 5);
+  d.legs("#2d8a3e");
+  d.torso("#1a3a8c");
+  d.suit("#f0c020", "sash");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#2d8a3e");
+  d.head("#f0d0a0");
+  d.face("#1a1a1a");
+};
+ART["Talisman"] = d => {
+  d.longHair("#1a1a1a", 5);
+  d.legs("#8b4513");
+  d.torso("#c41e3a");
+  d.suit("#f0c020", "vest");
+  d.belt("#f0c020", "#1a1a1a");
+  d.shape("#f0c020", "M-2 -5L2 -5L1 -2L-1 -2Z");
+  d.arms("#8b4513");
+  d.head("#c98a5a");
+  d.face("#1a1a1a");
+};
+ART["Tigra"] = d => {
+  d.legs("#f08c00");
+  d.torso("#f0c020");
+  d.suit("#f08c00", "fur");
+  d.arms("#f08c00");
+  d.head("#f0c020");
+  d.hair("#f08c00", "short");
+  d.horns("#f08c00", "ears");
+  d.face("#1a1a1a");
+};
+ART["Hellstrom"] = d => {
+  d.cape("#1a1a1a");
+  d.legs("#1a1a1a");
+  d.torso("#8b0000");
+  d.suit("#f0c020", "lapels");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#1a1a1a");
+  d.head("#e0b080");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Ancient One"] = d => {
+  d.cape("#f0c020");
+  d.legs("#1a3a8c");
+  d.torso("#f0f0f0");
+  d.suit("#1a3a8c", "robe");
+  d.belt("#1a3a8c", "#f0c020");
+  d.arms("#1a3a8c");
+  d.head("#f0e6c8");
+  d.hair("#c0c0c0", "buzz");
+  d.face("#1a1a1a");
+};
+ART["The Hood"] = d => {
+  d.cape("#c41e3a");
+  d.legs("#1a1a1a");
+  d.torso("#2a2a2a");
+  d.arms("#1a1a1a");
+  d.head("#1a1a1a");
+  d.helmet("#c41e3a", "hood");
+  d.lenses("#f0c020", 3.6, 2, 0);
+};
+ART["She-Hulk"] = d => {
+  d.longHair("#2d8a3e", 5);
+  d.legs("#5a1f6b");
+  d.torso("#2d8a3e");
+  d.suit("#5a1f6b", "shorts");
+  d.arms("#2d8a3e");
+  d.head("#2d8a3e");
+  d.face("#1a1a1a");
+};
+ART["Abomination"] = d => {
+  d.legs("#4a6a2a");
+  d.torso("#6a8a3a");
+  d.suit("#3a5a1a", "scales");
+  d.arms("#4a6a2a");
+  d.head("#5a7a2a");
+  d.eyes("#f0c020");
+};
+ART["Red Hulk"] = d => {
+  d.legs("#8b0000");
+  d.torso("#c41e3a");
+  d.suit("#6a0000", "shorts");
+  d.arms("#c41e3a");
+  d.head("#c41e3a");
+  d.hair("#8b0000", "short");
+  d.face("#1a1a1a");
+};
+ART["A-Bomb"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#2a5a9a");
+  d.suit("#0a2a6a", "plates");
+  d.arms("#1a3a8c");
+  d.head("#2a5a9a");
+  d.eyes("#f0c020");
+};
+ART["Skaar"] = d => {
+  d.legs("#2d8a3e");
+  d.torso("#1a6a2e");
+  d.suit("#0a4a1e", "straps");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#2d8a3e");
+  d.head("#1a6a2e");
+  d.hair("#0a3a1e", "short");
+  d.face("#ffffff");
+};
+ART["Amadeus Cho"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#f0c020");
+  d.suit("#1a3a8c", "yoke");
+  d.belt("#1a3a8c", "#f0c020");
+  d.shape("#1a3a8c", "M-3 -5L3 -5L2 -2L-2 -2Z");
+  d.arms("#f0c020");
+  d.head("#e0b080");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Colossus"] = d => {
+  d.legs("#c41e3a");
+  d.torso("#f0c020");
+  d.suit("#c41e3a", "center");
+  d.belt("#c41e3a", "#1a1a1a");
+  d.star("#c41e3a", 0, -3, 4);
+  d.arms("#f0c020");
+  d.head("#c0c0c0");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Juggernaut"] = d => {
+  d.legs("#8b0000");
+  d.torso("#c41e3a");
+  d.suit("#1a1a1a", "plates");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#8b0000");
+  d.head("#c41e3a");
+  d.helmet("#1a1a1a", "open");
+  d.face("#ffffff");
+};
+ART["Sabretooth"] = d => {
+  d.legs("#f0c020");
+  d.torso("#f08c00");
+  d.suit("#1a1a1a", "vest");
+  d.belt("#1a1a1a", "#f0c020");
+  d.arms("#f0c020");
+  d.head("#f1c27d");
+  d.hair("#f0c020", "spiky");
+  d.face("#1a1a1a");
+};
+ART["Beast"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#2a5a9a");
+  d.suit("#0a2a6a", "fur");
+  d.arms("#1a3a8c");
+  d.head("#2a5a9a");
+  d.hair("#1a3a8c", "short");
+  d.face("#f0c020");
+};
+ART["Strong Guy"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#f0c020");
+  d.suit("#1a3a8c", "straps");
+  d.belt("#1a3a8c", "#f0c020");
+  d.arms("#f0c020");
+  d.head("#f1c27d");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Rogue"] = d => {
+  d.cape("#2d8a3e");
+  d.longHair("#8b4513", 6);
+  d.legs("#2d8a3e");
+  d.torso("#f0c020");
+  d.suit("#2d8a3e", "vest");
+  d.belt("#f0c020", "#1a1a1a");
+  d.shape("#f0c020", "M-3 -5L3 -5L2 -2L-2 -2Z");
+  d.arms("#2d8a3e");
+  d.head("#f0d0a0");
+  d.face("#1a1a1a");
+};
+ART["Cannonball"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#f0c020");
+  d.suit("#1a3a8c", "yoke");
+  d.belt("#1a3a8c", "#f0c020");
+  d.oval("#1a3a8c", 0, -4, 2.2, 2.5);
+  d.arms("#f0c020");
+  d.head("#e0b080");
+  d.hair("#8b4513", "short");
+  d.face("#1a1a1a");
+};
+ART["Sunspot"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#f08c00");
+  d.suit("#1a1a1a", "center");
+  d.belt("#f0c020", "#1a1a1a");
+  d.star("#f0c020", 0, -3, 4);
+  d.arms("#f08c00");
+  d.head("#a86b3c");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Molecule Man"] = d => {
+  d.legs("#f0f0f0");
+  d.torso("#1a3a8c");
+  d.suit("#f0f0f0", "robe");
+  d.belt("#1a3a8c", "#f0c020");
+  d.shape("#f0c020", "M0 -6L2 -3L0 0L-2 -3Z");
+  d.arms("#f0f0f0");
+  d.head("#f0e6c8");
+  d.hair("#c0c0c0", "short");
+  d.face("#1a1a1a");
+};
+ART["Mister Hyde"] = d => {
+  d.legs("#4a1a8c");
+  d.torso("#2a0a6a");
+  d.suit("#f0c020", "vest");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#4a1a8c");
+  d.head("#f1c27d");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["U.S. Agent"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#c41e3a");
+  d.suit("#f0f0f0", "chevron");
+  d.belt("#f0c020", "#1a1a1a");
+  d.star("#f0f0f0", 0, -3, 4);
+  d.arms("#1a3a8c");
+  d.head("#e0b080");
+  d.helmet("#1a3a8c", "open");
+  d.face("#1a1a1a");
+};
+ART["The Thing"] = d => {
+  d.legs("#ff922b");
+  d.torso("#ff922b");
+  d.suit("#8b5a2b", "scales");
+  d.belt("#1a3a8c", "#f0f0f0");
+  d.shape("#1a3a8c", "M-3 -5L3 -5L2 -2L-2 -2Z");
+  d.arms("#ff922b");
+  d.head("#ff922b");
+  d.eyes("#1a1a1a");
+};
+ART["Medusa"] = d => {
+  d.longHair("#c41e3a", 8);
+  d.legs("#1a1a1a");
+  d.torso("#c41e3a");
+  d.suit("#f0c020", "sash");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#1a1a1a");
+  d.head("#f0d0a0");
+  d.face("#1a1a1a");
+};
+ART["Crystal"] = d => {
+  d.longHair("#f0c020", 6);
+  d.legs("#1a3a8c");
+  d.torso("#f0f0f0");
+  d.suit("#1a3a8c", "lapels");
+  d.belt("#1a3a8c", "#f0c020");
+  d.arms("#1a3a8c");
+  d.head("#f0d0a0");
+  d.face("#1a1a1a");
+};
+ART["Gorgon"] = d => {
+  d.legs("#8b4513");
+  d.torso("#f0c020");
+  d.suit("#8b4513", "straps");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#8b4513");
+  d.head("#d4a574");
+  d.hair("#8b4513", "short");
+  d.face("#1a1a1a");
+};
+ART["Karnak"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#2a2a2a");
+  d.suit("#c0c0c0", "vest");
+  d.belt("#c0c0c0", "#1a1a1a");
+  d.arms("#1a1a1a");
+  d.head("#e0b080");
+  d.hair("#1a1a1a", "buzz");
+  d.face("#1a1a1a");
+};
+ART["Quake"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#f0c020");
+  d.suit("#1a3a8c", "yoke");
+  d.belt("#1a3a8c", "#f0c020");
+  d.shape("#1a3a8c", "M0 -6L2 -3L0 0L-2 -3Z");
+  d.arms("#f0c020");
+  d.head("#e0b080");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Ms. Marvel (Kamala Khan)"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#f0c020");
+  d.suit("#c41e3a", "center");
+  d.belt("#c41e3a", "#f0c020");
+  d.shape("#c41e3a", "M-3 -5L3 -5L2 -2L-2 -2Z");
+  d.arms("#1a3a8c");
+  d.head("#c98a5a");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Squirrel Girl"] = d => {
+  d.legs("#8b4513");
+  d.torso("#f0c020");
+  d.suit("#8b4513", "vest");
+  d.belt("#8b4513", "#f0c020");
+  d.arms("#f0c020");
+  d.head("#f0d0a0");
+  d.hair("#8b4513", "short");
+  d.face("#1a1a1a");
+};
+ART["Drax"] = d => {
+  d.legs("#6a6a6a");
+  d.torso("#8a8a8a");
+  d.suit("#4a4a4a", "straps");
+  d.belt("#c41e3a", "#f0c020");
+  d.arms("#6a6a6a");
+  d.head("#5a5a5a");
+  d.hair("#1a1a1a", "buzz");
+  d.face("#f0c020");
+};
+ART["Gamora"] = d => {
+  d.longHair("#2d8a3e", 6);
+  d.legs("#1a1a1a");
+  d.torso("#2d8a3e");
+  d.suit("#f0c020", "straps");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#1a1a1a");
+  d.head("#2d8a3e");
+  d.face("#1a1a1a");
+};
+ART["Mantis"] = d => {
+  d.legs("#2d8a3e");
+  d.torso("#f0f0f0");
+  d.suit("#2d8a3e", "sash");
+  d.belt("#2d8a3e", "#f0c020");
+  d.arms("#2d8a3e");
+  d.head("#40c057");
+  d.hair("#1a1a1a", "short");
+  d.line("#40c057", 1.5, "M-3 -32L-3 -40");
+  d.line("#40c057", 1.5, "M3 -32L3 -40");
+  d.face("#1a1a1a");
+};
+ART["Nebula"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#4a6aaa");
+  d.suit("#1a1a1a", "plates");
+  d.belt("#c0c0c0", "#1a1a1a");
+  d.arms("#1a3a8c");
+  d.head("#6a8aaa");
+  d.hair("#1a1a1a", "buzz");
+  d.face("#f0c020");
+};
+ART["Valkyrie"] = d => {
+  d.cape("#1a3a8c");
+  d.longHair("#f0c020", 6);
+  d.legs("#1a3a8c");
+  d.torso("#f0c020");
+  d.suit("#1a3a8c", "straps");
+  d.belt("#f0c020", "#1a1a1a");
+  d.pads("#f0c020");
+  d.arms("#1a3a8c");
+  d.head("#f0d0a0");
+  d.face("#1a1a1a");
+};
+ART["Korg"] = d => {
+  d.legs("#8a8a8a");
+  d.torso("#a0a0a0");
+  d.suit("#6a6a6a", "scales");
+  d.belt("#c41e3a", "#f0c020");
+  d.shape("#c41e3a", "M-3 -5L3 -5L2 -2L-2 -2Z");
+  d.arms("#8a8a8a");
+  d.head("#9a9a9a");
+  d.eyes("#1a1a1a");
+};
+ART["Miles Morales"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#c41e3a");
+  d.suit("#1a1a1a", "center");
+  d.belt("#c41e3a", "#f0c020");
+  d.shape("#f0c020", "M-3 -6L3 -6L2 -3L0 0L-2 -3Z");
+  d.arms("#1a1a1a");
+  d.head("#c41e3a");
+  d.helmet("#1a1a1a", "cowl");
+  d.lenses("#f0f0f0", 4, 2.2, 0.1);
+};
+ART["Spider-Woman (Jessica Drew)"] = d => {
+  d.legs("#c41e3a");
+  d.torso("#f0c020");
+  d.suit("#c41e3a", "vest");
+  d.belt("#c41e3a", "#1a1a1a");
+  d.shape("#c41e3a", "M0 -6L2 -3L0 0L-2 -3Z");
+  d.arms("#c41e3a");
+  d.head("#c92a2a");
+  d.hair("#1a1a1a", "short");
+  d.lenses("#ffffff", 3, 1.8, 0.1);
+};
+ART["Silk"] = d => {
+  d.legs("#f0f0f0");
+  d.torso("#1a1a1a");
+  d.suit("#f0f0f0", "center");
+  d.belt("#1a1a1a", "#f0c020");
+  d.shape("#f0c020", "M-2 -5L2 -5L1 -2L-1 -2Z");
+  d.arms("#f0f0f0");
+  d.head("#1a1a1a");
+  d.helmet("#f0f0f0", "cowl");
+  d.lenses("#f0c020", 3.8, 2.1, 0);
+};
+ART["Ben Reilly"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#c41e3a");
+  d.suit("#1a3a8c", "sides");
+  d.belt("#1a3a8c", "#f0c020");
+  d.shape("#f0c020", "M-3 -6L3 -6L2 -3L0 0L-2 -3Z");
+  d.arms("#c41e3a");
+  d.head("#c41e3a");
+  d.helmet("#1a3a8c", "cowl");
+  d.lenses("#f0f0f0", 4, 2.2, 0.1);
+};
+ART["Spider-Man 2099"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#c41e3a");
+  d.suit("#1a1a1a", "plates");
+  d.belt("#1a1a1a", "#f0c020");
+  d.shape("#f0c020", "M-3 -5L3 -5L2 -2L-2 -2Z");
+  d.arms("#1a3a8c");
+  d.head("#c41e3a");
+  d.helmet("#1a3a8c", "cowl");
+  d.lenses("#f0c020", 3.6, 2, 0.15);
+};
+ART["Scarlet Spider (Kaine)"] = d => {
+  d.legs("#8b0000");
+  d.torso("#c41e3a");
+  d.suit("#1a1a1a", "vest");
+  d.belt("#1a1a1a", "#f0c020");
+  d.shape("#f0c020", "M-3 -6L3 -6L2 -3L0 0L-2 -3Z");
+  d.arms("#c41e3a");
+  d.head("#c41e3a");
+  d.helmet("#8b0000", "cowl");
+  d.lenses("#f0f0f0", 4, 2.2, 0.1);
+};
+ART["Black Cat"] = d => {
+  d.longHair("#f0f0f0", 6);
+  d.legs("#1a1a1a");
+  d.torso("#f0f0f0");
+  d.suit("#1a1a1a", "straps");
+  d.belt("#1a1a1a", "#f0c020");
+  d.arms("#1a1a1a");
+  d.head("#f0d0a0");
+  d.face("#1a1a1a");
+};
+ART["Elektra"] = d => {
+  d.longHair("#1a1a1a", 5);
+  d.legs("#c41e3a");
+  d.torso("#1a1a1a");
+  d.suit("#c41e3a", "sash");
+  d.belt("#c41e3a", "#f0c020");
+  d.arms("#c41e3a");
+  d.head("#e0b080");
+  d.face("#1a1a1a");
+};
+ART["Echo"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#f0c020");
+  d.suit("#1a1a1a", "yoke");
+  d.belt("#1a1a1a", "#f0c020");
+  d.shape("#1a1a1a", "M-2 -5L2 -5L1 -2L-1 -2Z");
+  d.arms("#f0c020");
+  d.head("#c98a5a");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Prowler"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#4a1a8c");
+  d.suit("#1a1a1a", "plates");
+  d.belt("#4a1a8c", "#f0c020");
+  d.arms("#1a1a1a");
+  d.head("#4a1a8c");
+  d.helmet("#1a1a1a", "cowl");
+  d.lenses("#f0c020", 3.4, 1.9, 0.1);
+};
+ART["Shang-Chi"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#c41e3a");
+  d.suit("#f0c020", "sash");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#1a1a1a");
+  d.head("#e0b080");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Iron Fist"] = d => {
+  d.legs("#f0c020");
+  d.torso("#f0c020");
+  d.suit("#1a3a8c", "center");
+  d.belt("#1a3a8c", "#f0c020");
+  d.shape("#1a3a8c", "M-3 -5L3 -5L2 -2L-2 -2Z");
+  d.arms("#f0c020");
+  d.head("#ffd43b");
+  d.lenses("#1a1a1a", 3, 1.6, 0);
+};
+ART["Misty Knight"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#c41e3a");
+  d.suit("#f0c020", "vest");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#1a1a1a");
+  d.head("#8d5a35");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Colleen Wing"] = d => {
+  d.longHair("#c41e3a", 6);
+  d.legs("#1a1a1a");
+  d.torso("#f0c020");
+  d.suit("#1a1a1a", "sash");
+  d.belt("#1a1a1a", "#f0c020");
+  d.arms("#1a1a1a");
+  d.head("#f0d0a0");
+  d.face("#1a1a1a");
+};
+ART["Kitty Pryde"] = d => {
+  d.longHair("#8b4513", 5);
+  d.legs("#1a3a8c");
+  d.torso("#f0c020");
+  d.suit("#1a3a8c", "yoke");
+  d.belt("#1a3a8c", "#f0c020");
+  d.arms("#f0c020");
+  d.head("#f0d0a0");
+  d.face("#1a1a1a");
+};
+ART["Nightcrawler"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#2a5a9a");
+  d.suit("#0a2a6a", "fur");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#1a3a8c");
+  d.head("#2a5a9a");
+  d.hair("#1a1a1a", "short");
+  d.face("#f0c020");
+};
+ART["Psylocke"] = d => {
+  d.longHair("#4a1a8c", 6);
+  d.legs("#1a1a1a");
+  d.torso("#4a1a8c");
+  d.suit("#f0c020", "sash");
+  d.belt("#f0c020", "#1a1a1a");
+  d.shape("#f0c020", "M0 -6L2 -3L0 0L-2 -3Z");
+  d.arms("#1a1a1a");
+  d.head("#e0b080");
+  d.face("#1a1a1a");
+};
+ART["Jubilee"] = d => {
+  d.legs("#f0c020");
+  d.torso("#c41e3a");
+  d.suit("#1a3a8c", "yoke");
+  d.belt("#1a3a8c", "#f0c020");
+  d.star("#f0c020", 0, -4, 3);
+  d.arms("#f0c020");
+  d.head("#e0b080");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["X-23"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#2a2a2a");
+  d.suit("#c41e3a", "straps");
+  d.belt("#c41e3a", "#f0c020");
+  d.arms("#1a1a1a");
+  d.head("#d4a574");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Domino"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#f0f0f0");
+  d.suit("#1a1a1a", "half");
+  d.belt("#1a1a1a", "#f0c020");
+  d.shape("#1a1a1a", "M-2 -5L2 -5L1 -2L-1 -2Z");
+  d.arms("#1a1a1a");
+  d.head("#f8f9fa");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Gambit"] = d => {
+  d.cape("#8b0000");
+  d.legs("#1a1a1a");
+  d.torso("#8b0000");
+  d.suit("#f0c020", "vest");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#1a1a1a");
+  d.head("#e0b080");
+  d.hair("#8b4513", "slick");
+  d.face("#1a1a1a");
+};
+ART["Longshot"] = d => {
+  d.longHair("#f0c020", 5);
+  d.legs("#1a3a8c");
+  d.torso("#f0c020");
+  d.suit("#1a3a8c", "straps");
+  d.belt("#1a3a8c", "#f0c020");
+  d.arms("#f0c020");
+  d.head("#f0d0a0");
+  d.face("#1a1a1a");
+};
+ART["Dazzler"] = d => {
+  d.longHair("#f0c020", 6);
+  d.legs("#c41e3a");
+  d.torso("#f0f0f0");
+  d.suit("#1a3a8c", "center");
+  d.belt("#1a3a8c", "#f0c020");
+  d.star("#f0c020", 0, -4, 3.5);
+  d.arms("#c41e3a");
+  d.head("#f0d0a0");
+  d.face("#1a1a1a");
+};
+ART["Boom-Boom"] = d => {
+  d.legs("#f0c020");
+  d.torso("#f08c00");
+  d.suit("#c41e3a", "yoke");
+  d.belt("#c41e3a", "#1a1a1a");
+  d.shape("#c41e3a", "M-2 -5L2 -5L1 -2L-1 -2Z");
+  d.arms("#f0c020");
+  d.head("#f0d0a0");
+  d.hair("#f0c020", "short");
+  d.face("#1a1a1a");
+};
+ART["Multiple Man"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#f0c020");
+  d.suit("#1a3a8c", "vest");
+  d.belt("#1a3a8c", "#f0c020");
+  d.arms("#f0c020");
+  d.head("#e0b080");
+  d.hair("#8b4513", "short");
+  d.face("#1a1a1a");
+};
+ART["M"] = d => {
+  d.longHair("#1a1a1a", 5);
+  d.legs("#1a1a1a");
+  d.torso("#4a1a8c");
+  d.suit("#f0c020", "sash");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#1a1a1a");
+  d.head("#a86b3c");
+  d.face("#1a1a1a");
+};
+ART["Armor"] = d => {
+  d.legs("#c41e3a");
+  d.torso("#f0c020");
+  d.suit("#1a1a1a", "plates");
+  d.belt("#1a1a1a", "#f0c020");
+  d.shape("#1a1a1a", "M-3 -5L3 -5L2 -2L-2 -2Z");
+  d.arms("#c41e3a");
+  d.head("#e0b080");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Pixie"] = d => {
+  d.longHair("#f08c00", 5);
+  d.legs("#4a1a8c");
+  d.torso("#f0c020");
+  d.suit("#4a1a8c", "hem");
+  d.belt("#4a1a8c", "#f0c020");
+  d.arms("#4a1a8c");
+  d.head("#f0d0a0");
+  d.face("#1a1a1a");
+};
+ART["Blink"] = d => {
+  d.legs("#4a1a8c");
+  d.torso("#2a0a6a");
+  d.suit("#f0c020", "center");
+  d.belt("#f0c020", "#1a1a1a");
+  d.oval("#f0c020", 0, -4, 2, 2.5);
+  d.arms("#4a1a8c");
+  d.head("#c9a0dc");
+  d.hair("#4a1a8c", "short");
+  d.face("#1a1a1a");
+};
+ART["Bishop"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#c41e3a");
+  d.suit("#f0c020", "straps");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#1a1a1a");
+  d.head("#6b4423");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Forge"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#f0c020");
+  d.suit("#1a1a1a", "vest");
+  d.belt("#1a1a1a", "#f0c020");
+  d.arms("#f0c020");
+  d.head("#c98a5a");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Shuri"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#4a1a8c");
+  d.suit("#c0c0c0", "straps");
+  d.belt("#c0c0c0", "#f0c020");
+  d.arms("#1a1a1a");
+  d.head("#8d5a35");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Peni Parker"] = d => {
+  d.legs("#c41e3a");
+  d.torso("#f0c020");
+  d.suit("#1a1a1a", "yoke");
+  d.belt("#1a1a1a", "#f0c020");
+  d.shape("#1a1a1a", "M-3 -5L3 -5L2 -2L-2 -2Z");
+  d.arms("#c41e3a");
+  d.head("#f0d0a0");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Spider-Man Noir"] = d => {
+  d.cape("#1a1a1a");
+  d.legs("#1a1a1a");
+  d.torso("#2a2a2a");
+  d.suit("#4a4a4a", "vest");
+  d.belt("#4a4a4a", "#c0c0c0");
+  d.shape("#c0c0c0", "M-3 -6L3 -6L2 -3L0 0L-2 -3Z");
+  d.arms("#1a1a1a");
+  d.head("#2a2a2a");
+  d.helmet("#1a1a1a", "cowl");
+  d.lenses("#f0f0f0", 3.8, 2.1, 0);
+};
+ART["Spider-Man (Pavitr Prabhakar)"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#c41e3a");
+  d.suit("#f0c020", "center");
+  d.belt("#f0c020", "#1a1a1a");
+  d.shape("#f0c020", "M-3 -6L3 -6L2 -3L0 0L-2 -3Z");
+  d.arms("#c41e3a");
+  d.head("#c41e3a");
+  d.helmet("#1a3a8c", "cowl");
+  d.lenses("#f0f0f0", 4, 2.2, 0.1);
+};
+ART["Deathlok"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#4a4a4a");
+  d.suit("#c41e3a", "plates");
+  d.belt("#c41e3a", "#f0c020");
+  d.shape("#f0c020", "M-2 -5L2 -5L1 -2L-1 -2Z");
+  d.arms("#1a1a1a");
+  d.head("#3a3a3a");
+  d.helmet("#1a1a1a", "open");
+  d.lenses("#c41e3a", 3.6, 2, 0);
+};
+ART["Machine Man"] = d => {
+  d.legs("#c0c0c0");
+  d.torso("#e0e0e0");
+  d.suit("#1a3a8c", "plates");
+  d.belt("#1a3a8c", "#f0c020");
+  d.oval("#f0c020", 0, -4, 2, 2.5);
+  d.arms("#c0c0c0");
+  d.head("#d0d0d0");
+  d.eyes("#1a1a1a");
+};
+ART["Whiplash"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#4a4a4a");
+  d.suit("#c41e3a", "straps");
+  d.belt("#c41e3a", "#f0c020");
+  d.arms("#1a1a1a");
+  d.head("#e0b080");
+  d.hair("#1a1a1a", "short");
+  d.helmet("#1a1a1a", "band");
+  d.face("#1a1a1a");
+};
+ART["Crimson Dynamo"] = d => {
+  d.legs("#c41e3a");
+  d.torso("#8b0000");
+  d.suit("#f0c020", "plates");
+  d.belt("#f0c020", "#1a1a1a");
+  d.shape("#f0c020", "M-2 -5L2 -5L1 -2L-1 -2Z");
+  d.arms("#c41e3a");
+  d.head("#c41e3a");
+  d.helmet("#8b0000", "open");
+  d.lenses("#f0c020", 3.6, 2, 0);
+};
+ART["The Leader"] = d => {
+  d.legs("#2d8a3e");
+  d.torso("#4a8a5a");
+  d.suit("#1a6a2e", "robe");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#2d8a3e");
+  d.head("#3a7a4a");
+  d.hair("#1a5a2e", "buzz");
+  d.face("#1a1a1a");
+};
+ART["Doctor Octopus"] = d => {
+  d.legs("#2d8a3e");
+  d.torso("#1a6a2e");
+  d.suit("#f0c020", "vest");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#2d8a3e");
+  d.head("#e0b080");
+  d.hair("#8b4513", "short");
+  d.face("#1a1a1a");
+};
+ART["Hobgoblin"] = d => {
+  d.legs("#f08c00");
+  d.torso("#f0c020");
+  d.suit("#c41e3a", "yoke");
+  d.belt("#c41e3a", "#1a1a1a");
+  d.shape("#c41e3a", "M-3 -5L3 -5L2 -2L-2 -2Z");
+  d.arms("#f08c00");
+  d.head("#f0c020");
+  d.helmet("#c41e3a", "cowl");
+  d.lenses("#1a1a1a", 3.6, 2, 0.1);
+};
+ART["Vulture"] = d => {
+  d.cape("#2d8a3e");
+  d.legs("#1a6a2e");
+  d.torso("#4a8a5a");
+  d.suit("#f0c020", "straps");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#1a6a2e");
+  d.head("#e0b080");
+  d.hair("#8b6914", "short");
+  d.face("#1a1a1a");
+};
+ART["Shocker"] = d => {
+  d.legs("#f0c020");
+  d.torso("#f08c00");
+  d.suit("#1a1a1a", "center");
+  d.belt("#1a1a1a", "#f0c020");
+  d.shape("#1a1a1a", "M-2 -5L2 -5L1 -2L-1 -2Z");
+  d.arms("#f0c020");
+  d.head("#f08c00");
+  d.helmet("#1a1a1a", "cowl");
+  d.lenses("#f0c020", 3.4, 1.9, 0);
+};
+ART["Sandman"] = d => {
+  d.legs("#d4a574");
+  d.torso("#e0b080");
+  d.suit("#8b5a2b", "scales");
+  d.belt("#1a3a8c", "#f0c020");
+  d.arms("#d4a574");
+  d.head("#f1c27d");
+  d.hair("#8b4513", "short");
+  d.face("#1a1a1a");
+};
+ART["Kraven the Hunter"] = d => {
+  d.legs("#8b4513");
+  d.torso("#f0c020");
+  d.suit("#2d8a3e", "vest");
+  d.belt("#2d8a3e", "#f0c020");
+  d.arms("#8b4513");
+  d.head("#d4a574");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Chameleon"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#f0f0f0");
+  d.suit("#1a3a8c", "half");
+  d.belt("#1a3a8c", "#f0c020");
+  d.arms("#f0f0f0");
+  d.head("#f8f9fa");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Tinkerer"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#4a4a4a");
+  d.suit("#f0c020", "vest");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#1a1a1a");
+  d.head("#e0b080");
+  d.hair("#c0c0c0", "short");
+  d.face("#1a1a1a");
+};
+ART["Madame Masque"] = d => {
+  d.legs("#c41e3a");
+  d.torso("#1a1a1a");
+  d.suit("#f0c020", "vest");
+  d.belt("#f0c020", "#1a1a1a");
+  d.shape("#f0c020", "M-2 -5L2 -5L1 -2L-1 -2Z");
+  d.arms("#c41e3a");
+  d.head("#f0c020");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["A.I.M. Scientist Supreme"] = d => {
+  d.legs("#f0c020");
+  d.torso("#f08c00");
+  d.suit("#1a3a8c", "robe");
+  d.belt("#1a3a8c", "#f0c020");
+  d.oval("#1a3a8c", 0, -4, 2.2, 2.5);
+  d.arms("#f0c020");
+  d.head("#f08c00");
+  d.eyes("#1a1a1a");
+};
+ART["Maria Hill"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#f0f0f0");
+  d.suit("#1a3a8c", "yoke");
+  d.belt("#1a3a8c", "#f0c020");
+  d.shape("#1a3a8c", "M-2 -5L2 -5L1 -2L-1 -2Z");
+  d.arms("#f0f0f0");
+  d.head("#e0b080");
+  d.hair("#8b4513", "short");
+  d.face("#1a1a1a");
+};
+ART["Falcon"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#c41e3a");
+  d.suit("#f0c020", "center");
+  d.belt("#f0c020", "#1a1a1a");
+  d.star("#f0c020", 0, -4, 3);
+  d.arms("#1a3a8c");
+  d.head("#6b4423");
+  d.hair("#1a1a1a", "short");
+  d.face("#ffffff");
+};
+ART["Mockingbird"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#f0f0f0");
+  d.suit("#1a3a8c", "sash");
+  d.belt("#1a3a8c", "#f0c020");
+  d.arms("#f0f0f0");
+  d.head("#f0d0a0");
+  d.hair("#f0c020", "short");
+  d.face("#1a1a1a");
+};
+ART["Phil Coulson"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#2a2a2a");
+  d.suit("#4a4a4a", "vest");
+  d.belt("#4a4a4a", "#c0c0c0");
+  d.arms("#1a1a1a");
+  d.head("#e0b080");
+  d.hair("#8b6914", "short");
+  d.face("#1a1a1a");
+};
+ART["Dum Dum Dugan"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#8b0000");
+  d.suit("#f0c020", "vest");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#1a1a1a");
+  d.head("#e0b080");
+  d.hair("#c41e3a", "short");
+  d.beard("#c41e3a");
+  d.face("#1a1a1a");
+};
+ART["Okoye"] = d => {
+  d.legs("#c41e3a");
+  d.torso("#1a1a1a");
+  d.suit("#f0c020", "straps");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#c41e3a");
+  d.head("#6b4423");
+  d.hair("#1a1a1a", "buzz");
+  d.face("#ffffff");
+};
+ART["Everett Ross"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#f0f0f0");
+  d.suit("#1a3a8c", "yoke");
+  d.belt("#1a3a8c", "#f0c020");
+  d.arms("#f0f0f0");
+  d.head("#e0b080");
+  d.hair("#8b6914", "short");
+  d.face("#1a1a1a");
+};
+ART["Yelena Belova"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#2a2a2a");
+  d.suit("#c41e3a", "straps");
+  d.belt("#c41e3a", "#f0c020");
+  d.arms("#1a1a1a");
+  d.head("#f0d0a0");
+  d.hair("#f0c020", "short");
+  d.face("#1a1a1a");
+};
+ART["Silver Sable"] = d => {
+  d.longHair("#c0c0c0", 5);
+  d.legs("#c0c0c0");
+  d.torso("#f0f0f0");
+  d.suit("#1a1a1a", "vest");
+  d.belt("#1a1a1a", "#c0c0c0");
+  d.arms("#c0c0c0");
+  d.head("#f0d0a0");
+  d.face("#1a1a1a");
+};
+ART["Mack (Alphonso Mackenzie)"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#2a2a2a");
+  d.suit("#4a4a4a", "vest");
+  d.belt("#4a4a4a", "#c0c0c0");
+  d.arms("#1a1a1a");
+  d.head("#6b4423");
+  d.hair("#1a1a1a", "short");
+  d.face("#ffffff");
+};
+ART["Sharon Carter"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#f0f0f0");
+  d.suit("#c41e3a", "yoke");
+  d.belt("#c41e3a", "#f0c020");
+  d.shape("#c41e3a", "M-2 -5L2 -5L1 -2L-1 -2Z");
+  d.arms("#f0f0f0");
+  d.head("#f0d0a0");
+  d.hair("#f0c020", "short");
+  d.face("#1a1a1a");
+};
+ART["Contessa Valentina"] = d => {
+  d.longHair("#1a1a1a", 5);
+  d.legs("#1a1a1a");
+  d.torso("#2a2a2a");
+  d.suit("#c41e3a", "sash");
+  d.belt("#c41e3a", "#f0c020");
+  d.arms("#1a1a1a");
+  d.head("#e0b080");
+  d.face("#1a1a1a");
+};
+ART["Rick Jones"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#f0c020");
+  d.suit("#1a3a8c", "yoke");
+  d.belt("#1a3a8c", "#f0c020");
+  d.shape("#1a3a8c", "M-2 -5L2 -5L1 -2L-1 -2Z");
+  d.arms("#f0c020");
+  d.head("#e0b080");
+  d.hair("#8b4513", "short");
+  d.face("#1a1a1a");
+};
+ART["Daken"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#2a2a2a");
+  d.suit("#c41e3a", "vest");
+  d.belt("#c41e3a", "#f0c020");
+  d.arms("#1a1a1a");
+  d.head("#e0b080");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Typhoid Mary"] = d => {
+  d.longHair("#c41e3a", 6);
+  d.legs("#1a1a1a");
+  d.torso("#c41e3a");
+  d.suit("#f0c020", "sash");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#1a1a1a");
+  d.head("#f0d0a0");
+  d.face("#1a1a1a");
+};
+ART["Bullseye"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#f0f0f0");
+  d.suit("#1a3a8c", "center");
+  d.belt("#1a3a8c", "#f0c020");
+  d.shape("#1a3a8c", "M0 -6L2 -3L0 0L-2 -3Z");
+  d.arms("#f0f0f0");
+  d.head("#f0f0f0");
+  d.lenses("#1a1a1a", 3.6, 2, 0);
+};
+ART["Baron Zemo"] = d => {
+  d.cape("#4a1a8c");
+  d.legs("#1a1a1a");
+  d.torso("#4a1a8c");
+  d.suit("#f0c020", "lapels");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#4a1a8c");
+  d.head("#4a1a8c");
+  d.lenses("#f0c020", 3.6, 2, 0);
+};
+ART["Red Skull"] = d => {
+  d.legs("#c41e3a");
+  d.torso("#8b0000");
+  d.suit("#1a1a1a", "vest");
+  d.belt("#1a1a1a", "#f0c020");
+  d.arms("#c41e3a");
+  d.head("#c41e3a");
+  d.eyes("#1a1a1a");
+};
+ART["Viper"] = d => {
+  d.longHair("#2d8a3e", 5);
+  d.legs("#1a1a1a");
+  d.torso("#2d8a3e");
+  d.suit("#f0c020", "sash");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#1a1a1a");
+  d.head("#f1c27d");
+  d.face("#1a1a1a");
+};
+ART["Storm"] = d => {
+  d.cape("#f0f0f0");
+  d.longHair("#f0f0f0", 6);
+  d.legs("#1a1a1a");
+  d.torso("#f0f0f0");
+  d.suit("#1a3a8c", "center");
+  d.belt("#1a3a8c", "#f0c020");
+  d.arms("#1a1a1a");
+  d.head("#8d5a35");
+  d.face("#ffffff");
+};
+ART["Polaris"] = d => {
+  d.longHair("#2d8a3e", 6);
+  d.legs("#2d8a3e");
+  d.torso("#f0c020");
+  d.suit("#1a3a8c", "yoke");
+  d.belt("#1a3a8c", "#f0c020");
+  d.star("#1a3a8c", 0, -4, 3);
+  d.arms("#2d8a3e");
+  d.head("#f0d0a0");
+  d.face("#1a1a1a");
+};
+ART["Sunfire"] = d => {
+  d.legs("#c41e3a");
+  d.torso("#f08c00");
+  d.suit("#f0c020", "center");
+  d.belt("#f0c020", "#1a1a1a");
+  d.star("#f0c020", 0, -4, 3.5);
+  d.arms("#c41e3a");
+  d.head("#e0b080");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Pyro"] = d => {
+  d.legs("#f08c00");
+  d.torso("#f0c020");
+  d.suit("#c41e3a", "vest");
+  d.belt("#c41e3a", "#1a1a1a");
+  d.arms("#f08c00");
+  d.head("#e0b080");
+  d.hair("#f0c020", "short");
+  d.face("#1a1a1a");
+};
+ART["Avalanche"] = d => {
+  d.legs("#8b4513");
+  d.torso("#a0522d");
+  d.suit("#6a3a1a", "plates");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#8b4513");
+  d.head("#d4a574");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Blizzard"] = d => {
+  d.legs("#a0d0f0");
+  d.torso("#e0f0ff");
+  d.suit("#1a3a8c", "plates");
+  d.belt("#1a3a8c", "#f0c020");
+  d.arms("#a0d0f0");
+  d.head("#e0f0ff");
+  d.lenses("#1a3a8c", 3.6, 2, 0);
+};
+ART["Hydro-Man"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#4a6aaa");
+  d.suit("#a0d0f0", "scales");
+  d.belt("#a0d0f0", "#1a1a1a");
+  d.arms("#1a3a8c");
+  d.head("#4a6aaa");
+  d.eyes("#f0c020");
+};
+ART["Molten Man"] = d => {
+  d.legs("#f08c00");
+  d.torso("#f0c020");
+  d.suit("#c41e3a", "scales");
+  d.belt("#c41e3a", "#1a1a1a");
+  d.arms("#f08c00");
+  d.head("#f0c020");
+  d.eyes("#1a1a1a");
+};
+ART["Firestar"] = d => {
+  d.longHair("#c41e3a", 6);
+  d.legs("#c41e3a");
+  d.torso("#f08c00");
+  d.suit("#f0c020", "center");
+  d.belt("#f0c020", "#1a1a1a");
+  d.star("#f0c020", 0, -4, 3);
+  d.arms("#c41e3a");
+  d.head("#f0d0a0");
+  d.face("#1a1a1a");
+};
+ART["Surge"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#f0c020");
+  d.suit("#1a3a8c", "yoke");
+  d.belt("#1a3a8c", "#f0c020");
+  d.shape("#1a3a8c", "M-2 -5L2 -5L1 -2L-1 -2Z");
+  d.arms("#f0c020");
+  d.head("#e0b080");
+  d.hair("#f0c020", "spiky");
+  d.face("#1a1a1a");
+};
+ART["Rictor"] = d => {
+  d.legs("#2d8a3e");
+  d.torso("#f0c020");
+  d.suit("#2d8a3e", "vest");
+  d.belt("#2d8a3e", "#f0c020");
+  d.arms("#f0c020");
+  d.head("#dba56c");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Rockslide"] = d => {
+  d.legs("#8a8a8a");
+  d.torso("#a0a0a0");
+  d.suit("#6a6a6a", "scales");
+  d.belt("#c41e3a", "#f0c020");
+  d.arms("#8a8a8a");
+  d.head("#9a9a9a");
+  d.eyes("#1a1a1a");
+};
+ART["Nature Girl"] = d => {
+  d.longHair("#2d8a3e", 5);
+  d.legs("#2d8a3e");
+  d.torso("#f0c020");
+  d.suit("#2d8a3e", "sash");
+  d.belt("#2d8a3e", "#f0c020");
+  d.arms("#2d8a3e");
+  d.head("#f0d0a0");
+  d.face("#1a1a1a");
+};
+ART["Lava-Man"] = d => {
+  d.legs("#f08c00");
+  d.torso("#c41e3a");
+  d.suit("#8b0000", "scales");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#f08c00");
+  d.head("#c41e3a");
+  d.eyes("#f0c020");
+};
+ART["Kate Bishop"] = d => {
+  d.legs("#4a1a8c");
+  d.torso("#1a3a8c");
+  d.suit("#f0c020", "yoke");
+  d.belt("#f0c020", "#1a1a1a");
+  d.shape("#f0c020", "M0 -6L2 -3L0 0L-2 -3Z");
+  d.arms("#4a1a8c");
+  d.head("#f0d0a0");
+  d.hair("#8b4513", "short");
+  d.face("#1a1a1a");
+};
+ART["Silver Samurai"] = d => {
+  d.legs("#c0c0c0");
+  d.torso("#e0e0e0");
+  d.suit("#1a1a1a", "plates");
+  d.belt("#1a1a1a", "#f0c020");
+  d.shape("#1a1a1a", "M-2 -5L2 -5L1 -2L-1 -2Z");
+  d.arms("#c0c0c0");
+  d.head("#d0d0d0");
+  d.lenses("#1a1a1a", 3.4, 1.9, 0);
+};
+ART["Reptil"] = d => {
+  d.legs("#2d8a3e");
+  d.torso("#4a8a5a");
+  d.suit("#1a6a2e", "scales");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#2d8a3e");
+  d.head("#c98a5a");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Darkhawk"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#2a2a2a");
+  d.suit("#c41e3a", "plates");
+  d.belt("#c41e3a", "#f0c020");
+  d.shape("#f0c020", "M-2 -5L2 -5L1 -2L-1 -2Z");
+  d.arms("#1a1a1a");
+  d.head("#2a2a2a");
+  d.lenses("#c41e3a", 3.6, 2, 0.1);
+};
+ART["Deathbird"] = d => {
+  d.cape("#4a1a8c");
+  d.longHair("#4a1a8c", 5);
+  d.legs("#1a1a1a");
+  d.torso("#4a1a8c");
+  d.suit("#f0c020", "straps");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#1a1a1a");
+  d.head("#e0b080");
+  d.face("#1a1a1a");
+};
+ART["Songbird"] = d => {
+  d.longHair("#f0c020", 5);
+  d.legs("#f0c020");
+  d.torso("#f0f0f0");
+  d.suit("#1a3a8c", "yoke");
+  d.belt("#1a3a8c", "#f0c020");
+  d.arms("#f0c020");
+  d.head("#f0d0a0");
+  d.face("#1a1a1a");
+};
+ART["Aero"] = d => {
+  d.legs("#f0f0f0");
+  d.torso("#e0f0ff");
+  d.suit("#1a3a8c", "center");
+  d.belt("#1a3a8c", "#f0c020");
+  d.shape("#1a3a8c", "M0 -6L2 -3L0 0L-2 -3Z");
+  d.arms("#f0f0f0");
+  d.head("#e0b080");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["White Fox"] = d => {
+  d.longHair("#f0f0f0", 6);
+  d.legs("#f0f0f0");
+  d.torso("#e0e0e0");
+  d.suit("#1a1a1a", "straps");
+  d.belt("#1a1a1a", "#f0c020");
+  d.arms("#f0f0f0");
+  d.head("#f0d0a0");
+  d.face("#1a1a1a");
+};
+ART["Red Dagger"] = d => {
+  d.legs("#c41e3a");
+  d.torso("#8b0000");
+  d.suit("#f0c020", "straps");
+  d.belt("#f0c020", "#1a1a1a");
+  d.arms("#c41e3a");
+  d.head("#c98a5a");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Swordsman"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#f0c020");
+  d.suit("#c41e3a", "vest");
+  d.belt("#c41e3a", "#1a1a1a");
+  d.arms("#1a3a8c");
+  d.head("#e0b080");
+  d.hair("#8b4513", "short");
+  d.face("#1a1a1a");
+};
+ART["Blindspot"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#2a2a2a");
+  d.suit("#4a4a4a", "vest");
+  d.belt("#4a4a4a", "#c0c0c0");
+  d.arms("#1a1a1a");
+  d.head("#2a2a2a");
+  d.lenses("#f0f0f0", 3.8, 2.1, 0);
+};
+ART["Stick"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#4a4a4a");
+  d.suit("#6a6a6a", "robe");
+  d.belt("#6a6a6a", "#c0c0c0");
+  d.arms("#1a1a1a");
+  d.head("#e0b080");
+  d.hair("#c0c0c0", "buzz");
+  d.face("#1a1a1a");
+};
+ART["Frenzy"] = d => {
+  d.legs("#c41e3a");
+  d.torso("#8b0000");
+  d.suit("#1a1a1a", "straps");
+  d.belt("#1a1a1a", "#f0c020");
+  d.arms("#c41e3a");
+  d.head("#6b4423");
+  d.hair("#1a1a1a", "short");
+  d.face("#ffffff");
+};
+ART["Tracker"] = d => {
+  d.legs("#2d8a3e");
+  d.torso("#4a8a5a");
+  d.suit("#1a6a2e", "vest");
+  d.belt("#1a6a2e", "#f0c020");
+  d.arms("#2d8a3e");
+  d.head("#e0b080");
+  d.hair("#1a1a1a", "short");
+  d.face("#1a1a1a");
+};
+ART["Ariel"] = d => {
+  d.longHair("#f0c020", 5);
+  d.legs("#4a1a8c");
+  d.torso("#f0c020");
+  d.suit("#4a1a8c", "sash");
+  d.belt("#4a1a8c", "#f0c020");
+  d.arms("#4a1a8c");
+  d.head("#f0d0a0");
+  d.face("#1a1a1a");
+};
+ART["ForgetMeNot"] = d => {
+  d.legs("#1a3a8c");
+  d.torso("#f0f0f0");
+  d.suit("#1a3a8c", "yoke");
+  d.belt("#1a3a8c", "#f0c020");
+  d.shape("#1a3a8c", "M-2 -5L2 -5L1 -2L-1 -2Z");
+  d.arms("#f0f0f0");
+  d.head("#e0b080");
+  d.hair("#8b4513", "short");
+  d.face("#1a1a1a");
+};
+ART["Terrax"] = d => {
+  d.legs("#6a6a6a");
+  d.torso("#8a8a8a");
+  d.suit("#c41e3a", "plates");
+  d.belt("#f0c020", "#1a1a1a");
+  d.shape("#f0c020", "M-3 -5L3 -5L2 -2L-2 -2Z");
+  d.arms("#6a6a6a");
+  d.head("#5a5a5a");
+  d.eyes("#f0c020");
+};
+ART["Gorr the God Butcher"] = d => {
+  d.cape("#1a1a1a");
+  d.legs("#2a2a2a");
+  d.torso("#1a1a1a");
+  d.suit("#c41e3a", "straps");
+  d.belt("#c41e3a", "#f0c020");
+  d.arms("#2a2a2a");
+  d.head("#5a5a5a");
+  d.hair("#1a1a1a", "short");
+  d.face("#f0f0f0");
+};
+ART["Namorita"] = d => {
+  d.legs("#2d8a3e");
+  d.torso("#1a3a8c");
+  d.suit("#2d8a3e", "shorts");
+  d.arms("#1a3a8c");
+  d.head("#f1c27d");
+  d.hair("#1a1a1a", "slick");
+  d.face("#1a1a1a");
+};
+ART["Spider-Gwen"] = d => {
+  d.legs("#f0f0f0");
+  d.torso("#f0f0f0");
+  d.belt("#1a1a1a", "#f0c020");
+  d.shape("#1a1a1a", "M-4 -6L4 -6L3 -3L0 0L-3 -3Z");
+  d.arms("#f0f0f0");
+  d.head("#f0f0f0");
+  d.lenses("#1a1a1a", 4.2, 2.4, 0);
+};
+ART["White Tiger"] = d => {
+  d.legs("#f0f0f0");
+  d.torso("#f0f0f0");
+  d.suit("#1a1a1a", "vest");
+  d.line2("#1a1a1a", 1.5, "M-4 -6L-1 -2");
+  d.arms("#f0f0f0");
+  d.head("#f0f0f0");
+  d.lenses("#1a1a1a", 3.6, 2, 0);
+};
+ART["Ultron"] = d => {
+  d.legs("#c0c0c0");
+  d.torso("#a0a0a0");
+  d.suit("#1a1a1a", "scales");
+  d.belt("#1a1a1a", "#c41e3a");
+  d.shape("#c41e3a", "M-3 -5L3 -5L2 -2L-2 -2Z");
+  d.arms("#c0c0c0");
+  d.head("#b0b0b0");
+  d.eyes("#c41e3a");
+};
+ART["Taskmaster"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#f0f0f0");
+  d.suit("#c41e3a", "yoke");
+  d.belt("#c41e3a", "#1a1a1a");
+  d.shape("#1a1a1a", "M-3 -5L3 -5L2 -2L-2 -2Z");
+  d.arms("#1a1a1a");
+  d.head("#f0f0f0");
+  d.lenses("#c41e3a", 3.6, 2, 0.1);
+};
+ART["Cloak"] = d => {
+  d.cape("#1a1a1a");
+  d.legs("#1a1a1a");
+  d.torso("#2a2a2a");
+  d.suit("#4a1a8c", "robe");
+  d.belt("#4a1a8c", "#c0c0c0");
+  d.shape("#c0c0c0", "M-2 -5L2 -5L1 -2L-1 -2Z");
+  d.arms("#1a1a1a");
+  d.head("#6b4423");
+  d.helmet("#1a1a1a", "hood");
+  d.face("#ffffff");
 };
 return {
   HAIR, has: name => Object.hasOwn(ART, name),
