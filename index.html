@@ -1660,12 +1660,39 @@ function hairShade(c, skin, ...clothes) {
   const out = worn ? "#" + rgbOf(c).map((v, i) => Math.round(v + (rgbOf(to)[i] - v) * f).toString(16).padStart(2, "0")).join("") : c;
   return [out, L < 60 ? "rgba(255,255,255,0.5)" : "rgba(58,36,30,0.6)"];
 }
-// ==== Hairstyles. Give a character "top" or "top length", e.g. "Name": "parted wavy". Anyone not listed keeps their current hair. ====
-// Tops: short parted swept slick buzz bangs spiky mohawk curly afro bun    Lengths: bob long wavy ponytail braid twintails
+// ==== Hairstyles. "Name": "top length color", e.g. "Name": "parted wavy brown". Length and color can be left out.
+// Add a second color with -streak, -temples, -tips or -half, e.g. "messy long brown white-streak". ====
+// Naming a color also gives hair to characters drawn without any. Anyone not listed keeps their current look.
 const HAIR_STYLE = {
 };
-const HAIR_TOPS = ["short", "parted", "swept", "slick", "buzz", "bangs", "spiky", "mohawk", "curly", "afro", "bun"], HAIR_LENGTHS = ["bob", "long", "wavy", "ponytail", "braid", "twintails"];
-function styleOf(name) { const [top, len] = (HAIR_STYLE[name] || "").split(" "); return HAIR_TOPS.includes(top) ? [top, HAIR_LENGTHS.includes(len) ? len : ""] : ["", ""]; }
+const HAIR_TOPS = ["short", "parted", "swept", "slick", "buzz", "bangs", "spiky", "mohawk", "curly", "afro", "bun", "pompadour", "flattop", "messy", "undercut", "peak", "pixie", "sideshave", "puffs", "wings", "horned", "wild", "caesar", "balding", "cornrows", "flame", "beehive", "fauxhawk", "middle", "bowl", "crest", "liberty", "volume"];
+const HAIR_LENGTHS = ["bob", "long", "wavy", "ponytail", "braid", "twintails", "dreads", "curls", "mullet", "braids", "side", "windswept", "shoulder", "floor", "huge", "highpony", "flip", "jagged", "tendrils"];
+const HAIR_COLORS = { black: "#212529", brown: "#8b5a2b", auburn: "#9c3f1e", red: "#d9482b", orange: "#ff922b", blonde: "#ffd43b", white: "#f8f9fa", gray: "#adb5bd", green: "#40c057", blue: "#4c6ef5", purple: "#8b5cf6", pink: "#f06595" };
+function styleOf(name) { const w = (HAIR_STYLE[name] || "").split(" "), find = list => w.find(q => list.includes(q)) || "", top = find(HAIR_TOPS); return top ? [top, find(HAIR_LENGTHS), HAIR_COLORS[find(Object.keys(HAIR_COLORS))] || ""] : ["", "", ""]; }
+function extraOf(name) { const m = /(\w+)-(streak|temples|tips|half)\b/.exec(HAIR_STYLE[name] || ""); return m && HAIR_COLORS[m[1]] ? [HAIR_COLORS[m[1]], m[2]] : null; }
+const hairLine = (c, edge) => edge || (lightness(c) < 60 ? "rgba(255,255,255,0.28)" : "rgba(58,36,30,0.4)");
+const TOPS = {
+  wings: "M-10 -22L-16.4 -33L-9.4 -31Q-6 -36.4 0 -36.4Q6 -36.4 9.4 -31L16.4 -33L10 -22L8.6 -26Q6 -31 0 -28.6Q-6 -31 -8.6 -26Z",
+  horned: "M-10.2 -22Q-12 -30 -11 -42Q-6 -36.6 0 -36.6Q6 -36.6 11 -42Q12 -30 10.2 -22L8.7 -26Q6 -31 0 -28.6Q-6 -31 -8.7 -26Z",
+  wild: "M-9 -17L-14 -14.6L-13 -19.6L-17.6 -20.6L-14 -25L-17.4 -29.6L-12.6 -31L-13.4 -37L-8 -35.8L-5.4 -41L-1 -37L3.6 -41.6L6.4 -36.6L12.6 -38L12 -32L17 -30.6L14 -25.6L17.6 -21.6L13 -20L14 -14.6L9 -17L8.8 -26L5 -29L1 -27.4L-3 -29.6L-6 -27.4L-8.8 -25Z",
+  caesar: "M-10.3 -22.6Q-11 -35 0 -35Q11 -35 10.3 -22.6L8.9 -27L6.6 -29L4.6 -27.6L2.4 -29L0 -27.6L-2.4 -29L-4.6 -27.6L-6.6 -29L-8.9 -27Z",
+  balding: "M-8 -31Q-12.8 -28 -10.8 -18.6L-8.4 -20Q-9 -25 -8 -31ZM8 -31Q12.8 -28 10.8 -18.6L8.4 -20Q9 -25 8 -31Z",
+  flame: "M-9.4 -25Q-14 -30 -11 -37Q-9.4 -33 -7.4 -33.6Q-8.6 -41 -3 -45Q-3.6 -39 -0.6 -37.6Q1 -43 5.6 -46Q4 -39.6 7.2 -36Q9.4 -38 10 -41.6Q14.6 -33 9.4 -25Q5 -30.4 0 -30Q-5 -30.4 -9.4 -25Z",
+  beehive: "M-10.2 -22Q-12 -32 -8.6 -36Q-8 -46 0 -46Q8 -46 8.6 -36Q12 -32 10.2 -22L8.6 -26Q5 -30.6 0 -30.6Q-5 -30.6 -8.6 -26Z",
+  fauxhawk: "M-9.4 -28Q-9.4 -33 -5 -34.6L-2.6 -39.6L0 -37L2.6 -40.4L4.4 -35Q9.4 -33 9.4 -28Q5 -31 0 -30Q-5 -31 -9.4 -28Z",
+  middle: "M-10.3 -21Q-12 -36 0 -36Q12 -36 10.3 -21Q9.6 -28 0 -33Q-9.6 -28 -10.3 -21Z",
+  bowl: "M-11 -20.6Q-13 -36.4 0 -36.4Q13 -36.4 11 -20.6L9 -20.6L9 -27.4Q0 -29.4 -9 -27.4L-9 -20.6Z",
+  crest: "M-5 -28L-7 -37L-4 -36L-4.6 -43L-1 -40L0.6 -47L2.6 -40.4L6 -42L4.8 -35.6L7.4 -35.6L5 -28Q0 -30.6 -5 -28Z",
+  liberty: "M-9.6 -26L-17 -30L-10 -31L-14 -38L-7 -34.6L-7.4 -43L-2.6 -36.4L0 -45.6L2.6 -36.4L7.4 -43L7 -34.6L14 -38L10 -31L17 -30L9.6 -26Q5 -30.4 0 -30Q-5 -30.4 -9.6 -26Z",
+  volume: "M-10.8 -19Q-16 -30 -10.6 -36.6Q-5 -41.6 1 -40.4Q11 -41 13 -33Q14.6 -26 10.8 -19L8.8 -25Q5 -31 -2 -31.4Q-6 -28 -8.8 -25Z",
+  pompadour: "M-10 -23Q-11.4 -33 -8 -37Q-2 -43.6 6 -40.6Q12 -38 10.6 -31L10 -23L8.6 -26.4Q8 -30.6 0 -30.4Q-8 -30.6 -8.6 -26.4Z",
+  flattop: "M-10.2 -23L-10.8 -38.6Q0 -40 10.8 -38.6L10.2 -23L8.7 -27Q8 -30.4 0 -30.4Q-8 -30.4 -8.7 -27Z",
+  messy: "M-10.4 -21L-12.6 -26L-10.8 -28L-13 -32.6L-9 -33L-8.6 -37.4L-4 -35.6L-1 -38.6L2 -35.8L6.4 -38L7.6 -34L12 -33.6L10.8 -29L12.8 -25.4L10.4 -21L8.8 -26.4L6.4 -27L4 -29.4L1 -27L-2 -29.8L-5 -26.8L-7 -29L-8.8 -25Z",
+  undercut: "M-8.4 -30Q-8 -38.6 1 -38.2Q11.6 -37.6 10.4 -29Q6 -31.6 0 -30.6Q-4 -30 -8.4 -30Z",
+  peak: "M-10.2 -22Q-11 -35.6 0 -35.6Q11 -35.6 10.2 -22L8.6 -27Q6 -32 2.6 -31.6L0 -27.6L-2.6 -31.6Q-6 -32 -8.6 -27Z",
+  pixie: "M-10.4 -20Q-12.4 -36.6 0 -36.6Q12.4 -36.6 10.4 -20L8.8 -24L7.4 -28.4Q0 -26.6 -5 -31Q-6.4 -27 -8.6 -24Z",
+  sideshave: "M-6 -32.4Q-4 -38.6 4 -37.4Q13.4 -36 12.6 -24Q12.4 -17 9.6 -14.6Q10 -24 6.8 -29Q0 -29.4 -6 -32.4Z",
+};
 // Shapes are drawn for a head at (0,-24) with radius 10, then fitted to the character's head
 const LOCKS = {
   bob: ["2M-8.6 -29Q-14.6 -24 -12.8 -13.6Q-9 -12 -7.4 -15.4Q-8.8 -21 -7.6 -27Z"],
@@ -1673,17 +1700,43 @@ const LOCKS = {
   wavy: ["2M-8.4 -30Q-16 -27 -13 -20Q-17 -15 -13.4 -10Q-16.4 -5 -12.4 -0.4Q-8 0 -8 -4.6Q-5.6 -9 -8.4 -13.6Q-6.6 -20 -7.6 -27Z"],
   ponytail: ["1M7 -33Q18 -36 17 -22Q16.6 -13 20 -8Q12.6 -8.6 12 -18Q12 -26 7.6 -28Z"],
   braid: ["1M7.6 -24Q12.6 -24 12.4 -19.4Q14.4 -16.6 12 -14Q13.8 -11 11.4 -8.6Q12.8 -5.6 10.4 -3.4L9.4 0.4L8 -3.6Q5.6 -6 7.4 -8.8Q5.4 -11.4 7.6 -14Q5.8 -17 8.2 -19.4Z"],
+  shoulder: ["2M-8.4 -30Q-14 -24 -13.2 -9Q-10 -7 -7.4 -9.6Q-8.8 -18 -7.6 -27Z"],
+  floor: ["2M-8.4 -30Q-16 -20 -16 4Q-16.4 14 -13 22Q-9.6 16 -10 6Q-8 -10 -7.6 -27Z"],
+  huge: ["2M-8 -34Q-20 -32 -21 -18Q-26 -8 -21 0Q-23 8 -16 13Q-15 6 -12 2Q-9.6 -8 -8.8 -14Q-9.6 -22 -7.6 -28Z"],
+  highpony: ["1M-2 -35Q2 -44 10 -41Q19 -37 17.6 -24Q17 -15 20.6 -9Q12 -12 11.6 -22Q12 -32 5 -35Z"],
+  flip: ["2M-8.4 -30Q-13.4 -24 -12.2 -15Q-14 -11.6 -18 -13Q-15 -8.4 -10 -9.4Q-7 -11 -7.6 -16Q-8.8 -21 -7.6 -27Z"],
+  jagged: ["2M-8.4 -31L-15 -27L-12.8 -22L-17 -17L-13.4 -14L-16 -7L-12 -7.4L-11.6 -1L-8 -7L-8.6 -16L-7.6 -27Z"],
+  tendrils: ["2M-8.6 -31Q-19 -30 -17 -21Q-22 -16 -18 -10Q-21 -5 -17.6 -1L-14.4 -4.6Q-16.4 -8 -13.4 -11Q-15.6 -16 -11.6 -19Q-13 -24 -7.6 -26Z"],
+  dreads: ["2M-9 -30Q-15.6 -22 -14 -4Q-12.6 -2.4 -11.4 -4Q-12.6 -20 -8 -28Z", "2M-8.4 -28Q-11.8 -18 -10.8 -1Q-9.2 0.6 -8 -1Q-9.4 -16 -7.4 -25Z"],
+  mullet: ["2M-8.4 -26Q-12.6 -20 -12 -8L-9.6 -11.4L-7.6 -7Q-6.8 -14 -7.8 -20Z"],
+  side: ["1M7.6 -31Q15.6 -24 13.6 -12Q14 -4 7 0Q8.6 -8 7.4 -14Q8.8 -22 7.6 -27Z"],
+  windswept: ["1M6 -35Q18 -37 22 -27Q27 -22 25 -13Q20 -18 15 -17.6Q12 -20 9 -20Q11 -27 6 -31Z"],
   twintails: ["2M-8.6 -32Q-18.6 -35 -17.6 -21Q-17.4 -13 -20 -8.6Q-12.4 -9.6 -12.4 -19Q-12.4 -26 -8.6 -27.4Z"],
 };
-function drawStyle(x, color, edge, top, len) {
+LOCKS.braids = ["2" + LOCKS.braid[0].slice(1)];
+// A second colour repaints only part of the hair, so it can never spill onto the face
+const EXTRA = {
+  streak: () => new Path2D("M-1 -48L-8 -48L-9 -30L-9.4 -20L-5.4 -20L-4.4 -30Z"),
+  temples: () => new Path2D("M-30 -32H-6.8V-15H-30ZM30 -32H6.8V-15H30Z"),
+  tips: len => { const p = new Path2D(); if (len) p.rect(-40, ["bob", "shoulder", "flip", "mullet"].includes(len) ? -17 : -12, 80, 60); else p.rect(-40, -60, 80, 24.4); return p; },
+  half: () => { const p = new Path2D(); p.rect(0, -60, 60, 120); return p; },
+};
+function drawStyle(x, color, edge, top, len, extra) {
+  paintHair(x, color, edge, top, len);
+  if (!extra) return;
+  x.save(); x.translate(0, oldHeadY); x.scale(oldHeadR / 10, oldHeadR / 10); x.translate(0, 24); x.clip(EXTRA[extra[1]](len)); x.translate(0, -24); x.scale(10 / oldHeadR, 10 / oldHeadR); x.translate(0, -oldHeadY);
+  paintHair(x, extra[0], hairLine(extra[0]), top, len); x.restore(); x.fillStyle = color;
+}
+function paintHair(x, color, edge, top, len) {
   x.save(); x.translate(0, oldHeadY); x.scale(oldHeadR / 10, oldHeadR / 10); x.translate(0, 24);
   x.fillStyle = color; x.strokeStyle = edge; x.lineWidth = 0.9; x.lineJoin = "round";
   const put = p => { const q = new Path2D(p); x.fill(q); x.stroke(q); };
   const blob = (list, r) => { x.beginPath(); list.forEach(([a, b]) => { x.moveTo(a + r, b); x.arc(a, b, r, 0, TAU); }); x.stroke(); x.fill(); };
   (LOCKS[len] || []).forEach(p => { put(p.slice(1)); if (p[0] === "2") { x.save(); x.scale(-1, 1); put(p.slice(1)); x.restore(); } });
+  if (len === "curls") blob([[-10.8, -27], [-12.6, -22], [-12, -16.6], [-13, -11.4], [-11.4, -6.4], [10.8, -27], [12.6, -22], [12, -16.6], [13, -11.4], [11.4, -6.4]], 3.4);
   if (top === "curly") blob([[-9, -25], [-9.6, -30], [-6, -34], [0, -35.6], [6, -34], [9.6, -30], [9, -25], [-3.4, -31.4], [3.4, -31.4]], 3.9);
   else if (top === "afro") blob([[-11, -23], [-12.6, -29], [-10, -35], [-4.6, -39], [1.6, -39.6], [7.4, -37.4], [11.6, -32], [12, -26], [10.6, -22], [-5, -33], [0, -34], [5, -33]], 4.6);
-  else { if (top === "bun") blob([[0, -38]], 4.4); put(ArtKit.HAIR[top === "bun" ? "slick" : top]); }
+  else { if (top === "bun") blob([[0, -38]], 4.4); if (top === "puffs") blob([[-9.6, -35.6], [9.6, -35.6]], 5); put(TOPS[top] || ArtKit.HAIR[top === "bun" || top === "puffs" ? "slick" : top === "cornrows" ? "buzz" : top]); if (top === "cornrows") { x.beginPath(); [-7, -4.2, -1.4, 1.4, 4.2, 7].forEach(a => { x.moveTo(a, -30.6 + Math.abs(a) * 0.12); x.quadraticCurveTo(a * 0.9, -33, a * 0.62, -34.6); }); x.strokeStyle = lightness(color) < 60 ? "rgba(255,255,255,0.6)" : "rgba(40,24,20,0.6)"; x.stroke(); } }
   x.restore(); x.fillStyle = color;
 }
 const ArtKit = (() => {
@@ -2150,10 +2203,12 @@ function makeKit(x, name, swing) {
   addStyles(d);
   const look = HAIR_LOOK[name] ||= (() => { const seen = {}, spy = new Proxy({}, { get: (_, k) => c => { seen[k] ||= c; } }); ART[name](spy); return seen; })();
   const hairC = look.hair || look.longHair, [shade, edge] = hairC ? hairShade(hairC, look.head, look.torso) : [];
-  const recolor = c => c === hairC ? shade : c, { hair, longHair, beard } = d, [top, len] = styleOf(name);
-  d.hair = (c, k) => { if (top) { const q = recolor(c); oldHeadY = H[1]; oldHeadR = H[2]; drawStyle(x, q, edge || (lightness(q) < 60 ? "rgba(255,255,255,0.28)" : "rgba(58,36,30,0.4)"), top, len); return; } hair(recolor(c), k); if (edge && HAIR[k]) d.line(edge, 0.9, HAIR[k]); };
+  const recolor = c => c === hairC ? shade : c, { hair, longHair, beard } = d, [top, len, color] = styleOf(name), own = color ? hairShade(color, look.head, look.torso) : null, { head } = d;
+  const styled = c => { const [q, e] = own || [recolor(c), edge]; oldHeadY = H[1]; oldHeadR = H[2]; drawStyle(x, q, hairLine(q, e), top, len, extraOf(name)); };
+  d.head = c => { head(c); if (top && own && !look.hair) styled(c); };
+  d.hair = (c, k) => { if (top) { styled(c); return; } hair(recolor(c), k); if (edge && HAIR[k]) d.line(edge, 0.9, HAIR[k]); };
   d.longHair = (c, n) => { if (!top) longHair(recolor(c), n); };
-  d.beard = (c, k) => beard(recolor(c), k);
+  d.beard = (c, k) => beard(own && c === hairC ? own[0] : recolor(c), k);
   d.back = () => { const b = S.b; if (b) ({ drawWings, drawTail, drawTentacles, drawGlider })[b[0]](x, ...b.slice(1)); };
   d.finish = () => { free(); x.save(); if (!d.own) onHead(); late.forEach(f => f()); if (d.over) d.over(); x.restore(); };
   return d;
@@ -2906,13 +2961,22 @@ function oldEye(x, a, b, r) {
   x.stroke(); x.restore();
 }
 // Top of the hair (or a cap). Remembers whether a line is needed so the long locks match.
-let oldSkin = "", oldSuit = "", oldEdge = "", oldName = "", oldHeadY = -24, oldHeadR = 10;
+let oldSkin = "", oldSuit = "", oldEdge = "", oldName = "", oldDone = false, oldHeadY = -24, oldHeadR = 10;
+// Called once the head is drawn: a listed colour puts the hair on straight away
+function oldHead(x, y, r) {
+  oldSkin = x.fillStyle; oldHeadY = y; oldHeadR = r;
+  const [top, len, color] = styleOf(oldName);
+  if (!color || oldDone) return;
+  const [shade, edge] = hairShade(color, oldSkin, oldSuit);
+  drawStyle(x, shade, hairLine(shade, edge), top, len, extraOf(oldName)); x.fillStyle = oldSkin; oldDone = true;
+}
 function oldCap(x, y, r) {
+  if (oldDone) return;
   const c = x.fillStyle, hood = c === oldSkin; let shade = c; oldEdge = "";
   if (HEX.test(c)) [shade, oldEdge] = hairShade(c, oldSkin, hood ? "" : oldSuit);
   x.fillStyle = shade;
   const [top, len] = styleOf(oldName);
-  if (top) { drawStyle(x, shade, oldEdge || (lightness(shade) < 60 ? "rgba(255,255,255,0.28)" : "rgba(58,36,30,0.4)"), top, len); return; }
+  if (top) { drawStyle(x, shade, hairLine(shade, oldEdge), top, len, extraOf(oldName)); return; }
   x.beginPath(); x.arc(0, y, r, Math.PI, 0); x.fill();
   if (oldEdge) { x.save(); x.strokeStyle = oldEdge; x.lineWidth = 0.9; x.stroke(); x.restore(); }
 }
@@ -2933,7 +2997,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
   const arms = (l = -18, y = -6, w = 7, h = 14, r = 11) => { part(l, y + swing * 8, w, h); part(r, y - swing * 8, w, h); };
   const outfit = getOutfit(name, h[2]);
 
-  oldSkin = oldSuit = oldEdge = ""; oldName = name; oldHeadY = -24; oldHeadR = 10;
+  oldSkin = oldSuit = oldEdge = ""; oldDone = false; oldName = name; oldHeadY = -24; oldHeadR = 10;
   x.save();
   x.translate(0, idle);
   const bulk = outfit.bulk || 1;
@@ -3033,7 +3097,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.roundRect(-12, 16, 10, 18, 4); x.fill();
     x.beginPath(); x.roundRect(2, 16, 10, 18, 4); x.fill();
     // Head with red eyes
-    x.beginPath(); x.arc(0, -20, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -20; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -20, 10, 0, TAU); x.fill(); oldHead(x, -20, 10);
     x.fillStyle = "#c92a2a";
     oldEye(x, -4, -22, 2);
     oldEye(x, 4, -22, 2);
@@ -3244,7 +3308,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     arms(-20, -6, 8, 14, 12);
     // Head
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     // Winged helmet
     x.fillStyle = "#adb5bd";
     oldCap(x, -26, 9);
@@ -3280,7 +3344,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     legs(-9, 12, 7, 16, 2);
     // Head with metallic mask
     x.fillStyle = "#adb5bd";
-    x.beginPath(); x.arc(0, -22, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -22; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -22, 10, 0, TAU); x.fill(); oldHead(x, -22, 10);
     // Hood
     x.fillStyle = "#40c057";
     x.beginPath(); x.arc(0, -24, 11, Math.PI, 0); x.fill();
@@ -3315,7 +3379,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     }
     // Head with lenses
     x.fillStyle = "#c92a2a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     // Eye lenses
     x.fillStyle = "#fff";
     x.beginPath(); x.ellipse(-4, -25, 4, 2.5, -0.3, 0, TAU); x.fill();
@@ -3348,7 +3412,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.moveTo(18, 2); x.lineTo(28, 4); x.stroke();
     // Head with pointed cowl
     x.fillStyle = "#ffd43b";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     // Pointed fins
     x.beginPath(); x.moveTo(-8, -28); x.lineTo(-12, -38); x.lineTo(-4, -30); x.closePath(); x.fill();
     x.beginPath(); x.moveTo(8, -28); x.lineTo(12, -38); x.lineTo(4, -30); x.closePath(); x.fill();
@@ -3376,7 +3440,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     // Arms
     arms(-26, -10, 10, 18, 16);
     // Head
-    x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -28; oldHeadR = 12;
+    x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill(); oldHead(x, -28, 12);
     // Hair
     x.fillStyle = "#212529";
     oldCap(x, -34, 8);
@@ -3495,7 +3559,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.arc(-16, -2, 3, 0, TAU); x.fill();
     x.beginPath(); x.arc(16, -2, 3, 0, TAU); x.fill();
     x.fillStyle = "#c92a2a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     x.fillRect(-7, -26, 14, 4);
     x.fillStyle = "#4c6ef5";
@@ -3515,7 +3579,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-10, 0, 20, 3);
     x.fillStyle = "#4c6ef5";
     arms(-18, -6, 6, 12, 12);
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#fff";
     oldCap(x, -26, 6);
     x.fillStyle = "#fff";
@@ -3543,7 +3607,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#c92a2a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#6f42c1";
     oldCap(x, -26, 9);
     x.fillRect(-8, -26, 16, 6);
@@ -3562,7 +3626,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(0, -4, 6, 4, 0, 0, TAU); x.fill();
     x.fillStyle = "#212529";
     arms(-18, -8, 6, 14, 12);
-    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -26; oldHeadR = 11;
+    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldHead(x, -26, 11);
     x.fillStyle = "#fff";
     x.beginPath(); x.ellipse(-4, -26, 5, 3, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(4, -26, 5, 3, 0.2, 0, TAU); x.fill();
@@ -3583,7 +3647,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.moveTo(-18, 0); x.lineTo(-24, -2); x.stroke();
     x.beginPath(); x.moveTo(18, 0); x.lineTo(24, -2); x.stroke();
     x.fillStyle = "#212529";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.beginPath(); x.moveTo(-6, -30); x.lineTo(-10, -40); x.lineTo(-2, -32); x.closePath(); x.fill();
     x.beginPath(); x.moveTo(6, -30); x.lineTo(10, -40); x.lineTo(2, -32); x.closePath(); x.fill();
     x.fillStyle = "#fff";
@@ -3601,7 +3665,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-5, -6, 10, 8);
     x.fillStyle = "#c92a2a";
     arms();
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.beginPath(); x.moveTo(-4, -30); x.lineTo(-6, -38); x.lineTo(-1, -32); x.closePath(); x.fill();
     x.beginPath(); x.moveTo(4, -30); x.lineTo(6, -38); x.lineTo(1, -32); x.closePath(); x.fill();
     x.fillStyle = "#fff";
@@ -3621,7 +3685,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-6, -8, 12, 10);
     x.fillStyle = "#c92a2a";
     arms();
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     x.beginPath(); x.ellipse(-4, -24, 4, 2, 0, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(4, -24, 4, 2, 0, 0, TAU); x.fill();
@@ -3646,7 +3710,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -26, 9);
     x.beginPath(); x.moveTo(-6, -30); x.lineTo(-14, -42); x.lineTo(-2, -32); x.closePath(); x.fill();
@@ -3671,7 +3735,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -30, 8);
     x.fillStyle = "#1a1a1a";
@@ -3727,7 +3791,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-8, -10, 16, 8);
     x.fillStyle = "#6f42c1";
     arms(-22, -8, 8, 16, 14);
-    x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -28; oldHeadR = 12;
+    x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill(); oldHead(x, -28, 12);
     x.fillStyle = "#ffd43b";
     x.fillRect(-8, -30, 16, 4);
     x.fillStyle = "#1a1a1a";
@@ -3752,7 +3816,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.moveTo(8, -10); x.lineTo(4, 4); x.stroke();
     x.fillStyle = "#c92a2a";
     arms(-18, -8, 6, 14, 12);
-    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -26; oldHeadR = 11;
+    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldHead(x, -26, 11);
     x.fillStyle = "#fff";
     x.beginPath(); x.ellipse(-4, -26, 4, 2.5, 0, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(4, -26, 4, 2.5, 0, 0, TAU); x.fill();
@@ -3774,7 +3838,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#4a2c0a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#f8f9fa";
     oldCap(x, -30, 12);
     oldHair(x, -16, 4, 10);
@@ -3794,7 +3858,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ff6b6b";
     oldCap(x, -30, 10);
     oldHair(x, -16, 4, 8);
@@ -3816,7 +3880,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#adb5bd";
@@ -3838,7 +3902,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ff6b6b";
     oldCap(x, -30, 10);
     x.fillStyle = "#c92a2a";
@@ -3861,7 +3925,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.arc(0, -4, 4, 0, Math.PI); x.stroke();
     x.fillStyle = "#f8f9fa";
     arms();
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     oldCap(x, -28, 10);
     x.fillStyle = "#212529";
     x.beginPath(); x.ellipse(-3, -24, 3, 1.5, 0, 0, TAU); x.fill();
@@ -3881,7 +3945,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#6f42c1";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#6f42c1";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -3904,7 +3968,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#495057";
     x.fillRect(14, -16, 6, 10);
     x.fillStyle = "#adb5bd";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#c92a2a";
     x.fillRect(-6, -26, 12, 3);
     x.fillStyle = "#ffd43b";
@@ -3923,7 +3987,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#c92a2a";
     oldCap(x, -28, 8);
     x.fillStyle = "#1a1a1a";
@@ -3949,7 +4013,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -3970,7 +4034,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f8f9fa";
     arms(-22, -8, 8, 16, 14);
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -28; oldHeadR = 12;
+    x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill(); oldHead(x, -28, 12);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -4, -28, 1.5);
     oldEye(x, 4, -28, 1.5);
@@ -3985,7 +4049,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.roundRect(-12, -12, 24, 20, 4); x.fill(); oldSuit = x.fillStyle;
     x.fillStyle = "#6b4423";
     arms(-18, -6, 6, 14, 12);
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -4004,7 +4068,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-10, 2, 20, 6);
     x.fillStyle = "#f1c27d";
     arms(-18, -8, 6, 14, 12);
-    x.beginPath(); x.arc(0, -26, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -26; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -26, 10, 0, TAU); x.fill(); oldHead(x, -26, 10);
     x.fillStyle = "#212529";
     oldCap(x, -30, 8);
     x.beginPath(); x.moveTo(-8, -26); x.lineTo(-12, -30); x.lineTo(-6, -28); x.closePath(); x.fill();
@@ -4021,7 +4085,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     legs();
     x.beginPath(); x.roundRect(-11, -12, 22, 20, 4); x.fill(); oldSuit = x.fillStyle;
     arms();
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#fff";
     oldEye(x, -3, -24, 1.2);
     oldEye(x, 3, -24, 1.2);
@@ -4040,7 +4104,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(0, -2, 6, 8, 0, 0, TAU); x.fill();
     x.fillStyle = "#ff6b6b";
     arms();
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -28, 6);
     x.fillStyle = "#fff";
@@ -4059,7 +4123,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#adb5bd";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#c92a2a";
     x.fillRect(-6, -26, 12, 4);
     x.strokeStyle = "#adb5bd"; x.lineWidth = 1.5;
@@ -4081,7 +4145,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ff6b6b";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -4103,7 +4167,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-8, 0, 16, 6);
     x.fillStyle = "#40c057";
     arms(-22, -8, 8, 16, 14);
-    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -26; oldHeadR = 11;
+    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldHead(x, -26, 11);
     x.fillStyle = "#212529";
     oldCap(x, -32, 8);
     oldHair(x, -18, 3, 6);
@@ -4122,7 +4186,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-6, -8, 12, 10);
     x.fillStyle = "#adb5bd";
     arms(-20, -8, 7, 16, 13);
-    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -26; oldHeadR = 11;
+    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldHead(x, -26, 11);
     x.fillStyle = "#868e96";
     oldCap(x, -30, 6);
     x.fillStyle = "#1a1a1a";
@@ -4140,7 +4204,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-10, 0, 20, 6);
     x.fillStyle = "#ff922b";
     arms(-22, -10, 8, 16, 14);
-    x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -28; oldHeadR = 12;
+    x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill(); oldHead(x, -28, 12);
     x.strokeStyle = "#e67700"; x.lineWidth = 1;
     x.beginPath(); x.moveTo(-6, -30); x.lineTo(-4, -24); x.stroke();
     x.beginPath(); x.moveTo(6, -30); x.lineTo(4, -24); x.stroke();
@@ -4160,7 +4224,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-5, -6, 10, 8);
     x.fillStyle = "#4c6ef5";
     arms();
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ff6b6b";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 7);
@@ -4180,7 +4244,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#8b6914";
     oldCap(x, -30, 10);
     x.fillStyle = "#fff";
@@ -4202,7 +4266,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#c92a2a";
     x.fillRect(-7, -26, 14, 4);
     x.fillStyle = "#ff6b6b";
@@ -4223,7 +4287,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     x.beginPath(); x.roundRect(-22, -8, 10, 16, 3); x.fill();
     x.beginPath(); x.roundRect(12, -8, 10, 16, 3); x.fill();
-    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -26; oldHeadR = 11;
+    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldHead(x, -26, 11);
     x.fillStyle = "#fff";
     oldEye(x, -3, -26, 1.5);
     oldEye(x, 3, -26, 1.5);
@@ -4239,7 +4303,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-5, -6, 10, 8);
     x.fillStyle = "#4c6ef5";
     arms();
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldEye(x, -3, -24, 1.5);
     oldEye(x, 3, -24, 1.5);
@@ -4258,7 +4322,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#6f42c1";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#8b6914";
     oldCap(x, -30, 8);
     x.fillStyle = "#1a1a1a";
@@ -4279,7 +4343,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#6f42c1";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#6f42c1";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -4301,7 +4365,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -30, 8);
     oldHair(x, -16, 3, 6);
@@ -4324,7 +4388,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#4a2c0a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     x.fillRect(-7, -26, 14, 3);
     x.fillStyle = "#1a1a1a";
@@ -4345,7 +4409,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#ff6b6b";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -4363,7 +4427,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     legs();
     x.beginPath(); x.roundRect(-11, -12, 22, 20, 4); x.fill(); oldSuit = x.fillStyle;
     arms();
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -24, 1.2);
     oldEye(x, 3, -24, 1.2);
@@ -4384,7 +4448,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#868e96";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -28, 8);
     x.fillStyle = "#1a1a1a";
@@ -4408,7 +4472,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#adb5bd";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -4432,7 +4496,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#40c057";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#6f42c1";
     oldCap(x, -28, 8);
     x.fillStyle = "#ffd43b";
@@ -4453,7 +4517,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#40c057";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -4475,7 +4539,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#ced4da";
-    x.beginPath(); x.arc(0, -24, 12, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 12;
+    x.beginPath(); x.arc(0, -24, 12, 0, TAU); x.fill(); oldHead(x, -24, 12);
     x.strokeStyle = "#adb5bd"; x.lineWidth = 1.5; x.stroke();
     x.fillStyle = "#6f42c1";
     x.beginPath(); x.arc(0, -24, 6, 0, TAU); x.fill();
@@ -4495,7 +4559,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     arms();
     x.fillStyle = "#ffd43b";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#40c057";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -4515,7 +4579,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-5, -6, 10, 8);
     x.fillStyle = "#ffd43b";
     arms(-18, -6, 6, 14, 12);
-    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -26; oldHeadR = 11;
+    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldHead(x, -26, 11);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -26, 1.5);
     oldEye(x, 3, -26, 1.5);
@@ -4531,7 +4595,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-6, -8, 12, 10);
     x.fillStyle = "#868e96";
     arms(-22, -10, 8, 16, 14);
-    x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -28; oldHeadR = 12;
+    x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill(); oldHead(x, -28, 12);
     x.beginPath(); x.moveTo(0, -36); x.lineTo(-4, -44); x.lineTo(4, -44); x.closePath(); x.fill();
     x.fillStyle = "#1a1a1a";
     oldEye(x, -4, -28, 1.5);
@@ -4545,7 +4609,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     legs();
     x.beginPath(); x.roundRect(-11, -12, 22, 20, 4); x.fill(); oldSuit = x.fillStyle;
     arms();
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -24, 1.5);
     oldEye(x, 3, -24, 1.5);
@@ -4564,7 +4628,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#40c057";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -4587,7 +4651,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#8b6914";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -30, 8);
     x.fillStyle = "#1a1a1a";
@@ -4610,7 +4674,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f8f9fa";
     arms();
     x.fillStyle = "#f8f9fa";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldEye(x, -3, -24, 2);
     oldEye(x, 3, -24, 2);
@@ -4632,7 +4696,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#c92a2a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldEye(x, -3, -24, 2);
     oldEye(x, 3, -24, 2);
@@ -4651,7 +4715,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms(-16, -4, 6, 12, 10);
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -22, 9, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -22; oldHeadR = 9;
+    x.beginPath(); x.arc(0, -22, 9, 0, TAU); x.fill(); oldHead(x, -22, 9);
     x.fillStyle = "#ffd43b";
     oldCap(x, -28, 7);
     x.fillStyle = "#1a1a1a";
@@ -4673,7 +4737,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -30, 8);
     x.fillStyle = "#1a1a1a";
@@ -4695,7 +4759,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#4a2c0a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#fff";
@@ -4719,7 +4783,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#c92a2a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -28, 6);
     x.fillStyle = "#ffd43b";
@@ -4739,7 +4803,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     arms(-18, -6, 6, 14, 12);
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#fff";
     oldCap(x, -30, 8);
     x.fillStyle = "#212529";
@@ -4761,7 +4825,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     arms(-18, -6, 6, 14, 12);
     x.fillStyle = "#4a2c0a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -28, 8);
     x.fillStyle = "#fff";
@@ -4782,7 +4846,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -4806,7 +4870,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 9);
     x.beginPath(); x.moveTo(-6, -32); x.lineTo(-10, -42); x.lineTo(-2, -34); x.closePath(); x.fill();
@@ -4830,7 +4894,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.moveTo(-18, 0); x.lineTo(-24, -2); x.stroke();
     x.beginPath(); x.moveTo(18, 0); x.lineTo(24, -2); x.stroke();
     x.fillStyle = "#212529";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     x.fillRect(-6, -26, 12, 3);
     x.fillStyle = "#ffd43b";
@@ -4849,7 +4913,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#adb5bd";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#4c6ef5";
     oldCap(x, -28, 6);
     x.fillStyle = "#4c6ef5";
@@ -4872,7 +4936,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#adb5bd";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -28, 6);
     x.fillStyle = "#ffd43b";
@@ -4914,7 +4978,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#f8f9fa";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -4933,7 +4997,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms(-18, -6, 6, 14, 12);
     x.fillStyle = "#4c6ef5";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 8);
     x.fillStyle = "#40c057";
@@ -4956,7 +5020,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.arc(0, -4, 4, 0, TAU); x.fill();
     x.fillStyle = "#212529";
     arms(-18, -6, 6, 14, 12);
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#f8f9fa";
     oldEye(x, -3, -24, 1.5);
     oldEye(x, 3, -24, 1.5);
@@ -4975,7 +5039,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#495057";
     arms();
     x.fillStyle = "#adb5bd";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -4996,7 +5060,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#6f42c1";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#f8f9fa";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -5016,7 +5080,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -5035,7 +5099,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -5057,7 +5121,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -5079,7 +5143,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-5, -6, 10, 8);
     x.fillStyle = "#212529";
     arms();
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     oldCap(x, -28, 10);
     x.fillStyle = "#fff";
     oldEye(x, -3, -24, 1.2);
@@ -5097,7 +5161,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f8f9fa";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -5120,7 +5184,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ff6b6b";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -5139,7 +5203,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     legs(-10, 6, 8, 18, 2);
     x.beginPath(); x.roundRect(-12, -12, 24, 20, 4); x.fill(); oldSuit = x.fillStyle;
     arms(-18, -6, 6, 14, 12);
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.beginPath(); x.moveTo(-6, -30); x.lineTo(-10, -40); x.lineTo(-2, -32); x.closePath(); x.fill();
     x.beginPath(); x.moveTo(6, -30); x.lineTo(10, -40); x.lineTo(2, -32); x.closePath(); x.fill();
     x.fillStyle = "#ffd43b";
@@ -5170,7 +5234,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     }
     // Flaming head
     x.fillStyle = "#ffd43b";
-    x.beginPath(); x.arc(0, -22, 12, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -22; oldHeadR = 12;
+    x.beginPath(); x.arc(0, -22, 12, 0, TAU); x.fill(); oldHead(x, -22, 12);
     x.fillStyle = "#ff922b";
     x.beginPath(); x.arc(0, -24, 8, Math.PI, 0); x.fill();
     x.beginPath(); x.moveTo(-8, -28); x.lineTo(-4, -36); x.lineTo(0, -28); x.closePath(); x.fill();
@@ -5194,7 +5258,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -30, 8);
     x.fillStyle = "#1a1a1a";
@@ -5215,7 +5279,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#6f42c1";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#adb5bd";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -5236,7 +5300,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -30, 10);
     oldCap(x, -28, 8);
@@ -5256,7 +5320,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-5, -6, 10, 8);
     x.fillStyle = "#c92a2a";
     arms();
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     oldCap(x, -28, 10);
     x.fillStyle = "#212529";
     oldEye(x, -3, -24, 1.5);
@@ -5273,7 +5337,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-6, -8, 12, 10);
     x.fillStyle = "#40c057";
     arms(-24, -10, 9, 18, 15);
-    x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -28; oldHeadR = 12;
+    x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill(); oldHead(x, -28, 12);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -4, -28, 1.5);
     oldEye(x, 4, -28, 1.5);
@@ -5289,7 +5353,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-6, 0, 12, 8);
     x.fillStyle = "#c92a2a";
     arms(-24, -10, 9, 18, 15);
-    x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -28; oldHeadR = 12;
+    x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill(); oldHead(x, -28, 12);
     x.fillStyle = "#212529";
     oldCap(x, -34, 8);
     x.fillStyle = "#1a1a1a";
@@ -5308,7 +5372,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms(-24, -10, 9, 18, 15);
     x.fillStyle = "#c92a2a";
-    x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -28; oldHeadR = 12;
+    x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill(); oldHead(x, -28, 12);
     x.fillStyle = "#8b6914";
     oldCap(x, -32, 10);
     x.fillStyle = "#1a1a1a";
@@ -5330,7 +5394,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.moveTo(-18, 0); x.lineTo(-26, -2); x.stroke();
     x.beginPath(); x.moveTo(18, 0); x.lineTo(26, -2); x.stroke();
     x.fillStyle = "#ffd43b";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -30, 8);
     x.fillStyle = "#1a1a1a";
@@ -5352,7 +5416,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.moveTo(-16, 0); x.lineTo(-22, -2); x.stroke();
     x.beginPath(); x.moveTo(16, 0); x.lineTo(22, -2); x.stroke();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -22, 9, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -22; oldHeadR = 9;
+    x.beginPath(); x.arc(0, -22, 9, 0, TAU); x.fill(); oldHead(x, -22, 9);
     x.fillStyle = "#8b6914";
     oldCap(x, -28, 8);
     oldHair(x, -14, 2, 5);
@@ -5375,7 +5439,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.moveTo(-18, 0); x.lineTo(-24, -2); x.stroke();
     x.beginPath(); x.moveTo(18, 0); x.lineTo(24, -2); x.stroke();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -5394,7 +5458,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     x.beginPath(); x.arc(-4, -24, 3, 0, TAU); x.fill();
     x.fillStyle = "#1a1a1a";
@@ -5415,7 +5479,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#868e96";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#f8f9fa";
     oldCap(x, -28, 6);
     x.fillStyle = "#ffd43b";
@@ -5437,7 +5501,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     arms();
     x.fillStyle = "#4a2c0a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#fff";
@@ -5458,7 +5522,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     arms();
     x.fillStyle = "#4a2c0a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#fff";
@@ -5477,7 +5541,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     arms(-16, -4, 6, 12, 10);
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -22, 9, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -22; oldHeadR = 9;
+    x.beginPath(); x.arc(0, -22, 9, 0, TAU); x.fill(); oldHead(x, -22, 9);
     x.fillStyle = "#212529";
     oldCap(x, -28, 8);
     oldHair(x, -14, 2, 5);
@@ -5497,7 +5561,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f8f9fa";
     arms(-16, -4, 6, 12, 10);
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -22, 9, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -22; oldHeadR = 9;
+    x.beginPath(); x.arc(0, -22, 9, 0, TAU); x.fill(); oldHead(x, -22, 9);
     x.fillStyle = "#ffd43b";
     oldCap(x, -28, 8);
     oldHair(x, -14, 2, 5);
@@ -5517,7 +5581,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     arms(-16, -4, 6, 12, 10);
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -22, 9, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -22; oldHeadR = 9;
+    x.beginPath(); x.arc(0, -22, 9, 0, TAU); x.fill(); oldHead(x, -22, 9);
     x.fillStyle = "#8b6914";
     oldCap(x, -28, 8);
     oldHair(x, -14, 2, 5);
@@ -5538,7 +5602,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f8f9fa";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -5558,7 +5622,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#adb5bd";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#f8f9fa";
     oldCap(x, -30, 10);
     x.fillStyle = "#1a1a1a";
@@ -5577,7 +5641,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -24, 1.2);
     oldEye(x, 3, -24, 1.2);
@@ -5594,7 +5658,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -5614,7 +5678,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -5636,7 +5700,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -30, 8);
     oldHair(x, -16, 3, 6);
@@ -5658,7 +5722,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#ffd43b";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     oldCap(x, -30, 8);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -24, 1.2);
@@ -5676,7 +5740,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     arms();
     x.fillStyle = "#ffd43b";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#4c6ef5";
     oldCap(x, -28, 8);
     x.fillStyle = "#fff";
@@ -5697,7 +5761,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -30, 8);
     x.fillStyle = "#1a1a1a";
@@ -5718,7 +5782,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#1971c2";
     arms();
     x.fillStyle = "#4a2c0a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#fff";
@@ -5739,7 +5803,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms(-18, -6, 6, 14, 12);
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -5758,7 +5822,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     arms(-18, -6, 6, 14, 12);
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -30, 8);
     x.fillStyle = "#1a1a1a";
@@ -5781,7 +5845,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms(-18, -6, 6, 14, 12);
     x.fillStyle = "#c92a2a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -28, 8);
     x.fillStyle = "#1a1a1a";
@@ -5802,7 +5866,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -5825,7 +5889,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -5847,7 +5911,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#40c057";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -30, 8);
     oldHair(x, -16, 3, 6);
@@ -5872,7 +5936,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.moveTo(-18, -2); x.lineTo(-24, 4); x.stroke();
     x.beginPath(); x.moveTo(18, -2); x.lineTo(24, 4); x.stroke();
     x.fillStyle = "#868e96";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -24, 1.2);
     oldEye(x, 3, -24, 1.2);
@@ -5889,7 +5953,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#6f42c1";
     arms();
     x.fillStyle = "#6f42c1";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#adb5bd";
     x.fillRect(-6, -26, 12, 3);
     x.fillStyle = "#1a1a1a";
@@ -5909,7 +5973,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#40c057";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.strokeStyle = "#40c057"; x.lineWidth = 1.5;
     x.beginPath(); x.moveTo(-3, -32); x.lineTo(-3, -40); x.stroke();
     x.beginPath(); x.moveTo(3, -32); x.lineTo(3, -40); x.stroke();
@@ -5928,7 +5992,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-6, -8, 12, 10);
     x.fillStyle = "#868e96";
     arms(-22, -10, 8, 16, 14);
-    x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -28; oldHeadR = 12;
+    x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill(); oldHead(x, -28, 12);
     x.strokeStyle = "#495057"; x.lineWidth = 1;
     x.beginPath(); x.moveTo(-6, -30); x.lineTo(-4, -24); x.stroke();
     x.beginPath(); x.moveTo(6, -30); x.lineTo(4, -24); x.stroke();
@@ -5947,7 +6011,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(0, -4, 4, 2.5, 0, 0, TAU); x.fill();
     x.fillStyle = "#212529";
     arms();
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#fff";
     x.beginPath(); x.ellipse(-4, -25, 3.5, 2, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(4, -25, 3.5, 2, 0.2, 0, TAU); x.fill();
@@ -5966,7 +6030,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(0, -4, 4, 2.5, 0, 0, TAU); x.fill();
     x.fillStyle = "#f8f9fa";
     arms();
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#fff";
     x.beginPath(); x.ellipse(-4, -25, 3.5, 2, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(4, -25, 3.5, 2, 0.2, 0, TAU); x.fill();
@@ -5985,7 +6049,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-6, -8, 12, 10);
     x.fillStyle = "#212529";
     arms();
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#c92a2a";
     x.beginPath(); x.ellipse(-4, -25, 4, 2, -0.3, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(4, -25, 4, 2, 0.3, 0, TAU); x.fill();
@@ -6001,7 +6065,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-5, -6, 10, 8);
     x.fillStyle = "#f8f9fa";
     arms();
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#fff";
     x.beginPath(); x.ellipse(-4, -25, 3.5, 2, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(4, -25, 3.5, 2, 0.2, 0, TAU); x.fill();
@@ -6021,7 +6085,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#f8f9fa";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -6041,7 +6105,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#40c057";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     x.fillRect(-6, -26, 12, 3);
     x.fillStyle = "#ffd43b";
@@ -6062,7 +6126,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -6086,7 +6150,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#adb5bd";
     x.fillRect(11, -6, 7, 14);
     x.fillStyle = "#4a2c0a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -30, 8);
     oldHair(x, -16, 3, 6);
@@ -6106,7 +6170,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -6128,7 +6192,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#4a2c0a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#fff";
@@ -6152,7 +6216,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f8f9fa";
     arms(-20, -8, 7, 16, 13);
     x.fillStyle = "#4a2c0a";
-    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -26; oldHeadR = 11;
+    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldHead(x, -26, 11);
     x.fillStyle = "#f8f9fa";
     oldCap(x, -32, 8);
     x.fillStyle = "#fff";
@@ -6171,7 +6235,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#4a2c0a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -30, 8);
     oldHair(x, -16, 3, 6);
@@ -6197,7 +6261,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.arc(-16, -2, 2.5, 0, TAU); x.fill();
     x.beginPath(); x.arc(16, -2, 2.5, 0, TAU); x.fill();
     x.fillStyle = "#c92a2a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     x.fillRect(-6, -26, 12, 3);
     x.fillStyle = "#fff";
@@ -6218,7 +6282,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.arc(-16, -2, 2.5, 0, TAU); x.fill();
     x.beginPath(); x.arc(16, -2, 2.5, 0, TAU); x.fill();
     x.fillStyle = "#e64980";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#6f42c1";
     x.fillRect(-6, -26, 12, 3);
     x.restore(); return;
@@ -6233,7 +6297,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-5, -6, 10, 8);
     x.fillStyle = "#adb5bd";
     arms(-18, -6, 6, 14, 12);
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#c92a2a";
     oldEye(x, -3, -24, 1.5);
     oldEye(x, 3, -24, 1.5);
@@ -6249,7 +6313,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-5, -6, 10, 8);
     x.fillStyle = "#c92a2a";
     arms(-18, -6, 6, 14, 12);
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     x.fillRect(-6, -26, 12, 3);
     x.fillStyle = "#ffd43b";
@@ -6267,7 +6331,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-5, -6, 10, 8);
     x.fillStyle = "#40c057";
     arms(-20, -8, 7, 16, 13);
-    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -26; oldHeadR = 11;
+    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldHead(x, -26, 11);
     x.fillStyle = "#adb5bd";
     x.fillRect(-6, -28, 12, 3);
     x.restore(); return;
@@ -6283,7 +6347,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#40c057";
-    x.beginPath(); x.arc(0, -24, 12, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 12;
+    x.beginPath(); x.arc(0, -24, 12, 0, TAU); x.fill(); oldHead(x, -24, 12);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -24, 1.5);
     oldEye(x, 3, -24, 1.5);
@@ -6300,7 +6364,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -6321,7 +6385,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     arms();
     x.fillStyle = "#ffd43b";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -6343,7 +6407,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ff922b";
     arms();
     x.fillStyle = "#ff922b";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#4c6ef5";
     oldCap(x, -28, 8);
     x.fillStyle = "#ffd43b";
@@ -6364,7 +6428,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     arms();
     x.fillStyle = "#ffd43b";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -30, 8);
     oldHair(x, -16, 3, 6);
@@ -6387,7 +6451,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#4a2c0a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#212529";
@@ -6411,7 +6475,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#adb5bd";
     x.fillRect(11, -6, 7, 14);
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -6432,7 +6496,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -6454,7 +6518,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#c92a2a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#f8f9fa";
     oldCap(x, -28, 6);
     x.fillStyle = "#fff";
@@ -6473,7 +6537,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#adb5bd";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#f8f9fa";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -6495,7 +6559,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#6f42c1";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -6517,7 +6581,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f8f9fa";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -6540,7 +6604,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#212529";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#f8f9fa";
     oldCap(x, -28, 6);
     x.fillStyle = "#fff";
@@ -6562,7 +6626,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#6f42c1";
     arms();
     x.fillStyle = "#6f42c1";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -28, 6);
     x.fillStyle = "#fff";
@@ -6583,7 +6647,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f8f9fa";
     arms();
     x.fillStyle = "#f8f9fa";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#4c6ef5";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -6604,7 +6668,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-5, -6, 10, 8);
     x.fillStyle = "#adb5bd";
     arms(-18, -6, 6, 14, 12);
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#c92a2a";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -6625,7 +6689,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms(-16, -4, 6, 12, 10);
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -22, 9, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -22; oldHeadR = 9;
+    x.beginPath(); x.arc(0, -22, 9, 0, TAU); x.fill(); oldHead(x, -22, 9);
     x.fillStyle = "#212529";
     oldCap(x, -28, 8);
     oldHair(x, -14, 2, 5);
@@ -6649,7 +6713,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ff6b6b";
     oldCap(x, -30, 12);
     oldHair(x, -14, 4, 10);
@@ -6669,7 +6733,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#4c6ef5";
@@ -6690,7 +6754,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ff6b6b";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -6710,7 +6774,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms(-20, -8, 7, 16, 13);
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -26; oldHeadR = 11;
+    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldHead(x, -26, 11);
     x.fillStyle = "#212529";
     oldCap(x, -30, 6);
     x.fillStyle = "#1a1a1a";
@@ -6729,7 +6793,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -6750,7 +6814,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -30, 8);
     oldHair(x, -16, 3, 6);
@@ -6773,7 +6837,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#c92a2a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#4c6ef5";
     oldCap(x, -28, 6);
     x.fillStyle = "#fff";
@@ -6792,7 +6856,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#8b6914";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#8b6914";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -6817,7 +6881,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.moveTo(-18, 0); x.lineTo(-24, -2); x.stroke();
     x.beginPath(); x.moveTo(18, 0); x.lineTo(24, -2); x.stroke();
     x.fillStyle = "#f8f9fa";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     x.beginPath(); x.ellipse(-3, -24, 3, 1.5, 0, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -24, 3, 1.5, 0, 0, TAU); x.fill();
@@ -6837,7 +6901,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.moveTo(-18, 0); x.lineTo(-24, -2); x.stroke();
     x.beginPath(); x.moveTo(18, 0); x.lineTo(24, -2); x.stroke();
     x.fillStyle = "#6f42c1";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     x.beginPath(); x.ellipse(-3, -24, 3, 1.5, 0, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -24, 3, 1.5, 0, 0, TAU); x.fill();
@@ -6854,7 +6918,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -6874,7 +6938,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ff922b";
     arms();
     x.fillStyle = "#ff922b";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -24, 1.2);
     oldEye(x, 3, -24, 1.2);
@@ -6897,7 +6961,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.moveTo(-18, -2); x.lineTo(-24, -4); x.stroke();
     x.beginPath(); x.moveTo(18, -2); x.lineTo(24, -4); x.stroke();
     x.fillStyle = "#8b6914";
-    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -26; oldHeadR = 11;
+    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldHead(x, -26, 11);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -26, 1.5);
     oldEye(x, 3, -26, 1.5);
@@ -7039,7 +7103,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-5, -6, 10, 8);
     x.fillStyle = "#40c057";
     arms(-20, -8, 7, 16, 13);
-    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -26; oldHeadR = 11;
+    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldHead(x, -26, 11);
     x.fillStyle = "#212529";
     oldCap(x, -32, 8);
     x.fillStyle = "#1a1a1a";
@@ -7060,7 +7124,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -7080,7 +7144,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-6, -8, 12, 10);
     x.fillStyle = "#40c057";
     arms(-22, -10, 8, 16, 14);
-    x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -28; oldHeadR = 12;
+    x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill(); oldHead(x, -28, 12);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -4, -28, 1.5);
     oldEye(x, 4, -28, 1.5);
@@ -7096,7 +7160,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-6, -8, 12, 10);
     x.fillStyle = "#4c6ef5";
     arms(-22, -10, 8, 16, 14);
-    x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -28; oldHeadR = 12;
+    x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill(); oldHead(x, -28, 12);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -4, -28, 1.5);
     oldEye(x, 4, -28, 1.5);
@@ -7113,7 +7177,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms(-16, -4, 6, 12, 10);
     x.fillStyle = "#40c057";
-    x.beginPath(); x.arc(0, -22, 9, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -22; oldHeadR = 9;
+    x.beginPath(); x.arc(0, -22, 9, 0, TAU); x.fill(); oldHead(x, -22, 9);
     x.fillStyle = "#212529";
     oldCap(x, -28, 7);
     oldHair(x, -14, 2, 5);
@@ -7134,7 +7198,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -7153,7 +7217,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -7174,7 +7238,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms(-18, -6, 6, 14, 12);
     x.fillStyle = "#c92a2a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -24, 1.2);
     oldEye(x, 3, -24, 1.2);
@@ -7191,7 +7255,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -7215,7 +7279,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#6f42c1";
     arms(-18, -6, 6, 14, 12);
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -7234,7 +7298,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f8f9fa";
     arms();
     x.fillStyle = "#f8f9fa";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     x.beginPath(); x.ellipse(-3, -24, 3, 1.5, 0, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -24, 3, 1.5, 0, 0, TAU); x.fill();
@@ -7251,7 +7315,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f8f9fa";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -30, 8);
     oldHair(x, -16, 3, 6);
@@ -7273,7 +7337,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -7295,7 +7359,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#c92a2a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -28, 8);
     x.fillStyle = "#ffd43b";
@@ -7314,7 +7378,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -7335,7 +7399,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -7356,7 +7420,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -7380,7 +7444,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -7399,7 +7463,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -7421,7 +7485,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -7441,7 +7505,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -7463,7 +7527,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -30, 8);
     oldHair(x, -16, 3, 6);
@@ -7483,7 +7547,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -7505,7 +7569,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -7524,7 +7588,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     arms();
     x.fillStyle = "#4c6ef5";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -28, 8);
     x.fillStyle = "#1a1a1a";
@@ -7542,7 +7606,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-6, -8, 12, 10);
     x.fillStyle = "#4c6ef5";
     arms(-22, -10, 8, 16, 14);
-    x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -28; oldHeadR = 12;
+    x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill(); oldHead(x, -28, 12);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -4, -28, 1.5);
     oldEye(x, 4, -28, 1.5);
@@ -7575,7 +7639,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms(-18, -6, 6, 14, 12);
     x.fillStyle = "#40c057";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -28, 8);
     x.fillStyle = "#ffd43b";
@@ -7594,7 +7658,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#868e96";
     arms(-18, -6, 6, 14, 12);
     x.fillStyle = "#868e96";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -28, 8);
     x.fillStyle = "#1a1a1a";
@@ -7615,7 +7679,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-5, -6, 10, 8);
     x.fillStyle = "#40c057";
     arms(-20, -8, 7, 16, 13);
-    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -26; oldHeadR = 11;
+    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldHead(x, -26, 11);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -26, 1.2);
     oldEye(x, 3, -26, 1.2);
@@ -7631,7 +7695,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-5, -6, 10, 8);
     x.fillStyle = "#adb5bd";
     arms(-18, -6, 6, 14, 12);
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -24, 1.2);
     oldEye(x, 3, -24, 1.2);
@@ -7648,7 +7712,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#6f42c1";
     arms();
     x.fillStyle = "#6f42c1";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#40c057";
     oldCap(x, -28, 8);
     x.fillStyle = "#40c057";
@@ -7667,7 +7731,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#4a2c0a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#fff";
@@ -7688,7 +7752,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms(-16, -4, 6, 12, 10);
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -22, 9, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -22; oldHeadR = 9;
+    x.beginPath(); x.arc(0, -22, 9, 0, TAU); x.fill(); oldHead(x, -22, 9);
     x.fillStyle = "#ff6b6b";
     oldCap(x, -28, 8);
     oldHair(x, -14, 2, 5);
@@ -7708,7 +7772,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ff6b6b";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -7727,7 +7791,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-5, -6, 10, 8);
     x.fillStyle = "#212529";
     arms(-20, -8, 7, 16, 13);
-    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -26; oldHeadR = 11;
+    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldHead(x, -26, 11);
     x.fillStyle = "#c92a2a";
     oldEye(x, -3, -26, 1.5);
     oldEye(x, 3, -26, 1.5);
@@ -7744,7 +7808,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#40c057";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -24, 1.5);
     oldEye(x, 3, -24, 1.5);
@@ -7763,7 +7827,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ff6b6b";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -7782,7 +7846,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-6, -8, 12, 10);
     x.fillStyle = "#6f42c1";
     arms(-22, -10, 8, 16, 14);
-    x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -28; oldHeadR = 12;
+    x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill(); oldHead(x, -28, 12);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -4, -28, 1.5);
     oldEye(x, 4, -28, 1.5);
@@ -7799,7 +7863,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ff6b6b";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -7821,7 +7885,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -7843,7 +7907,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -7864,7 +7928,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -7883,7 +7947,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -7904,7 +7968,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#4a2c0a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#fff";
@@ -7923,7 +7987,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -7941,7 +8005,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-5, -6, 10, 8);
     x.fillStyle = "#40c057";
     arms(-20, -8, 7, 16, 13);
-    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -26; oldHeadR = 11;
+    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldHead(x, -26, 11);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -26, 1.2);
     oldEye(x, 3, -26, 1.2);
@@ -7958,7 +8022,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -7978,7 +8042,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(0, -4, 4, 2.5, 0, 0, TAU); x.fill();
     x.fillStyle = "#4c6ef5";
     arms();
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#fff";
     x.beginPath(); x.ellipse(-4, -25, 3.5, 2, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(4, -25, 3.5, 2, 0.2, 0, TAU); x.fill();
@@ -7994,7 +8058,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(0, -4, 4, 2.5, 0, 0, TAU); x.fill();
     x.fillStyle = "#c92a2a";
     arms();
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#fff";
     x.beginPath(); x.ellipse(-4, -25, 3.5, 2, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(4, -25, 3.5, 2, 0.2, 0, TAU); x.fill();
@@ -8011,7 +8075,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#c92a2a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#fff";
     x.beginPath(); x.ellipse(-4, -25, 3.5, 2, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(4, -25, 3.5, 2, 0.2, 0, TAU); x.fill();
@@ -8028,7 +8092,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -30, 10);
     x.fillStyle = "#1a1a1a";
@@ -8047,7 +8111,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     arms(-16, -4, 6, 12, 10);
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -22, 9, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -22; oldHeadR = 9;
+    x.beginPath(); x.arc(0, -22, 9, 0, TAU); x.fill(); oldHead(x, -22, 9);
     x.fillStyle = "#ffd43b";
     oldCap(x, -28, 8);
     oldHair(x, -14, 2, 5);
@@ -8068,7 +8132,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -8087,7 +8151,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -8109,7 +8173,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -30, 8);
     oldHair(x, -16, 3, 6);
@@ -8129,7 +8193,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#e64980";
     arms(-16, -4, 6, 12, 10);
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -22, 9, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -22; oldHeadR = 9;
+    x.beginPath(); x.arc(0, -22, 9, 0, TAU); x.fill(); oldHead(x, -22, 9);
     x.fillStyle = "#e64980";
     oldCap(x, -28, 8);
     oldHair(x, -14, 2, 5);
@@ -8152,7 +8216,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#6f42c1";
     arms();
     x.fillStyle = "#40c057";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#e64980";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -8172,7 +8236,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f8f9fa";
     arms(-16, -4, 6, 12, 10);
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -22, 9, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -22; oldHeadR = 9;
+    x.beginPath(); x.arc(0, -22, 9, 0, TAU); x.fill(); oldHead(x, -22, 9);
     x.fillStyle = "#e64980";
     oldCap(x, -28, 8);
     oldHair(x, -14, 2, 5);
@@ -8194,7 +8258,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#212529";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#fff";
     x.beginPath(); x.ellipse(-4, -25, 3, 1.5, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(4, -25, 3, 1.5, 0.2, 0, TAU); x.fill();
@@ -8211,7 +8275,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#495057";
     arms();
     x.fillStyle = "#495057";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#c92a2a";
     oldEye(x, -3, -24, 1.5);
     oldEye(x, 3, -24, 1.5);
@@ -8229,7 +8293,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-5, -6, 10, 8);
     x.fillStyle = "#adb5bd";
     arms();
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldEye(x, -3, -24, 1.2);
     oldEye(x, 3, -24, 1.2);
@@ -8246,7 +8310,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#495057";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -8265,7 +8329,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#495057";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -8287,7 +8351,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f8f9fa";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ff6b6b";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -8307,7 +8371,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#40c057";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#fff";
     oldEye(x, -3, -24, 1.2);
     oldEye(x, 3, -24, 1.2);
@@ -8324,7 +8388,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#40c057";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -8344,7 +8408,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -8366,7 +8430,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -8387,7 +8451,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -8409,7 +8473,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f8f9fa";
     arms();
     x.fillStyle = "#f8f9fa";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#4c6ef5";
     oldCap(x, -28, 8);
     x.fillStyle = "#1a1a1a";
@@ -8428,7 +8492,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     arms();
     x.fillStyle = "#ffd43b";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -24, 1.2);
     oldEye(x, 3, -24, 1.2);
@@ -8445,7 +8509,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     arms();
     x.fillStyle = "#4c6ef5";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -24, 1.2);
     oldEye(x, 3, -24, 1.2);
@@ -8462,7 +8526,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#40c057";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -28, 8);
     x.fillStyle = "#1a1a1a";
@@ -8480,7 +8544,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-5, -6, 10, 8);
     x.fillStyle = "#ff922b";
     arms();
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -24, 1.2);
     oldEye(x, 3, -24, 1.2);
@@ -8497,7 +8561,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ff6b6b";
     arms();
     x.fillStyle = "#ff6b6b";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -30, 8);
     oldHair(x, -16, 3, 6);
@@ -8518,7 +8582,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ff6b6b";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -8541,7 +8605,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#4c6ef5";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -8564,7 +8628,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -8586,7 +8650,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     arms();
     x.fillStyle = "#4a2c0a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -8605,7 +8669,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-5, -6, 10, 8);
     x.fillStyle = "#868e96";
     arms(-20, -8, 7, 16, 13);
-    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -26; oldHeadR = 11;
+    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldHead(x, -26, 11);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -26, 1.2);
     oldEye(x, 3, -26, 1.2);
@@ -8622,7 +8686,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms(-16, -4, 6, 12, 10);
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -22, 9, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -22; oldHeadR = 9;
+    x.beginPath(); x.arc(0, -22, 9, 0, TAU); x.fill(); oldHead(x, -22, 9);
     x.fillStyle = "#40c057";
     oldCap(x, -28, 8);
     oldHair(x, -14, 2, 5);
@@ -8641,7 +8705,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-5, -6, 10, 8);
     x.fillStyle = "#ff6b6b";
     arms(-18, -6, 6, 14, 12);
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -24, 1.2);
     oldEye(x, 3, -24, 1.2);
@@ -8658,7 +8722,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#40c057";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -8679,7 +8743,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#ffd43b";
     arms();
     x.fillStyle = "#ffd43b";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#c92a2a";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -8698,7 +8762,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#495057";
     arms();
     x.fillStyle = "#495057";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#c92a2a";
     oldCap(x, -28, 8);
     x.fillStyle = "#1a1a1a";
@@ -8721,7 +8785,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f8f9fa";
     arms();
     x.fillStyle = "#f8f9fa";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     x.beginPath(); x.ellipse(-3, -24, 3, 1.5, 0, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(3, -24, 3, 1.5, 0, 0, TAU); x.fill();
@@ -8738,7 +8802,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -8760,7 +8824,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#212529";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#4c6ef5";
     oldCap(x, -28, 8);
     x.fillStyle = "#4c6ef5";
@@ -8779,7 +8843,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ff6b6b";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -8802,7 +8866,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#e64980";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -8825,7 +8889,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -8844,7 +8908,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f8f9fa";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#f8f9fa";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -8866,7 +8930,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#c92a2a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#fff";
     oldEye(x, -3, -24, 1.2);
     oldEye(x, 3, -24, 1.2);
@@ -8886,7 +8950,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -8907,7 +8971,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#6f42c1";
     arms();
     x.fillStyle = "#6f42c1";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -8926,7 +8990,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#c92a2a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#fff";
     oldEye(x, -3, -24, 1.2);
     oldEye(x, 3, -24, 1.2);
@@ -8943,7 +9007,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#495057";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -8964,7 +9028,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     arms(-20, -8, 7, 16, 13);
     x.fillStyle = "#4a2c0a";
-    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -26; oldHeadR = 11;
+    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldHead(x, -26, 11);
     x.fillStyle = "#212529";
     oldCap(x, -30, 6);
     x.fillStyle = "#fff";
@@ -8983,7 +9047,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#495057";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -9005,7 +9069,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#6f42c1";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -9024,7 +9088,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -9042,7 +9106,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.ellipse(0, -4, 4, 2.5, 0, 0, TAU); x.fill();
     x.fillStyle = "#212529";
     arms();
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#fff";
     x.beginPath(); x.ellipse(-4, -25, 4, 2.5, -0.2, 0, TAU); x.fill();
     x.beginPath(); x.ellipse(4, -25, 4, 2.5, 0.2, 0, TAU); x.fill();
@@ -9061,7 +9125,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f8f9fa";
     arms(-18, -6, 6, 14, 12);
     x.fillStyle = "#adb5bd";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -9080,7 +9144,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#495057";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#495057";
     x.fillRect(-8, -32, 16, 6);
     x.fillStyle = "#1a1a1a";
@@ -9101,7 +9165,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     arms();
     x.fillStyle = "#f8f9fa";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#f8f9fa";
     oldCap(x, -30, 8);
     x.fillStyle = "#c92a2a";
@@ -9123,7 +9187,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.beginPath(); x.moveTo(-18, 0); x.lineTo(-24, -2); x.stroke();
     x.beginPath(); x.moveTo(18, 0); x.lineTo(24, -2); x.stroke();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -9143,7 +9207,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms(-18, -6, 6, 14, 12);
     x.fillStyle = "#f8f9fa";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#f8f9fa";
     oldCap(x, -30, 8);
     x.fillStyle = "#1a1a1a";
@@ -9165,7 +9229,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -9184,7 +9248,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#40c057";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -24, 1.5);
     oldEye(x, 3, -24, 1.5);
@@ -9201,7 +9265,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#6f42c1";
     arms();
     x.fillStyle = "#6f42c1";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ffd43b";
     oldCap(x, -28, 8);
     x.fillStyle = "#1a1a1a";
@@ -9221,7 +9285,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#4c6ef5";
     arms();
     x.fillStyle = "#4c6ef5";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -24, 1.2);
     oldEye(x, 3, -24, 1.2);
@@ -9240,7 +9304,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ff922b";
     oldCap(x, -30, 8);
     x.fillStyle = "#1a1a1a";
@@ -9259,7 +9323,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -9281,7 +9345,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#6f42c1";
     arms();
     x.fillStyle = "#6f42c1";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -24, 1.2);
     oldEye(x, 3, -24, 1.2);
@@ -9298,7 +9362,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#c92a2a";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -24, 1.2);
     oldEye(x, 3, -24, 1.2);
@@ -9317,7 +9381,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#495057";
     arms(-20, -8, 7, 16, 13);
     x.fillStyle = "#868e96";
-    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -26; oldHeadR = 11;
+    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldHead(x, -26, 11);
     x.fillStyle = "#1a1a1a";
     oldEye(x, -3, -26, 1.2);
     oldEye(x, 3, -26, 1.2);
@@ -9334,7 +9398,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#6f42c1";
     arms(-20, -8, 7, 16, 13);
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -26; oldHeadR = 11;
+    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldHead(x, -26, 11);
     x.fillStyle = "#ffd43b";
     oldCap(x, -32, 8);
     oldHair(x, -18, 3, 6);
@@ -9354,7 +9418,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -9375,7 +9439,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms();
     x.fillStyle = "#adb5bd";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#f8f9fa";
     oldCap(x, -30, 8);
     x.fillStyle = "#1a1a1a";
@@ -9413,7 +9477,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-6, -8, 12, 10);
     x.fillStyle = "#495057";
     arms(-24, -10, 9, 18, 15);
-    x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -28; oldHeadR = 12;
+    x.beginPath(); x.arc(0, -28, 12, 0, TAU); x.fill(); oldHead(x, -28, 12);
     x.fillStyle = "#ffd43b";
     x.fillRect(-6, -30, 12, 3);
     x.restore(); return;
@@ -9429,7 +9493,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f8f9fa";
     arms();
     x.fillStyle = "#f8f9fa";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#c92a2a";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -9448,7 +9512,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#212529";
     arms(-20, -8, 7, 16, 13);
     x.fillStyle = "#212529";
-    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -26; oldHeadR = 11;
+    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldHead(x, -26, 11);
     x.fillStyle = "#ffd43b";
     oldCap(x, -30, 8);
     x.fillStyle = "#1a1a1a";
@@ -9468,7 +9532,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillRect(-5, -6, 10, 8);
     x.fillStyle = "#adb5bd";
     arms(-20, -8, 7, 16, 13);
-    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -26; oldHeadR = 11;
+    x.beginPath(); x.arc(0, -26, 11, 0, TAU); x.fill(); oldHead(x, -26, 11);
     x.fillStyle = "#ffd43b";
     oldCap(x, -30, 8);
     x.fillStyle = "#1a1a1a";
@@ -9487,7 +9551,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f8f9fa";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -9506,7 +9570,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#40c057";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -9527,7 +9591,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#f8f9fa";
     arms();
     x.fillStyle = "#f8f9fa";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#f8f9fa";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -9547,7 +9611,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#6f42c1";
     arms();
     x.fillStyle = "#6f42c1";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#40c057";
     oldCap(x, -28, 8);
     x.fillStyle = "#1a1a1a";
@@ -9568,7 +9632,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#495057";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#212529";
     oldCap(x, -28, 6);
     x.fillStyle = "#1a1a1a";
@@ -9589,7 +9653,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
     x.fillStyle = "#c92a2a";
     arms();
     x.fillStyle = "#f1c27d";
-    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -24; oldHeadR = 10;
+    x.beginPath(); x.arc(0, -24, 10, 0, TAU); x.fill(); oldHead(x, -24, 10);
     x.fillStyle = "#ff6b6b";
     oldCap(x, -30, 10);
     oldHair(x, -16, 3, 6);
@@ -9697,7 +9761,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
   // Head — better proportions
   const headColor = (outfit.mask || outfit.helmet) ? suit : skin;
   x.fillStyle = headColor;
-  x.beginPath(); x.arc(0, -25, 10.5, 0, TAU); x.fill(); oldSkin = x.fillStyle; oldHeadY = -25; oldHeadR = 10.5;
+  x.beginPath(); x.arc(0, -25, 10.5, 0, TAU); x.fill(); oldHead(x, -25, 10.5);
   x.strokeStyle = "rgba(255,255,255,0.25)";
   x.lineWidth = 0.8;
   x.stroke();
@@ -9772,7 +9836,7 @@ function drawAccurateHero(x, name, conf, amb, acting, pose = {}) {
 // Each fighter is drawn on a spare canvas, shaded, given a light outline, then placed on the page.
 let figA=null,figB=null,figCost=0,figCount=0;
 const figKept=new Map();
-function drawFighter(x,name,X,Y,R,amb,acting,pose={}){let h=hero(name);if(!h)return;let t0=performance.now(),o=getOutfit(name,h[2]),k=R/38/Math.max(1,(o.bulk||1)/(o.nonHuman?.8:1.15)),m=x.getTransform(),px=Math.hypot(m.a,m.b)||1,half=R*1.75,size=Math.ceil(half*2*px);if(size<2)return;
+function drawFighter(x,name,X,Y,R,amb,acting,pose={}){let h=hero(name);if(!h)return;let t0=performance.now(),o=getOutfit(name,h[2]),k=R/38/Math.max(1,(o.bulk||1)/(o.nonHuman?.8:1.15)),m=x.getTransform(),px=Math.hypot(m.a,m.b)||1,half=R*1.86,size=Math.ceil(half*2*px);if(size<2)return;
 // A fighter who is only standing there is redrawn every third frame; the frames between reuse the last drawing
 let calm=!acting&&!pose.hurt&&!(pose.a>0&&pose.a<1),id=calm&&[name,size,!!pose.ko,!!pose.flip].join(),kept=calm&&figKept.get(id);
 if(kept&&kept.left-->0&&Math.abs(amb-kept.amb)<.25){x.save();x.shadowBlur=0;x.drawImage(kept.c,X-half,Y-R*.1-half,size/px,size/px);x.restore();return}
