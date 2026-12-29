@@ -1944,38 +1944,68 @@ function drawWeapon(x, name) {
   const flash = (a, b) => { if (!rig.fire) return; const z = 5 + 6 * rig.fire; x.fillStyle = "#ffd43b"; x.beginPath(); for (let i = 0; i < 12; i++) x.lineTo(a + z * 0.6 + Math.cos(i * TAU / 12) * z * (i % 2 ? 0.45 : 1), b + Math.sin(i * TAU / 12) * z * (i % 2 ? 0.4 : 0.8)); x.closePath(); x.fill(); x.fillStyle = "#fff"; x.beginPath(); x.arc(a + z * 0.4, b, z * 0.35, 0, TAU); x.fill(); };
   const glow = (a, b, c) => { if (rig.a < 0.1 || rig.a > 0.9) return; const z = Math.sin((rig.a - 0.1) / 0.8 * Math.PI); x.fillStyle = c + "44"; x.beginPath(); x.arc(a, b, 13 * z, 0, TAU); x.fill(); x.fillStyle = c + "77"; x.beginPath(); x.arc(a, b, 8 * z, 0, TAU); x.fill(); };
   const one = (turn, fn) => hand(1, turn, fn), two = (turn, fn) => { hand(-1, turn, fn); hand(1, turn, fn); };
-  const blade = (len, w, grip = "#3b2a20") => { shape(STEEL, [[-w, -3], [-w, 4 - len], [0, -len], [w, 4 - len], [w, -3]]); line("#fff", 0.9, [[0, -5], [0, 5 - len]]); line(grip, 2.6, [[0, -2], [0, 4]]); line(GOLD, 2.4, [[-w - 2.4, -2.6], [w + 2.4, -2.6]]); dot(GOLD, 0, 5.2, 1.4); };
   const pole = (a, b, c = WOOD, w = 2.6) => { line(INK, w + 1.4, [[0, a], [0, b]]); line(c, w, [[0, a], [0, b]]); };
   const hammer = () => { pole(7, -14, WOOD, 3); box("#adb5bd", -9, -25, 18, 11.5, 1.6); box("#dee2e6", -7, -23.5, 14, 3, 1); line(GOLD, 1.4, [[-9, -16], [9, -16]]); };
-  const gun = () => { box("#7b8794", -2, -5, 16, 4.6, 1); box("#4b5563", -2, -1.6, 4.4, 7, 1); line("#dee2e6", 1.1, [[1, -3.6], [11, -3.6]]); line(INK, 1, [[3, 0], [5.4, 2, 5.6, -0.6]]); flash(14, -2.8); };
+  // Finer drawing for held weapons: thin rim, a lit side and a shaded side
+  const RIM = "#48525e", stroke = line;
+  const cut = (c, pts, rim = 0.55) => { x.fillStyle = c; x.beginPath(); pts.forEach((p, i) => p.length === 4 ? x.quadraticCurveTo(...p) : i ? x.lineTo(...p) : x.moveTo(...p)); x.closePath(); x.fill(); if (rim) { x.strokeStyle = RIM; x.lineWidth = rim; x.stroke(); } };
+  const plate = (c, l, t, w, h, r) => { x.fillStyle = c; x.beginPath(); x.roundRect(l, t, w, h, r); x.fill(); x.strokeStyle = blend(c, "#000000", 0.5); x.lineWidth = 0.55; x.stroke(); };
+  const ball = (c, a, b, r, shine = 1) => { x.fillStyle = c; x.beginPath(); x.arc(a, b, r, 0, TAU); x.fill(); x.strokeStyle = blend(c, "#000000", 0.5); x.lineWidth = 0.55; x.stroke(); if (shine) { x.fillStyle = "rgba(255,255,255,0.7)"; x.beginPath(); x.arc(a - r * 0.32, b - r * 0.36, r * 0.32, 0, TAU); x.fill(); } };
+  const wrap = (t, b, w, c = "#4a3020") => { plate(c, -w / 2, t, w, b - t, 0.7); for (let q = t + 1.3; q < b - 0.6; q += 1.7) stroke(blend(c, "#ffffff", 0.32), 0.5, [[-w / 2 + 0.3, q + 0.6], [w / 2 - 0.3, q - 0.4]]); };
+  const haft = (a, b, w, c = "#7a4f28", hi = "#b98a56") => { stroke(blend(c, "#000000", 0.5), w + 0.9, [[0, a], [0, b]]); stroke(c, w, [[0, a], [0, b]]); stroke(hi, 0.6, [[-w * 0.24, a - 1], [-w * 0.24, b + 1]]); };
+  const edge = (len, w, grip = "#4a3020", trim = "#c7962c") => { // two-tone blade, guard, wrapped grip, pommel
+    cut("#8d98a5", [[-w, -3], [-w, 5 - len], [0, -len], [0, -3]]); cut("#e4e9ee", [[0, -3], [0, -len], [w, 5 - len], [w, -3]]); stroke("rgba(60,70,82,0.55)", 0.45, [[0, -4], [0, 8 - len]]);
+    wrap(-1.6, 4.6, 2.3, grip); plate(trim, -w - 2.6, -3.6, w * 2 + 5.2, 1.7, 0.7); ball(trim, 0, 5.4, 1.3);
+  };
+  const pistol = () => {
+    cut("#3b444f", [[-1.8, -1], [2.2, -1], [1.2, 6], [-2.8, 5.4]]); [1.2, 2.6, 4].forEach(q => stroke("#4a5460", 0.45, [[-1.6, q], [1, q + 0.3]]));
+    plate("#56616d", -2, -2.6, 13, 2, 0.4); plate("#8b97a4", -2.6, -5.2, 15.6, 3, 0.6); stroke("#dbe1e8", 0.7, [[-1.8, -4.5], [12.2, -4.5]]); [-1.4, -0.2, 1].forEach(q => stroke("#333b45", 0.5, [[q, -4.2], [q, -2.8]]));
+    plate("#23282f", 12.6, -4.6, 1.2, 2, 0.2); stroke("#23282f", 0.7, [[2.4, -0.6], [3, 2.2, 5.8, -0.6]]); flash(14, -3.4);
+  };
   const kinds = {
     hammer: () => one(0.12, hammer), mjolnir: () => one(0.12, hammer),
-    mace: () => one(0.15, () => { pole(7, -14, WOOD, 3); [0, 1, 2, 3, 4, 5].forEach(i => { x.save(); x.translate(0, -21); x.rotate(i * TAU / 6); shape("#adb5bd", [[-2.6, -5], [0, -10.5], [2.6, -5]]); x.restore(); }); dot("#adb5bd", 0, -21, 6.4); x.fillStyle = "#fff"; x.beginPath(); x.arc(-2, -23, 1.6, 0, TAU); x.fill(); line(GOLD, 2.4, [[-2, -12.5], [2, -12.5]]); }),
+    mace: () => one(0.15, () => { haft(7, -15, 2.6); wrap(1, 7, 3.2); [0, 1, 2, 3, 4, 5].forEach(i => { x.save(); x.translate(0, -21); x.rotate(i * TAU / 6 + 0.26); cut("#8d98a5", [[-2, -4.6], [0, -9.6], [0, -4.6]]); cut("#c3ccd6", [[0, -4.6], [0, -9.6], [2, -4.6]]); x.restore(); }); ball("#8d98a5", 0, -21, 5.4); plate("#717c89", -2.4, -16, 4.8, 2.4, 0.6); }),
     shield: () => held(drawShield), gauntlet: () => { glow(rig.hr[0] + 5, rig.hr[1] - 7, "#ffd43b"); held(drawGauntlet); },
-    sword: () => one(0.38, () => blade(32, 2.3)), blade: () => one(0.38, () => blade(29, 1.8, "#1d2229")),
-    swords: () => two(0.55, () => blade(27, 1.9, "#1d2229")), blades: () => two(0.6, () => blade(21, 1.8, "#1d2229")),
-    knives: () => two(0.7, () => blade(17, 2.3, "#3b2a20")), daggers: () => two(0.7, () => blade(15, 1.8, "#f4f6f9")),
-    sais: () => two(0.35, () => { line(STEEL, 1.8, [[0, 0], [0, -21]]); line(STEEL, 1.6, [[-4.4, -12], [-4.4, -5], [0, -3], [4.4, -5], [4.4, -12]]); line("#c92a2a", 2.8, [[0, -1], [0, 6]]); }),
-    axe: () => one(0.1, () => { pole(13, -27); shape(STEEL, [[1.4, -14], [8, -10], [15, -20, 8, -31], [1.4, -26]]); shape(STEEL, [[-1.4, -16], [-6, -13], [-10, -20, -6, -28], [-1.4, -24]]); line("#fff", 1.2, [[9, -13], [13, -20, 9, -28]]); }),
-    spear: () => one(0, () => { pole(18, -24); shape(STEEL, [[-3.8, -24], [0, -37], [3.8, -24], [0, -21]]); line(GOLD, 2.2, [[-2.4, -20], [2.4, -20]]); }),
-    glaive: () => one(0, () => { pole(18, -19, GOLD); shape(STEEL, [[-2, -18], [-3, -29], [7, -38], [7, -27], [2.6, -18]]); line("#fff", 0.9, [[0, -20], [0, -28, 5, -34]]); }),
-    staff: () => one(0, () => { pole(17, -25, WOOD, 2.8); glow(0, -27, "#ffd43b"); dot("#ffd43b", 0, -27, 4.2); x.fillStyle = "#fff"; x.beginPath(); x.arc(-1.2, -28.2, 1.2, 0, TAU); x.fill(); }),
-    rod: () => one(0.12, () => { pole(8, -15, GOLD, 3.2); glow(0, -18, "#51cf66"); dot("#51cf66", 0, -18, 4); line("#fff", 1, [[-1.4, -19.6], [0.2, -20.2]]); }),
-    crowbar: () => one(0.15, () => { [[INK, 4.4], ["#adb5bd", 3]].forEach(([c, w]) => line(c, w, [[0, 8], [0, -20], [0, -27, 7, -25]])); }),
-    bow: () => one(0, () => { [[INK, 4], [WOOD, 2.8]].forEach(([c, w]) => line(c, w, [[-1, -21], [14, -12, 5, 0], [14, 12, -1, 21]])); const p = -5 - 9 * rig.pull; line("#f1f3f5", 0.9, [[-1, -21], [rig.a > 0.42 ? -1 : p, 0], [-1, 21]]); if (rig.a < 0.42 || rig.a > 0.85) { line("#e9d3ae", 1.6, [[p, 0], [p + 20, 0]]); shape(STEEL, [[p + 24.5, 0], [p + 18.5, -2.8], [p + 18.5, 2.8]]); } }),
-    gun: () => one(0, () => { box("#8a5a30", -10, -4, 7, 6, 1); box("#7b8794", -5, -5.4, 18, 5.6, 1); box("#4b5563", 12, -4.2, 4, 2.8, 0.6); box("#4b5563", -2, 0, 3.8, 6, 1); box("#4b5563", 4.4, 0, 3.4, 5, 1); box("#4b5563", -2, -8.4, 8, 2.6, 1); line("#dee2e6", 1.1, [[-3, -3.8], [10, -3.8]]); flash(16, -2.8); }),
-    guns: () => two(0, gun),
-    claws: () => two(0, () => [-3, 0, 3].forEach(q => { line(INK, 3.2, [[q * 1.15, 1], [q * 1.5 + 3.4, 14]]); line("#f1f3f5", 2, [[q * 1.15, 1], [q * 1.5 + 3.4, 14]]); })),
-    batons: () => two(0.5, () => { line(INK, 4.6, [[0, 4], [0, -16]]); line("#e5484d", 3.2, [[0, 0], [0, -16]]); line("#4b5563", 3.4, [[0, 4], [0, -1]]); line("#fff9", 1, [[-0.6, -5], [-0.6, -14]]); }),
-    chain: () => one(0, () => { for (let i = 0; i < 9; i++) { const t = i / 8, a = 1 + t * 13, b = Math.sin(t * 5.2) * 9 - t * 12; x.save(); x.translate(a, b); x.rotate(i % 2 ? 0.5 : 1.7); x.strokeStyle = i % 2 ? STEEL : "#98a2ad"; x.lineWidth = 1.5; x.beginPath(); x.ellipse(0, 0, 3.2, 1.9, 0, 0, TAU); x.stroke(); x.restore(); } }),
-    cards: () => one(0, () => [-0.35, 0.1, 0.55].forEach((q, i) => { x.save(); x.rotate(q); box("#fff", -4, -18, 8.4, 12.6, 1.2); const c = i % 2 ? INK : "#e03131"; x.fillStyle = c; x.beginPath(); x.moveTo(0.2, -15); x.lineTo(2.6, -11.7); x.lineTo(0.2, -8.4); x.lineTo(-2.2, -11.7); x.closePath(); x.fill(); x.restore(); })),
-    crescent: () => one(0, () => { x.fillStyle = STEEL; x.strokeStyle = INK; x.lineWidth = 0.9; x.beginPath(); x.arc(3, -5, 9.5, -0.6, 3.4); x.quadraticCurveTo(3, 4, 10.8, -10.4); x.closePath(); x.fill(); x.stroke(); }),
-    boomerang: () => one(0.2, () => { [[INK, 6], ["#ffd43b", 4.4]].forEach(([c, w]) => line(c, w, [[-3, -15], [10, -9], [3, 4]])); }),
-    rings: () => two(0, () => [-5, -1, 3].forEach((q, i) => { line(INK, 3.6, [[-4.6, q], [4.6, q]]); line([GOLD, "#74c0fc", "#69db7c"][i], 2.4, [[-4.6, q], [4.6, q]]); })),
-    gauntlets: () => two(0, () => { box("#ffc929", -4.6, -5, 9.2, 4.4, 1); box("#ffc929", -4.6, -1, 9.2, 7, 2.6); [-1.8, 1].forEach(q => line(INK, 0.8, [[q, 2.4], [q, 5.4]])); }),
-    arm: () => one(0, () => { box("#ced4da", -4.4, -11, 8.8, 13, 1.6); box("#dee2e6", -4.6, 1, 9.2, 5.6, 2.4); [-7.6, -3.6].forEach(q => line("#6b7682", 1, [[-4, q], [4, q]])); }),
-    repulsors: () => two(0, () => { x.fillStyle = "#74c0fc66"; x.beginPath(); x.arc(0, 1, 7 + 7 * rig.fire, 0, TAU); x.fill(); dot("#ffd43b", 0, 1, 4.6); x.fillStyle = "#e7f5ff"; x.beginPath(); x.arc(0, 1, 2.4, 0, TAU); x.fill(); }),
-    sonic: () => one(0, () => { shape("#adb5bd", [[-3, -3], [7, -8], [7, 8], [-3, 3]]); [11, 14.5, 18].forEach((r, i) => { x.strokeStyle = "#ff8787"; x.globalAlpha = 1 - i * 0.22; x.lineWidth = 2; x.beginPath(); x.arc(0, 0, r, -0.6, 0.6); x.stroke(); x.globalAlpha = 1; }); })
+    sword: () => one(0.38, () => edge(33, 1.9)), blade: () => one(0.38, () => edge(30, 1.5, "#23272e", "#6b7682")),
+    swords: () => two(0.55, () => edge(28, 1.5, "#23272e", "#6b7682")), blades: () => two(0.6, () => edge(22, 1.5, "#23272e", "#6b7682")),
+    knives: () => two(0.7, () => { cut("#c9d2db", [[-1.6, -2.6], [-1.6, -14], [2, -17.5, 2, -10], [1.7, -2.6]]); cut("#eef2f6", [[0.7, -3], [0.9, -10], [1.6, -14.6, 2, -9.6], [1.7, -2.6]], 0); plate("#4b5563", -2.8, -3, 5.6, 1.5, 0.6); wrap(-1.4, 5, 2.8, "#4a3424"); }),
+    daggers: () => two(0.7, () => edge(16, 1.6, "#dfe5ec", "#b8c2cd")),
+    sais: () => two(0.35, () => { stroke(RIM, 2.4, [[0, 0], [0, -21]]); stroke("#c9d2db", 1.4, [[0, 0], [0, -21]]); stroke(RIM, 2.2, [[-4.2, -12.4], [-4.6, -4, 0, -2.6], [4.6, -4, 4.2, -12.4]]); stroke("#aeb8c3", 1.2, [[-4.2, -12.4], [-4.6, -4, 0, -2.6], [4.6, -4, 4.2, -12.4]]); wrap(-1, 6, 2.6, "#a32a2a"); ball("#8d98a5", 0, 6.8, 1.2); }),
+    axe: () => one(0.1, () => {
+      haft(13, -28, 2.4); wrap(5, 12, 3);
+      cut("#8d98a5", [[1, -15.4], [6, -14, 11, -9.6], [15.4, -20, 11, -31], [6, -26.6, 1, -25.4]]); cut("#e4e9ee", [[9.2, -10.8], [11, -9.6], [15.4, -20, 11, -31], [9.2, -29.6], [12.6, -20, 9.2, -10.8]], 0);
+      cut("#7b8693", [[-1, -16.4], [-4.6, -17, -7.6, -20.4], [-4.6, -23.6, -1, -24.4]]); plate("#717c89", -2.2, -26.4, 4.4, 12, 0.8); ball("#c3ccd6", 0, -20.4, 0.9);
+    }),
+    spear: () => one(0, () => { haft(18, -25, 2.1); wrap(-3, 4, 2.7); cut("#8d98a5", [[0, -38], [-3.2, -28.6, -1.2, -23], [0, -23]]); cut("#dbe1e8", [[0, -38], [3.2, -28.6, 1.2, -23], [0, -23]]); plate("#a87c22", -1.8, -24, 3.6, 3, 0.6); }),
+    glaive: () => one(0, () => { haft(18, -20, 2.1, "#a87c22", "#d9b04a"); wrap(-3, 4, 2.7); cut("#8d98a5", [[-1.6, -19], [-3.4, -29, 6.4, -38.4], [3.6, -29, 2.6, -19]]); cut("#e4e9ee", [[1.4, -19.6], [1.6, -30, 6.4, -38.4], [3.6, -29, 2.6, -19]], 0); plate("#7a5a18", -2.4, -20.4, 5, 2.4, 0.7); }),
+    staff: () => one(0, () => { haft(17, -23, 2.4); wrap(-2, 4, 3); stroke("#4e3216", 2.4, [[0, -21], [-5.4, -24, -3.6, -30]]); stroke("#4e3216", 2.4, [[0, -21], [5.4, -24, 3.6, -30]]); stroke("#a06f3c", 1.1, [[0, -21], [-5, -24, -3.6, -29.6]]); glow(0, -27, "#ffd43b"); ball("#e8b325", 0, -27, 3.4); }),
+    rod: () => one(0.12, () => { haft(8, -15, 2.6, "#a87c22", "#e6c260"); [-9, 0, 6].forEach(q => plate("#7a5a18", -2, q, 4, 1.4, 0.5)); cut("#a87c22", [[-3.4, -13.6], [-4.4, -18], [-1.6, -15.4], [1.6, -15.4], [4.4, -18], [3.4, -13.6]]); glow(0, -18, "#51cf66"); ball("#37b24d", 0, -18.6, 3.2); }),
+    crowbar: () => one(0.15, () => { const P = [[0.6, 9], [0, 6], [0, -20], [0, -27.4, 6.8, -25]]; stroke(RIM, 3.3, P); stroke("#8d98a5", 2.1, P); stroke("#dbe1e8", 0.7, [[-0.5, 5], [-0.5, -20]]); cut("#8d98a5", [[5.4, -26.4], [9, -23.4], [8, -22.6], [5, -23.8]]); }),
+    bow: () => one(0, () => {
+      const L = [[-1, -21], [3, -19.6, 5, -14], [8, -8, 5.4, -3], [5.4, 3], [8, 8, 5, 14], [3, 19.6, -1, 21]], p = -5 - 9 * rig.pull, loose = rig.a > 0.42;
+      stroke("#3c2510", 3, L); stroke("#8f5f30", 1.9, L); stroke("#c99a62", 0.6, [[4.4, -14], [7.2, -8, 4.8, -4]]); stroke("#c99a62", 0.6, [[4.4, 14], [7.2, 8, 4.8, 4]]);
+      x.save(); x.translate(5.4, 0); wrap(-3.4, 3.4, 3); x.restore();
+      stroke("#e6eaee", 0.6, [[-1, -21], [loose ? -1 : p, 0], [-1, 21]]);
+      if (rig.a < 0.42 || rig.a > 0.85) { stroke("#7a5228", 1.2, [[p, 0], [p + 21, 0]]); cut("#c3ccd6", [[p + 20, -1.9], [p + 25.4, 0], [p + 20, 1.9], [p + 21, 0]]); cut("#c0392b", [[p + 0.6, -0.4], [p - 0.6, -2.2], [p + 3.2, -2.2], [p + 4.6, -0.4]], 0); cut("#8e2a20", [[p + 0.6, 0.4], [p - 0.6, 2.2], [p + 3.2, 2.2], [p + 4.6, 0.4]], 0); }
+    }),
+    gun: () => one(0, () => {
+      cut("#5d3d20", [[-4.6, -4.4], [-11, -3], [-11, 2.6], [-8.4, 2.6], [-4.6, -0.4]]); stroke("#a06f3c", 0.6, [[-5.4, -3.2], [-10.2, -1.9]]);
+      plate("#4a5460", -5, -5, 11, 4.8, 0.8); plate("#5d3d20", 6, -4.2, 5.6, 3.4, 0.8); plate("#333b45", 11.6, -3.7, 5.2, 1.8, 0.3); plate("#262c34", 16, -4.3, 1.8, 3, 0.3);
+      cut("#333b45", [[-2.4, -0.4], [0.6, -0.4], [-0.6, 5.4], [-3.4, 5]]); cut("#333b45", [[3, -0.4], [6, -0.4], [7, 5.4], [4.2, 6]]); stroke("#262c34", 0.7, [[0.6, 1.8], [2.6, 1.8], [3, -0.2]]);
+      plate("#262c34", -2.6, -8, 7.6, 2.2, 0.9); stroke("#262c34", 0.9, [[-1, -5], [-1, -6]]); stroke("#262c34", 0.9, [[3.4, -5], [3.4, -6]]); stroke("#9aa5b1", 0.6, [[-4.4, -4.4], [5.4, -4.4]]); flash(17.6, -2.8);
+    }),
+    guns: () => two(0, pistol),
+    claws: () => two(0, () => { [-3, 0, 3].forEach(q => { const u = q * 1.15, v = q * 1.5 + 4; cut("#a9b4bf", [[u - 1.6, 0.6], [u - 0.4, 9, v, 15.6], [u + 0.6, 8, u - 0.3, 0.6]]); cut("#f6f8fa", [[u - 0.3, 0.6], [u + 0.6, 8, v, 15.6], [u + 3.6, 8, u + 1.6, 0.6]]); }); }),
+    batons: () => two(0.5, () => { stroke("#5e1518", 3.5, [[0, 0], [0, -16.4]]); stroke("#c0353a", 2.3, [[0, 0], [0, -16.4]]); stroke("#f0888b", 0.6, [[-0.6, -4], [-0.6, -15]]); plate("#8d98a5", -1.9, -17.8, 3.8, 1.8, 0.7); plate("#8d98a5", -1.9, -2.6, 3.8, 1.4, 0.5); wrap(-1.4, 5, 3.2, "#2b3038"); }),
+    chain: () => one(0, () => { for (let i = 0; i < 10; i++) { const t = i / 9, a = 1 + t * 13, b = Math.sin(t * 5.2) * 9 - t * 12; x.save(); x.translate(a, b); x.rotate(i % 2 ? 0.5 : 1.7); [["#48525e", 1.9], [i % 2 ? "#c3ccd6" : "#8d98a5", 1]].forEach(([q, w]) => { x.strokeStyle = q; x.lineWidth = w; x.beginPath(); x.ellipse(0, 0, 2.9, i % 2 ? 1.7 : 1.1, 0, 0, TAU); x.stroke(); }); x.restore(); } }),
+    cards: () => one(0, () => [-0.35, 0.1, 0.55].forEach((q, i) => { x.save(); x.rotate(q); x.fillStyle = "rgba(0,0,0,0.28)"; x.beginPath(); x.roundRect(-3.4, -17.6, 8.2, 12.4, 1); x.fill(); x.fillStyle = "#f7f3e8"; x.strokeStyle = "#a79f8c"; x.lineWidth = 0.5; x.beginPath(); x.roundRect(-4, -18, 8.2, 12.4, 1); x.fill(); x.stroke(); const r = i % 2 ? "#2b3038" : "#b3262a"; x.strokeStyle = r; x.lineWidth = 0.4; x.strokeRect(-3, -17, 6.2, 10.4); cut(r, [[0.1, -14.8], [2, -11.8], [0.1, -8.8], [-1.8, -11.8]], 0); x.restore(); })),
+    crescent: () => one(0, () => { const arc = (c, r, q) => { x.fillStyle = c; x.beginPath(); x.arc(3, -5, r, -0.6, 3.4); x.quadraticCurveTo(3, q, 3 + r * Math.cos(-0.6), -5 + r * Math.sin(-0.6)); x.closePath(); x.fill(); }; arc("#a3aebb", 9.6, 4); x.strokeStyle = RIM; x.lineWidth = 0.6; x.stroke(); x.strokeStyle = "#f4f7fa"; x.lineWidth = 1.2; x.beginPath(); x.arc(3, -5, 8.8, -0.35, 3.1); x.stroke(); x.save(); x.translate(3, 0); wrap(-0.6, 3.6, 3, "#4b5563"); x.restore(); }),
+    boomerang: () => one(0.2, () => { const P = [[-3, -15], [8, -13, 9, -8], [9, -3, 3, 4]]; stroke("#4e3216", 5, P); stroke("#a87c22", 3.8, P); stroke("#e6c260", 1, [[-2.4, -15.6], [7.6, -13.6, 9.4, -8.6]]); [[0, -14.4], [6, -0.2]].forEach(([q, r]) => ball("#7a5a18", q, r, 0.9)); }),
+    rings: () => two(0, () => [-5, -1, 3].forEach((q, i) => { const [k, m, l] = [["#7a5a18", "#c7962c", "#f3dc94"], ["#2a5a80", "#4f97c9", "#c5e5f8"], ["#256b34", "#46a95a", "#c0ecc8"]][i]; stroke(k, 2.8, [[-4.6, q], [4.6, q]]); stroke(m, 1.8, [[-4.6, q], [4.6, q]]); stroke(l, 0.6, [[-3.6, q - 0.5], [1, q - 0.5]]); })),
+    gauntlets: () => two(0, () => { cut("#a87c22", [[-5.2, -6], [5.2, -6], [4.2, -0.6], [-4.2, -0.6]]); stroke("#f3dc94", 0.7, [[-4.6, -5.2], [4.6, -5.2]]); plate("#c7962c", -4.4, -0.8, 8.8, 4, 1.2); [-4.2, -2, 0.2, 2.4].forEach(q => plate("#d9a93a", q, 2.6, 2, 3.4, 0.8)); [-2.2, 0, 2.2].forEach(q => ball("#7a5a18", q, 1, 0.6)); }),
+    arm: () => one(0, () => { plate("#97a2ae", -4.2, -11, 8.4, 13, 1.6); x.fillStyle = "rgba(255,255,255,0.45)"; x.fillRect(-3, -10.2, 1.5, 11.4); x.fillStyle = "rgba(0,0,0,0.2)"; x.fillRect(2, -10.6, 1.8, 12.2); [-8, -4.4, -0.8].forEach(q => { stroke("#48525e", 0.8, [[-4, q], [4, q]]); stroke("#dbe1e8", 0.5, [[-4, q + 0.8], [4, q + 0.8]]); }); plate("#aeb8c3", -4.4, 1.4, 8.8, 5.2, 2); [-1.6, 0.8].forEach(q => stroke("#48525e", 0.6, [[q, 3.4], [q, 6.2]])); }),
+    repulsors: () => two(0, () => { x.fillStyle = "rgba(116,192,252,0.35)"; x.beginPath(); x.arc(0, 1, 6.4 + 7 * rig.fire, 0, TAU); x.fill(); ball("#5b6672", 0, 1, 4.4, 0); x.fillStyle = "#9bd3ff"; x.beginPath(); x.arc(0, 1, 3, 0, TAU); x.fill(); x.fillStyle = "#f1f9ff"; x.beginPath(); x.arc(0, 1, 1.7, 0, TAU); x.fill(); }),
+    sonic: () => one(0, () => { plate("#4a5460", -4.4, -2.6, 5, 5.2, 1); cut("#8d98a5", [[0, -2.6], [7, -7.4], [7, 0], [0, 0]]); cut("#66717e", [[0, 2.6], [7, 7.4], [7, 0], [0, 0]]); x.fillStyle = "#262c34"; x.beginPath(); x.ellipse(7, 0, 1.5, 7.2, 0, 0, TAU); x.fill(); x.strokeStyle = "#c3ccd6"; x.lineWidth = 0.8; x.stroke(); [11, 14.5, 18].forEach((r, i) => { x.strokeStyle = "#ff8787"; x.globalAlpha = 0.85 - i * 0.24; x.lineWidth = 1.3; x.beginPath(); x.arc(0, 0, r, -0.5, 0.5); x.stroke(); x.globalAlpha = 1; }); })
   };
   kinds.billyclub = kinds.batons;
   x.save(); x.lineCap = "round"; x.lineJoin = "round";
