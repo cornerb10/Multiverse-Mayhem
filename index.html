@@ -2201,7 +2201,7 @@ function setRig(name, outfit, conf, swing, amb, pose) {
 function limbLine(x, c) { x.strokeStyle = edgeFor(c); x.lineWidth = 1; x.stroke(); }
 // Gloves and boots: set to a trim colour while a costumed limb is drawn, empty for bare skin
 let LIMB_TRIM = "";
-const BAREFOOT = new Set(["Hulk"]); // legs are trousers, so no boots
+const BAREFOOT = new Set(["Hulk", "Red Hulk"]); // legs are trousers, so no boots
 function gearTrim(c, dark) { return near(LIMB_TRIM, dark) < 90 ? blend(c, "#ffffff", 0.45) : LIMB_TRIM; }
 function near(a, b) { return [1, 3, 5].reduce((t, i) => t + Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)), 0); }
 function rigArms(x, l, y, w, h, r) {
