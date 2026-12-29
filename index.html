@@ -2313,7 +2313,7 @@ const HAIR = {
   mohawk: "M-3 -28L-4.4 -36L-1.6 -35L0 -41L1.8 -35.4L4.6 -36.4L3 -28Q0 -30 -3 -28Z",
 };
 const HELMET = {
-  open: "M-11 -21Q-11.6 -36 0 -36Q11.6 -36 11 -21L9.6 -14.4L6.8 -15.6L8 -24.6Q0 -30 -8 -24.6L-6.8 -15.6L-9.6 -14.4Z",
+  open: "M-11.4 -21Q-12.2 -36.8 0 -37Q12.2 -36.8 11.4 -21L10.4 -14.8L5.8 -13.2L7.2 -20L8.2 -27H-8.2L-7.2 -20L-5.8 -13.2L-10.4 -14.8Z",
   cowl: "M-10.6 -24Q-10.6 -35 0 -35Q10.6 -35 10.6 -24Q10.4 -20 8.6 -19.2L5 -21.2H-5L-8.6 -19.2Q-10.4 -20 -10.6 -24Z",
   hood: "M0 -40Q-9.4 -38.4 -12.6 -30Q-14.6 -21 -13.4 -10.8Q-8.6 -8.4 -4.4 -10.4L-7.8 -15.4Q-9.8 -30.4 0 -32.2Q9.8 -30.4 7.8 -15.4L4.4 -10.4Q8.6 -8.4 13.4 -10.8Q14.6 -21 12.6 -30Q9.4 -38.4 0 -40Z",
   crown: "M-10 -28.6L-11.2 -38.6L-6 -34.4L0 -41L6 -34.4L11.2 -38.6L10 -28.6Q0 -32.6 -10 -28.6Z",
@@ -2329,20 +2329,46 @@ const SUIT = {
 const addStyles = (d, raw) => {
   const paths = (c, L) => L.forEach(p => d[p[0] === "2" ? "shape2" : "shape"](c, p.slice(1)));
   d.suit = (c, k) => k === "scales" ? [-9, -5, -1, 3].forEach((b, r) => { for (let a = -10 + r % 2 * 2.5; a <= 10; a += 5) d.line(c, 1.1, `M${a - 2.5} ${b}Q${a} ${b + 4} ${a + 2.5} ${b}`); })
-    : k === "straps" ? (d.line2(c, 2.8, "M-7.6 -13L-3.6 9"), d.line(c, 2.2, "M-6 -1H6")) : k === "muscles" ? (d.line2(c, 1.2, "M-8.4 -4.6Q-4 -1.6 0 -4.4M0 -9V6M-5 0.4H0M-5 3.4H0")) : paths(c, SUIT[k] || SUIT.vest);
-  d.belt = (c, buckle) => { d.shape(c, "M-13 3.8H13V6.8H-13Z"); if (buckle) d.oval(buckle, 0, 5.3, 2.3, 2); };
+    : k === "straps" ? (d.line2(c, 2.8, "M-7.6 -13L-3.6 9"), d.line(c, 2.2, "M-6 -1H6")) : k === "muscles" ? (d.line2(c, 1.2, "M-8.4 -4.6Q-4 -1.6 0 -4.4M0 -9V6M-5 0.4H0M-5 3.4H0")) : (paths(c, SUIT[k] || SUIT.vest), k === "plates" && (d.line2("rgba(255,255,255,0.46)", 1, "M-1.6 -9.8H-9.2M-1.6 -0.5H-6"), d.line2("rgba(0,0,0,0.32)", 1, "M-9.4 -4.6Q-8.4 -2.7 -6.2 -2.6H-1.4M-5.4 2.6H-1.4")));
+  d.belt = (c, buckle) => {
+    d.shape("rgba(0,0,0,0.28)", "M-13 6.6H13V8H-13Z"); d.shape(c, "M-13 3.6H13V6.9H-13Z");
+    d.line("rgba(255,255,255,0.3)", 0.7, "M-13 4.1H13");
+    if (!buckle) return;
+    d.shape(buckle, "M-2.6 2.9H2.6Q3.4 2.9 3.4 3.7V6.8Q3.4 7.6 2.6 7.6H-2.6Q-3.4 7.6 -3.4 6.8V3.7Q-3.4 2.9 -2.6 2.9Z");
+    d.line("rgba(0,0,0,0.4)", 0.8, "M-1.7 4.3H1.7V6.2H-1.7Z"); d.line("rgba(255,255,255,0.55)", 0.7, "M-2.5 3.4H2.5");
+  };
   d.collar = (c, high) => d.shape2(c, high ? "M-1 -11L-9 -10L-11.6 -20L-6 -15Z" : "M0 -9L-8 -11L-6.6 -14.6L0 -13Z");
   d.pads = c => d.shape2(c, "M-6 -12.6Q-14 -15.4 -17.4 -8.4L-15 -5.6Q-11 -9 -6.4 -7.6Z");
   d.hair = (c, k) => { if (k === "curly") { [[-9, -25], [-9.6, -30], [-6, -34], [0, -35.6], [6, -34], [9.6, -30], [9, -25], [-3.4, -31.4], [3.4, -31.4]].forEach(([a, b]) => d.oval(c, a, b, 3.9)); return; } d.shape(c, HAIR[k] || HAIR.short); };
   d.helmet = (c, k) => {
     d.shape(c, HELMET[k] || HELMET.open);
+    if (k === "cowl") { // seam, jaw edge and shine, so a full mask isn't a plain ball
+      d.line("rgba(0,0,0,0.26)", 0.9, "M0 -34.6V-28.4");
+      d.line("rgba(0,0,0,0.34)", 1, "M-10.3 -22.4Q-9.8 -19.8 -8.6 -19.2L-5 -21.2H5L8.6 -19.2Q9.8 -19.8 10.3 -22.4");
+      d.line("rgba(255,255,255,0.38)", 1.3, "M-8 -28.6Q-6.8 -32 -3.6 -33.2");
+      return;
+    }
+    if (!HELMET[k] || k === "open") { // brow band, centre ridge, cheek edges, rivets and shine
+      d.shape("rgba(0,0,0,0.3)", "M-11.6 -27.4Q0 -31 11.6 -27.4L11.5 -24.8L8 -26.8H-8L-11.5 -24.8Z");
+      d.line("rgba(255,255,255,0.5)", 0.9, "M-11.4 -27.8Q0 -31.4 11.4 -27.8");
+      d.shape("rgba(255,255,255,0.2)", "M-1.5 -36.8H1.5L1.1 -30H-1.1Z");
+      d.line2("rgba(255,255,255,0.34)", 0.9, "M8 -26.2L7.2 -20L5.9 -13.6");
+      d.oval("rgba(255,255,255,0.6)", -9.4, -23, 0.8); d.oval("rgba(255,255,255,0.6)", 9.4, -23, 0.8);
+      d.line("rgba(255,255,255,0.42)", 1.4, "M-8.4 -31.2Q-7 -34 -4 -35");
+    }
     if (k !== "hood") return;
     // shadow inside the hood, cloth folds, then a lighter edge so dark hoods still show
     d.shape("rgba(0,0,0,0.5)", "M-7.8 -15.4Q-9.8 -30.4 0 -32.2Q9.8 -30.4 7.8 -15.4L6.8 -17.4Q7.8 -27.8 0 -29.4Q-7.8 -27.8 -6.8 -17.4Z");
     d.line2("rgba(0,0,0,0.28)", 1, "M-3.4 -37.6Q-9.6 -33.6 -10.6 -24M-11.6 -20Q-11.4 -15 -9.6 -11.6");
     d.line("rgba(255,255,255,0.42)", 1, "M-4.4 -10.4L-7.8 -15.4Q-9.8 -30.4 0 -32.2Q9.8 -30.4 7.8 -15.4L4.4 -10.4");
   };
-  d.beard = (c, k) => k === "goatee" ? d.shape(c, "M-3 -17.6H3L0 -11.6Z") : k === "mustache" ? d.shape(c, "M0 -22.4Q-5 -23 -6.4 -19.4Q-3 -20.8 0 -21Q3 -20.8 6.4 -19.4Q5 -23 0 -22.4Z") : d.shape(c, "M-10.2 -23Q-10.8 -12.4 0 -11Q10.8 -12.4 10.2 -23Q8.6 -19 5 -18.4Q3 -17 0 -17Q-3 -17 -5 -18.4Q-8.6 -19 -10.2 -23Z");
+  d.beard = (c, k) => {
+    k === "goatee" ? d.shape(c, "M-3 -17.6H3L0 -11.6Z") : k === "mustache" ? d.shape(c, "M0 -22.4Q-5 -23 -6.4 -19.4Q-3 -20.8 0 -21Q3 -20.8 6.4 -19.4Q5 -23 0 -22.4Z") : d.shape(c, "M-10.2 -23Q-10.8 -12.4 0 -11Q10.8 -12.4 10.2 -23Q8.6 -19 5 -18.4Q3 -17 0 -17Q-3 -17 -5 -18.4Q-8.6 -19 -10.2 -23Z");
+    if (k === "mustache") return;
+    if (k === "goatee") { d.line("rgba(0,0,0,0.3)", 0.7, "M-1 -16.8L-0.3 -13.4M1.2 -16.8L0.4 -14"); return; }
+    d.line("rgba(0,0,0,0.36)", 0.9, "M-10 -22.6Q-8.6 -19 -5 -18.4Q-3 -17 0 -17Q3 -17 5 -18.4Q8.6 -19 10 -22.6");
+    d.line2("rgba(0,0,0,0.26)", 0.8, "M-7.8 -17.4L-6.4 -14.4M-4.6 -16.6L-3.8 -13M-1.4 -15.6L-1.2 -12.4");
+  };
   d.horns = (c, k) => d.shape2(c, k === "small" ? "M-3.4 -32L-6.8 -39.6L-8 -30Z" : k === "ears" ? "M-3 -33L-9.6 -41L-10 -28Z" : "M-6 -32Q-15 -31 -14.6 -41.6Q-19 -30 -9.6 -26Z");
 };
 // ---- Character kit: each character is a short list of shapes ----
@@ -2350,7 +2376,7 @@ const ART = {};
 const HAIR_LOOK = {};
 function makeKit(x, name, swing) {
   const S = SIZES[name] || {}, L = S.l || [-9, 6, 7, 18, 2], T = S.t || [-11, -12, 22, 20], A = S.a || [-18, -6, 7, 14, 11], H = S.h || [0, -24, 10], late = [];
-  let zone = "back", held = false;
+  let zone = "back", held = false, capeC = "";
   const onHead = () => { x.translate(H[0], H[1]); x.scale(H[2] / 10, H[2] / 10); x.translate(0, 24); };
   const onBody = () => { x.translate(T[0] + T[2] / 2, T[1] + T[3] / 2); x.scale(T[2] / 22, T[3] / 20); x.translate(0, 2); };
   const inZone = f => { x.save(); if (zone === "free") {} else if (zone === "head" || zone === "hair") onHead(); else onBody(); f(); x.restore(); };
@@ -2361,14 +2387,24 @@ function makeKit(x, name, swing) {
   const line = (c, w, p) => { x.strokeStyle = c; x.lineWidth = w; x.lineCap = x.lineJoin = "round"; x.stroke(new Path2D(p)); };
   const free = () => { if (held) { x.restore(); held = false; } };
   const d = {
-    cape: c => { zone = "back"; inZone(() => shape(c, "M-10 -8Q-27 6 -14 30Q0 17 14 30Q27 6 10 -8Z")); },
+    cape: c => {
+      zone = "back"; capeC = c;
+      inZone(() => {
+        shape(c, "M-10 -8Q-27 6 -14 30Q0 17 14 30Q27 6 10 -8Z");
+        both(() => { shape("rgba(0,0,0,0.2)", "M-12 -4Q-19 10 -11.6 27.6Q-9.4 25.6 -7.4 24.6Q-14 10 -9 -4Z"); line("rgba(0,0,0,0.26)", 0.9, "M-4 6Q-5.6 14 -4 22.6"); line("rgba(255,255,255,0.3)", 1, "M-13 1Q-19.4 13 -13.8 27"); });
+      });
+    },
     longHair: (c, len = 8) => { zone = "hair"; inZone(() => { oval(c, 0, -25, 11.4); shape(c, `M-11 -27Q-14.5 -12 -11.5 ${len}Q0 ${len - 5} 11.5 ${len}Q14.5 -12 11 -27Z`); }); zone = "back"; },
     legs: c => { x.fillStyle = c; rigLegs(x, ...L, swing); },
     torso: c => { x.fillStyle = c; rigTorso(x, ...T); x.save(); torsoPath(x, ...T); x.clip(); held = true; zone = "chest"; },
     arms: (c, metal) => { // a second colour gives one arm its own colour
       free(); const half = (q, l) => { x.save(); x.beginPath(); x.rect(l, -60, 60, 120); x.clip(); x.fillStyle = q; rigArms(x, ...A); x.restore(); };
       if (metal) { half(c, -60); half(metal, 0); } else { x.fillStyle = c; rigArms(x, ...A); } zone = "over"; },
-    head: c => { free(); x.fillStyle = tone(x, c, H[1] - H[2], H[1] + H[2] * 1.15); x.beginPath(); x.arc(...H, 0, TAU); x.fill(); zone = "head"; },
+    head: c => {
+      free();
+      if (capeC && zone !== "free") inZone(() => { // cape sits over the shoulders, held by two clasps
+        both(() => { shape(capeC, "M-3 -13.6L-11.6 -12.8Q-14.2 -11.4 -13.8 -8.4Q-9 -8.6 -5.2 -10.6Z"); line("rgba(0,0,0,0.3)", 0.8, "M-13.6 -8.6Q-9 -8.8 -5.2 -10.6"); oval("#f0c020", -6.2, -10.8, 1.5); oval("rgba(255,255,255,0.7)", -6.6, -11.2, 0.5); });
+      }); x.fillStyle = tone(x, c, H[1] - H[2], H[1] + H[2] * 1.15); x.beginPath(); x.arc(...H, 0, TAU); x.fill(); zone = "head"; },
     shape: (c, p) => inZone(() => shape(c, p)), shape2: (c, p) => inZone(() => both(() => shape(c, p))),
     oval: (...a) => inZone(() => oval(...a)), oval2: (...a) => inZone(() => both(() => oval(...a))),
     line: (...a) => inZone(() => line(...a)), line2: (...a) => inZone(() => both(() => line(...a))),
@@ -2435,7 +2471,7 @@ ART["Luke Cage"] = d => {
   d.suit("#4c6ef5", "shorts");
   d.arms("#6b4423"); d.head("#6b4423");
   d.hair("#212529", "buzz");
-  d.face("#1a1a1a");
+  d.face("#ffffff");
 };
 
 // Punisher: rounded skull with separate dark eye ovals and teeth.
@@ -4540,7 +4576,7 @@ ART["Bishop"] = d => {
   d.arms("#1a1a1a");
   d.head("#6b4423");
   d.hair("#1a1a1a", "short");
-  d.face("#1a1a1a");
+  d.face("#ffffff");
 };
 ART["Forge"] = d => {
   d.legs("#1a3a8c");
