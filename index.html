@@ -1645,6 +1645,1040 @@ function drawBaton(x) {
   x.strokeStyle = "#c92a2a"; x.lineWidth = 3;
   x.beginPath(); x.moveTo(14, -6); x.lineTo(24, 8); x.stroke();
 }
+// ==== Character art kit. In its own scope because several helpers share names with the older drawing code. ====
+// Characters listed in ART use it; everyone else keeps the drawings in drawAccurateHero.
+const ArtKit = (() => {
+const stroke=(x,color,w,...p)=>{x.strokeStyle=color;x.lineWidth=w;x.lineCap="round";x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke()};
+const GEAR={
+sword:x=>{x.fillStyle="#ced4da";x.beginPath();x.moveTo(18,10);x.lineTo(35,-26);x.lineTo(23,12);x.fill();stroke(x,"#c92a2a",3,[15,8],[26,13]);stroke(x,"#6b4a34",3,[20,12],[17,18])},
+staff:x=>stroke(x,"#a07a55",3.5,[21,-24],[21,38]),
+sticks:x=>{stroke(x,"#ced4da",3,[19,16],[32,-6]);stroke(x,"#ced4da",3,[-19,16],[-32,-6])},
+bow:x=>{x.strokeStyle="#a07a55";x.lineWidth=3;x.beginPath();x.arc(22,6,18,-1.2,1.2);x.stroke();stroke(x,"#e9ecef",1.5,[28.5,-10.8],[28.5,22.8])},
+shield:(x,c)=>{x.fillStyle=c;x.beginPath();x.arc(24,10,13,0,TAU);x.fill();x.strokeStyle="#e9ecef";x.lineWidth=2;x.stroke()},
+hammer:x=>{stroke(x,"#6b4a34",4,[22,-6],[22,24]);x.fillStyle="#868e96";x.fillRect(12,-15,20,10)},
+gun:x=>{x.fillStyle="#868e96";x.fillRect(16,8,18,5);x.fillRect(17,12,5,7)},
+claws:x=>{for(const s of[-1,1])for(let i=0;i<3;i++)stroke(x,"#e9ecef",2,[s*17,10+i*4],[s*30,5+i*4])}};
+function drawWeapon(x, name) {
+  // Every weapon is held in the hand; the left hand is a mirror of the right
+  const outfit = getOutfit(name, hero(name)?.[2] || ""), gear = outfit.gear || [], rig = RIG;
+  const INK = "#2b3340", STEEL = "#ced4da", WOOD = "#8a5a30", GOLD = "#e0a92a";
+  const line = (c, w, pts) => { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); pts.forEach((p, i) => p.length === 4 ? x.quadraticCurveTo(...p) : i ? x.lineTo(...p) : x.moveTo(...p)); x.stroke(); };
+  const shape = (c, pts) => { x.fillStyle = c; x.strokeStyle = INK; x.lineWidth = 0.9; x.beginPath(); pts.forEach((p, i) => p.length === 4 ? x.quadraticCurveTo(...p) : i ? x.lineTo(...p) : x.moveTo(...p)); x.closePath(); x.fill(); x.stroke(); };
+  const box = (c, l, t, w, h, r = 1) => { x.fillStyle = c; x.strokeStyle = INK; x.lineWidth = 0.9; x.beginPath(); x.roundRect(l, t, w, h, r); x.fill(); x.stroke(); };
+  const dot = (c, a, b, r) => { x.fillStyle = c; x.strokeStyle = INK; x.lineWidth = 0.9; x.beginPath(); x.arc(a, b, r, 0, TAU); x.fill(); x.stroke(); };
+  const hand = (m, turn, fn) => { const [a, b] = m > 0 ? rig.hr : rig.hl; x.save(); x.translate(a, b); x.scale(m, 1); x.translate(rig.dx, 0); x.rotate(turn + (m > 0 ? rig.wr : rig.wl)); fn(); x.restore(); };
+  // Shield and gauntlet keep their own drawing, moved to wherever the hand is
+  const held = fn => { x.save(); x.translate(rig.hr[0] - 15.4, rig.hr[1] - 6.4); x.scale(1.15, 1.15); fn(x); x.restore(); };
+  const flash = (a, b) => { if (!rig.fire) return; const z = 5 + 6 * rig.fire; x.fillStyle = "#ffd43b"; x.beginPath(); for (let i = 0; i < 12; i++) x.lineTo(a + z * 0.6 + Math.cos(i * TAU / 12) * z * (i % 2 ? 0.45 : 1), b + Math.sin(i * TAU / 12) * z * (i % 2 ? 0.4 : 0.8)); x.closePath(); x.fill(); x.fillStyle = "#fff"; x.beginPath(); x.arc(a + z * 0.4, b, z * 0.35, 0, TAU); x.fill(); };
+  const glow = (a, b, c) => { if (rig.a < 0.1 || rig.a > 0.9) return; const z = Math.sin((rig.a - 0.1) / 0.8 * Math.PI); x.fillStyle = c + "44"; x.beginPath(); x.arc(a, b, 13 * z, 0, TAU); x.fill(); x.fillStyle = c + "77"; x.beginPath(); x.arc(a, b, 8 * z, 0, TAU); x.fill(); };
+  const one = (turn, fn) => hand(1, turn, fn), two = (turn, fn) => { hand(-1, turn, fn); hand(1, turn, fn); };
+  const blade = (len, w, grip = "#3b2a20") => { shape(STEEL, [[-w, -3], [-w, 4 - len], [0, -len], [w, 4 - len], [w, -3]]); line("#fff", 0.9, [[0, -5], [0, 5 - len]]); line(grip, 2.6, [[0, -2], [0, 4]]); line(GOLD, 2.4, [[-w - 2.4, -2.6], [w + 2.4, -2.6]]); dot(GOLD, 0, 5.2, 1.4); };
+  const pole = (a, b, c = WOOD, w = 2.6) => { line(INK, w + 1.4, [[0, a], [0, b]]); line(c, w, [[0, a], [0, b]]); };
+  const hammer = () => { pole(7, -14, WOOD, 3); box("#adb5bd", -9, -25, 18, 11.5, 1.6); box("#dee2e6", -7, -23.5, 14, 3, 1); line(GOLD, 1.4, [[-9, -16], [9, -16]]); };
+  const gun = () => { box("#7b8794", -2, -5, 16, 4.6, 1); box("#4b5563", -2, -1.6, 4.4, 7, 1); line("#dee2e6", 1.1, [[1, -3.6], [11, -3.6]]); line(INK, 1, [[3, 0], [5.4, 2, 5.6, -0.6]]); flash(14, -2.8); };
+  const kinds = {
+    hammer: () => one(0.12, hammer), mjolnir: () => one(0.12, hammer),
+    mace: () => one(0.15, () => { pole(7, -14, WOOD, 3); [0, 1, 2, 3, 4, 5].forEach(i => { x.save(); x.translate(0, -21); x.rotate(i * TAU / 6); shape("#adb5bd", [[-2.6, -5], [0, -10.5], [2.6, -5]]); x.restore(); }); dot("#adb5bd", 0, -21, 6.4); x.fillStyle = "#fff"; x.beginPath(); x.arc(-2, -23, 1.6, 0, TAU); x.fill(); line(GOLD, 2.4, [[-2, -12.5], [2, -12.5]]); }),
+    shield: () => held(drawShield), gauntlet: () => { glow(rig.hr[0] + 5, rig.hr[1] - 7, "#ffd43b"); held(drawGauntlet); },
+    sword: () => one(0.38, () => blade(32, 2.3)), blade: () => one(0.38, () => blade(29, 1.8, "#1d2229")),
+    swords: () => two(0.55, () => blade(27, 1.9, "#1d2229")), blades: () => two(0.6, () => blade(21, 1.8, "#1d2229")),
+    knives: () => two(0.7, () => blade(17, 2.3, "#3b2a20")), daggers: () => two(0.7, () => blade(15, 1.8, "#f4f6f9")),
+    sais: () => two(0.35, () => { line(STEEL, 1.8, [[0, 0], [0, -21]]); line(STEEL, 1.6, [[-4.4, -12], [-4.4, -5], [0, -3], [4.4, -5], [4.4, -12]]); line("#c92a2a", 2.8, [[0, -1], [0, 6]]); }),
+    axe: () => one(0.1, () => { pole(13, -27); shape(STEEL, [[1.4, -14], [8, -10], [15, -20, 8, -31], [1.4, -26]]); shape(STEEL, [[-1.4, -16], [-6, -13], [-10, -20, -6, -28], [-1.4, -24]]); line("#fff", 1.2, [[9, -13], [13, -20, 9, -28]]); }),
+    spear: () => one(0, () => { pole(18, -24); shape(STEEL, [[-3.8, -24], [0, -37], [3.8, -24], [0, -21]]); line(GOLD, 2.2, [[-2.4, -20], [2.4, -20]]); }),
+    glaive: () => one(0, () => { pole(18, -19, GOLD); shape(STEEL, [[-2, -18], [-3, -29], [7, -38], [7, -27], [2.6, -18]]); line("#fff", 0.9, [[0, -20], [0, -28, 5, -34]]); }),
+    staff: () => one(0, () => { pole(17, -25, WOOD, 2.8); glow(0, -27, "#ffd43b"); dot("#ffd43b", 0, -27, 4.2); x.fillStyle = "#fff"; x.beginPath(); x.arc(-1.2, -28.2, 1.2, 0, TAU); x.fill(); }),
+    rod: () => one(0.12, () => { pole(8, -15, GOLD, 3.2); glow(0, -18, "#51cf66"); dot("#51cf66", 0, -18, 4); line("#fff", 1, [[-1.4, -19.6], [0.2, -20.2]]); }),
+    crowbar: () => one(0.15, () => { [[INK, 4.4], ["#adb5bd", 3]].forEach(([c, w]) => line(c, w, [[0, 8], [0, -20], [0, -27, 7, -25]])); }),
+    bow: () => one(0, () => { [[INK, 4], [WOOD, 2.8]].forEach(([c, w]) => line(c, w, [[-1, -21], [14, -12, 5, 0], [14, 12, -1, 21]])); const p = -5 - 9 * rig.pull; line("#f1f3f5", 0.9, [[-1, -21], [rig.a > 0.42 ? -1 : p, 0], [-1, 21]]); if (rig.a < 0.42 || rig.a > 0.85) { line("#e9d3ae", 1.6, [[p, 0], [p + 20, 0]]); shape(STEEL, [[p + 24.5, 0], [p + 18.5, -2.8], [p + 18.5, 2.8]]); } }),
+    gun: () => one(0, () => { box("#8a5a30", -10, -4, 7, 6, 1); box("#7b8794", -5, -5.4, 18, 5.6, 1); box("#4b5563", 12, -4.2, 4, 2.8, 0.6); box("#4b5563", -2, 0, 3.8, 6, 1); box("#4b5563", 4.4, 0, 3.4, 5, 1); box("#4b5563", -2, -8.4, 8, 2.6, 1); line("#dee2e6", 1.1, [[-3, -3.8], [10, -3.8]]); flash(16, -2.8); }),
+    guns: () => two(0, gun),
+    claws: () => two(0, () => [-3, 0, 3].forEach(q => { line(INK, 3.2, [[q * 1.15, 1], [q * 1.5 + 3.4, 14]]); line("#f1f3f5", 2, [[q * 1.15, 1], [q * 1.5 + 3.4, 14]]); })),
+    batons: () => two(0.5, () => { line(INK, 4.6, [[0, 4], [0, -16]]); line("#e5484d", 3.2, [[0, 0], [0, -16]]); line("#4b5563", 3.4, [[0, 4], [0, -1]]); line("#fff9", 1, [[-0.6, -5], [-0.6, -14]]); }),
+    chain: () => one(0, () => { for (let i = 0; i < 9; i++) { const t = i / 8, a = 1 + t * 13, b = Math.sin(t * 5.2) * 9 - t * 12; x.save(); x.translate(a, b); x.rotate(i % 2 ? 0.5 : 1.7); x.strokeStyle = i % 2 ? STEEL : "#98a2ad"; x.lineWidth = 1.5; x.beginPath(); x.ellipse(0, 0, 3.2, 1.9, 0, 0, TAU); x.stroke(); x.restore(); } }),
+    cards: () => one(0, () => [-0.35, 0.1, 0.55].forEach((q, i) => { x.save(); x.rotate(q); box("#fff", -4, -18, 8.4, 12.6, 1.2); const c = i % 2 ? INK : "#e03131"; x.fillStyle = c; x.beginPath(); x.moveTo(0.2, -15); x.lineTo(2.6, -11.7); x.lineTo(0.2, -8.4); x.lineTo(-2.2, -11.7); x.closePath(); x.fill(); x.restore(); })),
+    crescent: () => one(0, () => { x.fillStyle = STEEL; x.strokeStyle = INK; x.lineWidth = 0.9; x.beginPath(); x.arc(3, -5, 9.5, -0.6, 3.4); x.quadraticCurveTo(3, 4, 10.8, -10.4); x.closePath(); x.fill(); x.stroke(); }),
+    boomerang: () => one(0.2, () => { [[INK, 6], ["#ffd43b", 4.4]].forEach(([c, w]) => line(c, w, [[-3, -15], [10, -9], [3, 4]])); }),
+    rings: () => two(0, () => [-5, -1, 3].forEach((q, i) => { line(INK, 3.6, [[-4.6, q], [4.6, q]]); line([GOLD, "#74c0fc", "#69db7c"][i], 2.4, [[-4.6, q], [4.6, q]]); })),
+    gauntlets: () => two(0, () => { box("#ffc929", -4.6, -5, 9.2, 4.4, 1); box("#ffc929", -4.6, -1, 9.2, 7, 2.6); [-1.8, 1].forEach(q => line(INK, 0.8, [[q, 2.4], [q, 5.4]])); }),
+    arm: () => one(0, () => { box("#ced4da", -4.4, -11, 8.8, 13, 1.6); box("#dee2e6", -4.6, 1, 9.2, 5.6, 2.4); [-7.6, -3.6].forEach(q => line("#6b7682", 1, [[-4, q], [4, q]])); }),
+    repulsors: () => two(0, () => { x.fillStyle = "#74c0fc66"; x.beginPath(); x.arc(0, 1, 7 + 7 * rig.fire, 0, TAU); x.fill(); dot("#ffd43b", 0, 1, 4.6); x.fillStyle = "#e7f5ff"; x.beginPath(); x.arc(0, 1, 2.4, 0, TAU); x.fill(); }),
+    sonic: () => one(0, () => { shape("#adb5bd", [[-3, -3], [7, -8], [7, 8], [-3, 3]]); [11, 14.5, 18].forEach((r, i) => { x.strokeStyle = "#ff8787"; x.globalAlpha = 1 - i * 0.22; x.lineWidth = 2; x.beginPath(); x.arc(0, 0, r, -0.6, 0.6); x.stroke(); x.globalAlpha = 1; }); })
+  };
+  kinds.billyclub = kinds.batons;
+  x.save(); x.lineCap = "round"; x.lineJoin = "round";
+  gear.forEach(g => kinds[g]?.());
+  x.restore();
+}
+
+function drawHammer(x) {
+  // Mjolnir-style [b50]: short handle, blocky head
+  x.fillStyle = "#868e96";
+  x.fillRect(16, -2, 5, 18);
+  x.fillStyle = "#adb5bd";
+  x.fillRect(11, -16, 16, 14);
+  x.fillStyle = "#ced4da";
+  x.fillRect(13, -14, 12, 5);
+  x.strokeStyle = "#fff"; x.lineWidth = 1;
+  x.strokeRect(11, -16, 16, 14);
+}
+function drawShield(x) {
+  // Cap shield [b50]: red ring, white ring, blue center with star
+  x.fillStyle = "#c92a2a";
+  x.beginPath(); x.arc(20, 2, 11, 0, TAU); x.fill();
+  x.fillStyle = "#fff";
+  x.beginPath(); x.arc(20, 2, 8, 0, TAU); x.fill();
+  x.fillStyle = "#c92a2a";
+  x.beginPath(); x.arc(20, 2, 5.5, 0, TAU); x.fill();
+  x.fillStyle = "#1971c2";
+  x.beginPath(); x.arc(20, 2, 3.5, 0, TAU); x.fill();
+  x.fillStyle = "#fff";
+  x.beginPath();
+  for (let i = 0; i < 5; i++) {
+    const a = (i * 4 * Math.PI / 5) - Math.PI/2;
+    const r = i === 0 ? 2.2 : 2.2;
+    x.lineTo(20 + Math.cos(a) * r, 2 + Math.sin(a) * r);
+  }
+  x.closePath(); x.fill();
+}
+function drawClaws(x) {
+  x.save();
+  x.strokeStyle = "#ced4da"; x.lineWidth = 3;
+  // Shorter, starting at hands
+  x.beginPath(); x.moveTo(-14, 0); x.lineTo(-24, -5); x.stroke();
+  x.beginPath(); x.moveTo(14, 0); x.lineTo(24, -5); x.stroke();
+  x.beginPath(); x.moveTo(-12, 3); x.lineTo(-20, 0); x.stroke();
+  x.beginPath(); x.moveTo(12, 3); x.lineTo(20, 0); x.stroke();
+  x.restore();
+}
+function drawRepulsors(x) {
+  x.fillStyle = "#ffd43b";
+  x.beginPath(); x.arc(16, -2, 4, 0, TAU); x.fill();
+  x.beginPath(); x.arc(-16, -2, 4, 0, TAU); x.fill();
+}
+function drawBow(x) {
+  x.save(); x.translate(-5, 0);
+  x.strokeStyle = "#a07a55"; x.lineWidth = 3.5;
+  // Curved limb
+  x.beginPath(); x.arc(20, 0, 12, -1.1, 1.1); x.stroke();
+  // Straight string
+  x.strokeStyle = "#e9ecef"; x.lineWidth = 1.8;
+  x.beginPath(); x.moveTo(20 + Math.cos(-1.1)*12, Math.sin(-1.1)*12); x.lineTo(20 + Math.cos(1.1)*12, Math.sin(1.1)*12); x.stroke();
+  x.restore();
+}
+function drawSword(x) {
+  x.strokeStyle = "#adb5bd"; x.lineWidth = 3.5;
+  x.beginPath(); x.moveTo(14, -10); x.lineTo(28, 12); x.stroke();
+  x.beginPath(); x.moveTo(-14, -10); x.lineTo(-28, 12); x.stroke();
+  x.strokeStyle = "#fff"; x.lineWidth = 1;
+  x.beginPath(); x.moveTo(16, -6); x.lineTo(24, 6); x.stroke();
+}
+function drawSwordRight(x) {
+  x.strokeStyle = "#adb5bd"; x.lineWidth = 3;
+  x.beginPath(); x.moveTo(14, -8); x.lineTo(26, 10); x.stroke();
+}
+function drawGun(x) {
+  x.fillStyle = "#495057";
+  x.fillRect(16, -3, 16, 5);
+  x.fillRect(26, -6, 5, 4);
+  x.fillStyle = "#adb5bd";
+  x.fillRect(18, -2, 8, 2);
+}
+function drawStaff(x) {
+  x.save();
+  x.strokeStyle = "#a07a55"; x.lineWidth = 3.2;
+  x.beginPath(); x.moveTo(16, -14); x.lineTo(16, 16); x.stroke();
+  x.fillStyle = "#ffd43b";
+  x.beginPath(); x.arc(16, -16, 3.5, 0, TAU); x.fill();
+  x.restore();
+}
+function drawCrescent(x) {
+  x.save();
+  x.fillStyle = "#f8f9fa";
+  x.beginPath();
+  x.arc(18, 0, 9, 0.4, Math.PI - 0.4);
+  x.arc(18, 0, 5, Math.PI - 0.4, 0.4, true);
+  x.closePath();
+  x.fill();
+  x.restore();
+}
+function drawGauntlet(x) {
+  x.save();
+  x.translate(18, -1);
+  x.lineJoin = "round"; x.lineCap = "round";
+  x.fillStyle = "#ffc929"; x.strokeStyle = "#6b4200"; x.lineWidth = 1.1;
+  const piece = (l, t, w, h, r) => { x.beginPath(); x.roundRect(l, t, w, h, r); x.fill(); x.stroke(); };
+  // Thumb, fingers, palm, then the flared cuff
+  x.save(); x.translate(-5.5, 1); x.rotate(-0.7); piece(-1.9, -7.5, 3.8, 9, 1.9); x.restore();
+  [[-6, -12.5], [-2.9, -14.5], [0.2, -14], [3.3, -11.5]].forEach(([l, t]) => piece(l, t, 2.9, -3 - t, 1.4));
+  piece(-6.2, -5.5, 12.6, 11, 2.5);
+  x.beginPath(); x.moveTo(-5.6, 5); x.lineTo(5.8, 5); x.lineTo(7.8, 11.5); x.lineTo(-7.6, 11.5); x.closePath(); x.fill(); x.stroke();
+  x.beginPath(); x.moveTo(-6.4, 8.2); x.lineTo(6.6, 8.2); x.stroke();
+  // Six stones
+  const gem = (a, b, r, c) => { x.fillStyle = c; x.beginPath(); x.arc(a, b, r, 0, TAU); x.fill(); x.lineWidth = 0.7; x.stroke(); };
+  gem(-4.5, -4, 1.5, "#9b5de5"); gem(-1.4, -4.6, 1.5, "#1c7ed6"); gem(1.7, -4.6, 1.5, "#e03131"); gem(4.8, -4, 1.5, "#ff7b00");
+  gem(-8, -2, 1.5, "#2fb344"); gem(0.1, 1, 2.6, "#fff35c");
+  x.restore();
+}
+
+function drawTail(x, kind = "thin", color = "#40c057") {
+  // Drawn before the body: starts behind the hip and sweeps out to the side
+  x.save(); x.lineCap = "round"; x.lineJoin = "round";
+  const EDGE = "rgba(255,255,255,0.45)";
+  const taper = (from, to) => { const P = t => { const u = 1 - t, b = [[4, 5], [22, 17], [33, 9], [28, -9]]; return [0, 1].map(k => u * u * u * b[0][k] + 3 * u * u * t * b[1][k] + 3 * u * t * t * b[2][k] + t * t * t * b[3][k]); };
+    [[EDGE, 2], [color, 0]].forEach(([c, grow]) => { x.strokeStyle = c; for (let i = 0; i < 24; i++) { x.lineWidth = from + (to - from) * i / 23 + grow; x.beginPath(); x.moveTo(...P(i / 24)); x.lineTo(...P((i + 1) / 24)); x.stroke(); } }); };
+  if (kind === "bushy") {
+    x.fillStyle = color; x.strokeStyle = EDGE; x.lineWidth = 1;
+    x.beginPath(); x.moveTo(5, 4); x.bezierCurveTo(16, 18, 32, 16, 31, -2); x.bezierCurveTo(31, -10, 34, -16, 27, -22); x.bezierCurveTo(17, -20, 21, -8, 18, -2); x.bezierCurveTo(16, 4, 11, 2, 5, 0); x.closePath(); x.fill(); x.stroke();
+    x.strokeStyle = "rgba(0,0,0,0.18)"; x.lineWidth = 1.4; x.beginPath(); x.moveTo(14, 7); x.quadraticCurveTo(27, 6, 26, -14); x.stroke();
+  } else if (kind === "sting") {
+    const pts = [[10, 8], [17, 9], [24, 6], [29, 0], [31, -8], [30, -16], [25, -23]];
+    x.strokeStyle = color; x.lineWidth = 2.4; x.beginPath(); x.moveTo(4, 5); pts.forEach(p => x.lineTo(...p)); x.stroke();
+    x.strokeStyle = "#2b3340"; x.lineWidth = 0.9; x.fillStyle = color;
+    pts.forEach(([a, b], i) => { x.beginPath(); x.arc(a, b, 3.7 - i * 0.18, 0, TAU); x.fill(); x.stroke(); });
+    x.beginPath(); x.moveTo(26, -27); x.quadraticCurveTo(19, -30, 14, -24); x.quadraticCurveTo(20, -25, 23, -21); x.closePath(); x.fill(); x.stroke();
+  } else {
+    taper(kind === "thick" ? 8 : 3.6, kind === "thick" ? 2 : 2.6);
+    if (kind === "point") { x.fillStyle = color; x.strokeStyle = EDGE; x.lineWidth = 1; x.beginPath(); x.moveTo(26, -17); x.lineTo(23, -8); x.lineTo(28, -10); x.lineTo(33, -7); x.closePath(); x.fill(); x.stroke(); }
+  }
+  x.restore();
+}
+function drawRings(x) {
+  x.strokeStyle = "#ffd43b"; x.lineWidth = 2.5;
+  x.beginPath(); x.arc(16, 0, 7, 0, Math.PI * 2); x.stroke();
+  x.beginPath(); x.arc(-16, 0, 7, 0, Math.PI * 2); x.stroke();
+  x.beginPath(); x.arc(16, 0, 4, 0, Math.PI * 2); x.stroke();
+  x.beginPath(); x.arc(-16, 0, 4, 0, Math.PI * 2); x.stroke();
+}
+function drawSonic(x) {
+  x.strokeStyle = "#ff6b6b"; x.lineWidth = 2.5;
+  x.beginPath(); x.arc(16, 0, 9, -0.6, 0.6); x.stroke();
+  x.beginPath(); x.arc(16, 0, 13, -0.5, 0.5); x.stroke();
+  x.beginPath(); x.arc(16, 0, 17, -0.4, 0.4); x.stroke();
+}
+
+function drawBaton(x) {
+  x.save();
+  x.strokeStyle = "#c92a2a"; x.lineWidth = 3.2;
+  // Pair, shorter
+  x.beginPath(); x.moveTo(12, -4); x.lineTo(20, 6); x.stroke();
+  x.beginPath(); x.moveTo(-12, -4); x.lineTo(-20, 6); x.stroke();
+  x.restore();
+}
+
+function drawAxe(x) {
+  x.save();
+  // Handle
+  x.strokeStyle = "#6b4a34"; x.lineWidth = 3;
+  x.beginPath(); x.moveTo(16, -6); x.lineTo(16, 12); x.stroke();
+  // Axe head
+  x.fillStyle = "#adb5bd";
+  x.beginPath();
+  x.moveTo(16, -10);
+  x.lineTo(26, -4);
+  x.lineTo(16, 2);
+  x.closePath();
+  x.fill();
+  x.restore();
+}
+// ==== The rig: shared arms, legs, bodies, faces and attack moves for every character ====
+// RIG is set at the start of each character's drawing. Colours always come from the character.
+const EDGE_LINE = "rgba(255,255,255,0.45)";
+let RIG = null, FACE = "", BUILD = "fit";
+function darker(c, f = 0.76) { const m = /^#(..)(..)(..)$/.exec(c); return m ? "#" + m.slice(1).map(v => Math.round(parseInt(v, 16) * f).toString(16).padStart(2, "0")).join("") : c; }
+function buildOf(name, bulk) { const role = hero(name)?.[2]; return bulk >= 1.2 ? role === "Power" || bulk >= 1.35 ? "hulk" : "stocky" : ["Agility", "Stealth", "Senses", "Mystic"].includes(role) ? "slim" : role === "Power" ? "stocky" : "fit"; }
+const MOVE_OF = { gun: "shoot", guns: "shoot", sonic: "shoot", bow: "bow", spear: "thrust", glaive: "thrust", staff: "raise", rod: "raise", gauntlet: "raise", claws: "claw", gauntlets: "claw", arm: "claw", rings: "cast", repulsors: "blast", shield: "throw", crescent: "throw", boomerang: "throw", cards: "throw" };
+const SWUNG = ["sword", "blade", "swords", "blades", "knives", "daggers", "sais", "axe", "hammer", "mjolnir", "mace", "crowbar", "batons", "billyclub", "chain"], WORN = ["claws", "gauntlets", "arm", "rings", "repulsors"];
+function setRig(name, outfit, conf, swing, amb, pose) {
+  const bulk = outfit.bulk || 1, gear = outfit.gear || [], g = gear.find(k => MOVE_OF[k] || SWUNG.includes(k)), hx = bulk >= 1.2 ? 17.5 : 14.5, a = pose.a > 0 && pose.a < 1 ? pose.a : 0;
+  const mix = (p, q, u) => p + (q - p) * ease(clamp01(u));
+  // rest -> wind up -> strike (lands at .45) -> back to rest
+  const go = (rest, back, hit) => !a ? rest : a < 0.27 ? mix(rest, back, a / 0.27) : a < 0.45 ? mix(back, hit, (a - 0.27) / 0.18) : a < 0.62 ? hit : mix(hit, rest, (a - 0.62) / 0.38);
+  const move = SWUNG.includes(g) ? "swing" : MOVE_OF[g] || (CONTACT.includes(conf.family) ? "punch" : "cast"), r = -0.08 - swing * 0.5, l = 0.08 - swing * 0.5;
+  RIG = { a, move, amb, color: conf.color, hr: [hx, 5], hl: [-hx, 5], R: r, L: l, wr: 0, wl: 0, dx: 0, reach: 1, pull: 0, fire: a > 0.4 && a < 0.66 ? 1 - (a - 0.4) / 0.26 : 0 };
+  if (pose.hurt) { RIG.R = -0.9; RIG.L = 0.9; }
+  if (pose.ko) { RIG.R = -0.35; RIG.L = 0.35; }
+  if (a) {
+    if (move === "swing") { RIG.R = go(r, -2.5, bulk >= 1.2 ? -0.6 : -1); RIG.wr = go(0, -0.7, 1.35); RIG.L = go(l, 1.9, 0.7); RIG.wl = go(0, -0.5, 0.9); RIG.dx = go(0, 0, bulk >= 1.2 ? -8 : -3); }
+    if (move === "shoot") { RIG.R = go(r, -1.4, -1.5); RIG.L = go(l, 1.2, 1.35); RIG.wr = RIG.wl = -0.3 * RIG.fire; RIG.dx = -3.5 * RIG.fire; }
+    if (move === "bow") { RIG.R = go(r, -1.1, -1.1); RIG.L = go(l, -0.9, 0.5); RIG.pull = a < 0.42 ? ease(clamp01(a / 0.3)) : 0; }
+    if (move === "thrust") { RIG.R = go(r, -0.5, -1.35); RIG.wr = go(0, 1.35, 1.5); RIG.dx = go(0, -10, bulk >= 1.2 ? -8 : -5); }
+    if (move === "raise") { RIG.R = go(r, -1.4, -2.3); RIG.L = go(l, 0.5, 1.2); }
+    if (move === "claw" || move === "punch") { RIG.R = go(r, 0.7, -1.55); RIG.L = go(l, 0.9, 0.25); RIG.reach = go(1, 0.85, 1.3); }
+    if (move === "blast") { RIG.R = go(r, -0.7, -1.5); RIG.L = go(l, 0.7, 1.5); }
+    if (move === "throw") { RIG.R = go(r, 0.8, -1.7); RIG.L = go(l, 0.8, 0.5); }
+    if (move === "cast") { RIG.R = go(r, -0.6, -1.95); RIG.L = go(l, 0.6, 1.95); }
+  }
+  if (WORN.includes(g)) { RIG.wr = RIG.R; RIG.wl = -RIG.L; }
+  FACE = pose.ko ? "ko" : pose.hurt ? "hurt" : a > 0.12 && a < 0.8 ? "fierce" : !pose.still && amb > 1 && (amb * 0.8 + (name.charCodeAt(2) || 0) * 0.37) % 3.4 < 0.1 ? "blink" : "";
+  BUILD = buildOf(name, bulk);
+}
+function limbLine(x) { x.strokeStyle = EDGE_LINE; x.lineWidth = 1; x.stroke(); }
+function rigArms(x, l, y, w, h, r) {
+  const c = x.fillStyle, thin = BUILD === "slim" ? 0.86 : 1, wide = BUILD === "hulk" ? 1.22 : BUILD === "stocky" ? 1.08 : 1;
+  const arm = (px, turn, reach) => {
+    const W = w * thin, H = h * reach, b = W * wide;
+    x.save(); x.translate(px, y + 2); x.rotate(turn); x.lineJoin = "round";
+    x.fillStyle = c; x.beginPath(); x.moveTo(-W / 2, 0); x.quadraticCurveTo(-W / 2, -3, 0, -3); x.quadraticCurveTo(W / 2, -3, W / 2, 0); x.lineTo(b / 2, H - 5); x.lineTo(-b / 2, H - 5); x.closePath(); x.fill(); limbLine(x);
+    x.fillStyle = darker(c); x.beginPath(); x.roundRect(-b / 2 - 0.4, H - 6.4, b + 0.8, 6.2, 2.8); x.fill(); limbLine(x);
+    x.restore(); return [px - (H - 3.5) * Math.sin(turn), y + 2 + (H - 3.5) * Math.cos(turn)];
+  };
+  RIG.hl = arm(l + w / 2, RIG.L, 1); RIG.hr = arm(r + w / 2, RIG.R, RIG.reach);
+  if (RIG.move === "cast" && RIG.a > 0.1 && RIG.a < 0.8) [RIG.hl, RIG.hr].forEach(([p, q]) => { const u = Math.sin(clamp01((RIG.a - 0.1) / 0.7) * Math.PI); x.fillStyle = RIG.color + "55"; x.beginPath(); x.arc(p, q, 9 * u, 0, TAU); x.fill(); x.fillStyle = RIG.color; x.beginPath(); x.arc(p, q, 5 * u, 0, TAU); x.fill(); x.fillStyle = "#fff"; x.beginPath(); x.arc(p, q, 2.2 * u, 0, TAU); x.fill(); });
+  x.fillStyle = c; x.strokeStyle = EDGE_LINE; x.lineWidth = 1;
+}
+function rigLegs(x, l, y, w, h, r, swing) {
+  const c = x.fillStyle, W = w * (BUILD === "slim" ? 0.88 : BUILD === "stocky" ? 1.06 : 1);
+  [[l + (w - W), Math.max(0, swing), -1], [r, Math.max(0, -swing), 1]].forEach(([a, up, m]) => {
+    const b = y - up * 28; x.fillStyle = c; x.beginPath(); x.roundRect(a, b, W, h - 2, 1.5); x.fill(); limbLine(x);
+    x.fillStyle = darker(c, 0.68); x.beginPath(); x.roundRect(m < 0 ? a - 2.2 : a - 0.4, b + h - 6, W + 2.6, 6, [2.6, 2.6, 1.4, 1.4]); x.fill(); limbLine(x);
+  });
+  x.fillStyle = c; x.strokeStyle = EDGE_LINE; x.lineWidth = 1;
+}
+function torsoPath(x, l, t, w, h) {
+  const R = w / 2, b = t + h, [top, mid, low] = { slim: [0.95, 0.84, 0.82], fit: [1.04, 0.95, 0.88], stocky: [1, 1.1, 1.03], hulk: [1.14, 1.03, 0.82] }[BUILD], m = t + h * 0.55;
+  x.beginPath(); x.moveTo(-R * top + 4, t); x.lineTo(R * top - 4, t); x.quadraticCurveTo(R * top, t, R * top, t + 4); x.quadraticCurveTo(R * mid, m, R * low, b - 2); x.quadraticCurveTo(R * low, b, R * low - 2, b); x.lineTo(-R * low + 2, b); x.quadraticCurveTo(-R * low, b, -R * low, b - 2); x.quadraticCurveTo(-R * mid, m, -R * top, t + 4); x.quadraticCurveTo(-R * top, t, -R * top + 4, t); x.closePath();
+}
+function rigTorso(x, l, t, w, h) {
+  const c = x.fillStyle;
+  const R = w / 2; torsoPath(x, l, t, w, h); x.fill(); limbLine(x);
+  x.fillStyle = "rgba(0,0,0,0.16)"; x.beginPath(); x.ellipse(0, t + 1, R * 0.62, 3.2, 0, 0, Math.PI); x.fill();
+  x.fillStyle = c;
+}
+// Eyes and mouths change with the fight. Colours are whatever the character set.
+function rigEye(x, a, b, r, ry = r, turn = 0) {
+  const pupil = r < 0.8, m = a < 0 ? -1 : 1;
+  if (!FACE || FACE === "fierce" || r > 3.3 && !["ko", "hurt"].includes(FACE)) {
+    x.beginPath(); x.ellipse(a, b, r, ry, turn, 0, TAU); x.fill();
+    if (FACE === "fierce" && !pupil && r < 3.3) { x.save(); x.strokeStyle = x.fillStyle; x.lineWidth = 1.3; x.lineCap = "round"; x.beginPath(); x.moveTo(m * 1.5, b - ry - 0.7); x.lineTo(m * 6, b - ry - 2.9); x.stroke(); x.restore(); }
+    return;
+  }
+  if (pupil) return;
+  x.save(); x.strokeStyle = x.fillStyle; x.lineWidth = 1.5; x.lineCap = x.lineJoin = "round"; x.beginPath(); const q = 2;
+  if (FACE === "ko") { x.moveTo(a - q, b - q); x.lineTo(a + q, b + q); x.moveTo(a + q, b - q); x.lineTo(a - q, b + q); }
+  else if (FACE === "hurt") { x.moveTo(a + m * q, b - q); x.lineTo(a - m * q * 0.8, b); x.lineTo(a + m * q, b + q); }
+  else { x.moveTo(a - q, b); x.quadraticCurveTo(a, b + 1.2, a + q, b); }
+  x.stroke(); x.restore();
+}
+function rigMouth(x, name, b, r = 2.2) {
+  if (FACE === "fierce") { x.save(); x.fillStyle = "#fff"; x.lineWidth = 0.9; x.beginPath(); x.roundRect(-3.2, b - 0.4, 6.4, 3.2, 1); x.fill(); x.stroke(); x.beginPath(); [-1.1, 1.1].forEach(q => { x.moveTo(q, b - 0.4); x.lineTo(q, b + 2.8); }); x.moveTo(-3.2, b + 1.2); x.lineTo(3.2, b + 1.2); x.lineWidth = 0.6; x.stroke(); x.restore(); return; }
+  if (FACE === "hurt") { x.save(); x.fillStyle = "#5c1522"; x.beginPath(); x.ellipse(0, b + 1.4, 1.9, 2.3, 0, 0, TAU); x.fill(); x.restore(); return; }
+  x.beginPath();
+  if (FACE === "ko") { x.moveTo(-3, b + 1.6); x.quadraticCurveTo(-1.5, b, 0, b + 1.6); x.quadraticCurveTo(1.5, b + 3.2, 3, b + 1.6); }
+  else if (VILLAINS.has(name)) { x.moveTo(-r, b + 1.4); x.quadraticCurveTo(0, b - 0.6, r, b + 1.4); }
+  else x.arc(0, b, r, 0.2, Math.PI - 0.2);
+  x.stroke();
+}
+// ---- Things worn or ridden, all drawn before the body ----
+function drawWings(x, kind = "metal", color = "#adb5bd") {
+  const flap = Math.sin((RIG?.amb || 0) * 3.4) * 0.09, light = "rgba(255,255,255,0.5)", dark = "rgba(0,0,0,0.28)";
+  const fill = (c, pts) => { x.fillStyle = c; x.beginPath(); pts.forEach((p, i) => p.length === 4 ? x.quadraticCurveTo(...p) : i ? x.lineTo(...p) : x.moveTo(...p)); x.closePath(); x.fill(); x.strokeStyle = light; x.lineWidth = 0.9; x.stroke(); };
+  const line = (c, w, pts) => { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); pts.forEach((p, i) => p.length === 4 ? x.quadraticCurveTo(...p) : i ? x.lineTo(...p) : x.moveTo(...p)); x.stroke(); };
+  [-1, 1].forEach(m => {
+    x.save(); x.lineCap = x.lineJoin = "round"; x.scale(m, 1); x.translate(6, -6); x.rotate(flap);
+    if (kind === "feather") {
+      fill(color, [[0, 0], [8, -18, 25, -21], [28, -21], [27, -14], [28, -8], [24, -5], [24, 0], [19, 1], [18, 6], [12, 6], [2, 8]]);
+      [[25, -13, 12, -8], [22, -5, 11, -4], [17, 1, 9, 0]].forEach(([a, b, c, d]) => line(dark, 1, [[a, b], [c, d]])); line(dark, 1.2, [[3, -1], [10, -13, 24, -17]]);
+    } else if (kind === "bug") {
+      x.globalAlpha *= 0.72; x.fillStyle = color; x.strokeStyle = "#ffffff"; x.lineWidth = 1;
+      [[13, -9, 14, 5.6, -0.6], [10, 4, 10, 4.4, 0.35]].forEach(([a, b, c, d, t]) => { x.beginPath(); x.ellipse(a, b, c, d, t, 0, TAU); x.fill(); x.stroke(); }); line("#fff", 0.8, [[2, -1], [21, -15]]); line("#fff", 0.8, [[2, 1], [17, 7]]);
+    } else if (kind === "energy") {
+      x.globalAlpha *= 0.6; fill(color, [[0, 0], [10, -24, 28, -22], [20, -13], [28, -10], [19, -4], [24, 2], [12, 4], [2, 6]]); x.globalAlpha /= 0.6; line("#fff", 1.2, [[2, 0], [11, -17, 25, -20]]);
+    } else {
+      fill(color, [[0, -1], [9, -17], [28, -19], [26, -12], [22, -11], [24, -4], [18, -4], [19, 3], [12, 2], [2, 7]]);
+      line(dark, 1, [[24, -12], [8, -8]]); line(dark, 1, [[20, -4], [7, -3]]); line(light, 1.8, [[2, -2], [10, -15], [26, -17]]); x.fillStyle = "#495057"; x.beginPath(); x.arc(3, 1, 2.6, 0, TAU); x.fill();
+    }
+    x.restore();
+  });
+}
+function drawGlider(x, color) {
+  const t = RIG?.amb || 0, f = 4 + Math.sin(t * 22) * 1.6;
+  x.save(); x.translate(0, 24.5); x.rotate(Math.sin(t * 2.3) * 0.05); x.lineJoin = "round";
+  [-11, 11].forEach(a => [["#ff922b", 1], ["#ffe066", 0.55]].forEach(([c, z]) => { x.fillStyle = c; x.beginPath(); x.moveTo(a - 2.6 * z, 3); x.lineTo(a, 3 + f * 1.7 * z); x.lineTo(a + 2.6 * z, 3); x.fill(); }));
+  x.fillStyle = color; x.strokeStyle = EDGE_LINE; x.lineWidth = 1; x.beginPath(); x.moveTo(-27, -5); x.quadraticCurveTo(-14, -2, -6, -1); x.lineTo(6, -1); x.quadraticCurveTo(14, -2, 27, -5); x.quadraticCurveTo(22, 5, 11, 4); x.lineTo(0, 6.5); x.lineTo(-11, 4); x.quadraticCurveTo(-22, 5, -27, -5); x.closePath(); x.fill(); x.stroke();
+  x.fillStyle = "rgba(0,0,0,0.3)"; x.beginPath(); x.ellipse(0, 1.6, 9, 1.6, 0, 0, TAU); x.fill(); x.restore();
+}
+function drawTentacles(x, kind = "whip", color = "#adb5bd") {
+  const t = RIG?.amb || 0, out = RIG?.a ? Math.sin(RIG.a * Math.PI) * 5 : 0; x.save(); x.lineCap = x.lineJoin = "round";
+  const arms = kind === "metal" ? [[28, -26, -2, -22], [31, 10, 4, 20]] : [[29, 2, 6, 24]];
+  [-1, 1].forEach(m => arms.forEach(([a, b, s, dip], i) => {
+    const wob = Math.sin(t * 2 + i * 2 + m) * 2.4, P = u => { const v = 1 - u, X = [6, 16, 24 + wob, a + out * (m > 0 ? 0.5 : 0)], Y = [s, dip, b + 14 * (i || kind === "whip" ? 1 : -0.2), b + wob]; return [m * (v * v * v * X[0] + 3 * v * v * u * X[1] + 3 * v * u * u * X[2] + u * u * u * X[3]), v * v * v * Y[0] + 3 * v * v * u * Y[1] + 3 * v * u * u * Y[2] + u * u * u * Y[3]]; };
+    const path = () => { x.beginPath(); for (let k = 0; k <= 16; k++) x.lineTo(...P(k / 16)); };
+    x.strokeStyle = "#2b3340"; x.lineWidth = 5.4; path(); x.stroke(); x.strokeStyle = color; x.lineWidth = 3.8; path(); x.stroke();
+    if (kind === "metal") {
+      x.strokeStyle = "rgba(0,0,0,0.35)"; x.lineWidth = 1.2; for (let k = 1; k < 9; k++) { const [p, q] = P(k / 9), [p2, q2] = P(k / 9 + 0.02), n = Math.hypot(p2 - p, q2 - q) || 1, ux = -(q2 - q) / n * 2, uy = (p2 - p) / n * 2; x.beginPath(); x.moveTo(p - ux, q - uy); x.lineTo(p + ux, q + uy); x.stroke(); }
+      const [p, q] = P(1), [p0, q0] = P(0.9); x.save(); x.translate(p, q); x.rotate(Math.atan2(q - q0, p - p0)); [["#2b3340", 3.6], [color, 2.2]].forEach(([c, w]) => { x.strokeStyle = c; x.lineWidth = w; [-1, 0, 1].forEach(z => { x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(3, z * 4.5, 6, z * 2.6); x.stroke(); }); }); x.restore();
+    } else { x.strokeStyle = "rgba(255,255,255,0.4)"; x.lineWidth = 1; path(); x.stroke(); }
+  }));
+  x.restore();
+}
+const SIZES={"War Machine": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-20, -8, 8, 14, 12]}, "Thanos": {"l": [-12, 6, 10, 22, 2], "t": [-14, -14, 28, 22], "a": [-22, -8, 8, 16, 14], "h": [0, -28, 12]}, "Luke Cage": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Magneto": {"l": [-10, 6, 8, 18, 2]}, "Venom": {"l": [-11, 6, 9, 20, 2], "t": [-13, -14, 26, 22], "a": [-18, -8, 6, 14, 12], "h": [0, -26, 11]}, "Carnage": {"l": [-11, 6, 9, 20, 2], "t": [-13, -14, 26, 22], "a": [-18, -8, 6, 14, 12], "h": [0, -26, 11]}, "Kingpin": {"l": [-12, 6, 10, 20, 2], "t": [-14, -14, 28, 22], "a": [-22, -8, 8, 16, 14], "h": [0, -28, 12]}, "Apocalypse": {"h": [0, -25, 10.5]}, "Rhino": {"l": [-12, 4, 10, 22, 2], "t": [-14, -16, 28, 22], "a": [-22, -10, 8, 16, 14], "h": [0, -28, 12]}, "Lizard": {"b": ["drawTail", "thick", "#40c057"]}, "Scorpion": {"b": ["drawTail", "sting", "#ffd43b"]}, "Morbius": {"h": [0, -25, 10.5]}, "Tombstone": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Omega Red": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12], "b": ["drawTentacles", "whip", "#ced4da"]}, "Cull Obsidian": {"l": [-14, 4, 12, 24, 2], "t": [-16, -16, 32, 22], "a": [-26, -10, 10, 18, 16], "h": [0, -30, 13]}, "Absorbing Man": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Titania": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Surtur": {"l": [-14, 4, 12, 24, 2], "t": [-16, -16, 32, 22], "a": [-24, -10, 8, 16, 16], "h": [0, -30, 13]}, "Iron Monger": {"l": [-13, 4, 11, 22, 2], "t": [-15, -16, 30, 22], "a": [-24, -10, 9, 18, 15], "h": [0, -28, 12]}, "Executioner": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Destroyer": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}};
+// Ready-made hair, helmets, beards and suits. Any colour, any character.
+const HAIR = {
+  short: "M-10.3 -22Q-11.2 -35.4 0 -35.6Q11.2 -35.4 10.3 -22L8.7 -24.5Q8 -29.6 0 -29.6Q-8 -29.6 -8.7 -24.5Z",
+  parted: "M-10.3 -22Q-11.4 -35.8 0 -36Q11.4 -35.8 10.3 -22L8.8 -25Q6 -30 -3 -32.4Q-5 -28.6 -8.8 -25Z",
+  swept: "M-10.2 -22Q-12 -33 -4 -36.4Q5 -40 10.8 -33.4Q11.8 -28 10.3 -22L8.7 -25.6Q3 -27.6 -2 -31Q-7 -30 -8.8 -25Z",
+  slick: "M-10.2 -23Q-10.8 -35.6 0 -35.6Q10.8 -35.6 10.2 -23Q8 -30 3 -31L0 -28.4L-3 -31Q-8 -30 -10.2 -23Z",
+  buzz: "M-10 -25Q-10.2 -34.9 0 -34.9Q10.2 -34.9 10 -25Q7.4 -31.2 0 -31.2Q-7.4 -31.2 -10 -25Z",
+  bangs: "M-10.6 -19Q-12 -36 0 -36Q12 -36 10.6 -19L8.9 -27.4H-8.9Z",
+  spiky: "M-10.3 -22L-13.4 -30L-9.6 -30.8L-9.4 -37L-4.4 -34.4L-1 -40.4L3 -34.8L8.2 -38.4L9 -31.6L13.4 -30L10.3 -22L8.2 -26L5 -29.8L2 -27L-1 -30.4L-4 -27L-7 -29.8L-8.7 -25Z",
+  mohawk: "M-3 -28L-4.4 -36L-1.6 -35L0 -41L1.8 -35.4L4.6 -36.4L3 -28Q0 -30 -3 -28Z",
+};
+const HELMET = {
+  open: "M-11 -21Q-11.6 -36 0 -36Q11.6 -36 11 -21L9.6 -14.4L6.8 -15.6L8 -24.6Q0 -30 -8 -24.6L-6.8 -15.6L-9.6 -14.4Z",
+  cowl: "M-10.6 -24Q-10.6 -35 0 -35Q10.6 -35 10.6 -24Q10.4 -20 8.6 -19.2L5 -21.2H-5L-8.6 -19.2Q-10.4 -20 -10.6 -24Z",
+  hood: "M-12.4 -11Q-14.4 -37 0 -38.4Q14.4 -37 12.4 -11L7.6 -14.4Q10.4 -30 0 -31.4Q-10.4 -30 -7.6 -14.4Z",
+  crown: "M-10 -28.6L-11.2 -38.6L-6 -34.4L0 -41L6 -34.4L11.2 -38.6L10 -28.6Q0 -32.6 -10 -28.6Z",
+  band: "M-10.2 -30.6Q0 -33.4 10.2 -30.6L10.2 -26.8Q0 -29.6 -10.2 -26.8Z",
+};
+const SUIT = {
+  vest: ["2M-13 -13L-4.4 -13Q-1.8 -4 -4.4 9L-13 9Z"], yoke: ["1M-13 -13H13V-5.4Q6 -5 0 1Q-6 -5 -13 -5.4Z"], sides: ["2M-13 -13L-8.4 -13Q-4.6 -2 -7.6 9L-13 9Z"],
+  center: ["1M-4 -13H4L3 9H-3Z"], sash: ["1M-13 -7V-13H-7L13 3V9H8Z"], half: ["1M0 -13H13V9H0Z"], hem: ["1M-13 -1Q0 4 13 -1V9H-13Z"],
+  lapels: ["2M-2 -13L-7.6 -13L-9.4 -5.4L-6 -4.6L0 6Z"], robe: ["1M-9 -13L-5.4 -13L5.6 9H1.6Z", "1M9 -13L5.4 -13L-0.6 -1L1.4 2.6Z"], vneck: ["1M-6 -13L0 -3L6 -13Z"],
+  plates: ["2M-1 -10.4H-9.6Q-10.6 -3.4 -6.4 -2.2H-1Z", "2M-1 -1H-6.4L-5.6 3H-1Z"], ribs: ["2M-2 -9L-13 -12V-9.4L-2 -6.2Z", "2M-2 -4L-13 -7V-4.4L-2 -1.2Z", "2M-2 1L-13 -2V0.6L-2 3.8Z"],
+  chevron: ["1M-13 -11L0 -2L13 -11V-5.6L0 3.6L-13 -5.6Z"], shorts: ["1M-13 2Q0 5 13 2V9H-13Z"], fur: ["2M0 -8Q-2 -5 -4 -8Q-6 -4.6 -8 -7.6Q-10 -4 -13 -7V-13H0Z"],
+};
+const addStyles = (d, raw) => {
+  const paths = (c, L) => L.forEach(p => d[p[0] === "2" ? "shape2" : "shape"](c, p.slice(1)));
+  d.suit = (c, k) => k === "scales" ? [-9, -5, -1, 3].forEach((b, r) => { for (let a = -10 + r % 2 * 2.5; a <= 10; a += 5) d.line(c, 1.1, `M${a - 2.5} ${b}Q${a} ${b + 4} ${a + 2.5} ${b}`); })
+    : k === "straps" ? (d.line2(c, 2.8, "M-7.6 -13L-3.6 9"), d.line(c, 2.2, "M-6 -1H6")) : k === "muscles" ? (d.line2(c, 1.2, "M-8.4 -4.6Q-4 -1.6 0 -4.4M0 -9V6M-5 0.4H0M-5 3.4H0")) : paths(c, SUIT[k] || SUIT.vest);
+  d.belt = (c, buckle) => { d.shape(c, "M-13 3.8H13V6.8H-13Z"); if (buckle) d.oval(buckle, 0, 5.3, 2.3, 2); };
+  d.collar = (c, high) => d.shape2(c, high ? "M-1 -11L-9 -10L-11.6 -20L-6 -15Z" : "M0 -9L-8 -11L-6.6 -14.6L0 -13Z");
+  d.pads = c => d.shape2(c, "M-6 -12.6Q-14 -15.4 -17.4 -8.4L-15 -5.6Q-11 -9 -6.4 -7.6Z");
+  d.hair = (c, k) => { if (k === "curly") { [[-9, -25], [-9.6, -30], [-6, -34], [0, -35.6], [6, -34], [9.6, -30], [9, -25], [-3.4, -31.4], [3.4, -31.4]].forEach(([a, b]) => d.oval(c, a, b, 3.9)); return; } d.shape(c, HAIR[k] || HAIR.short); };
+  d.helmet = (c, k) => d.shape(c, HELMET[k] || HELMET.open);
+  d.beard = (c, k) => k === "goatee" ? d.shape(c, "M-3 -17.6H3L0 -11.6Z") : k === "mustache" ? d.shape(c, "M0 -22.4Q-5 -23 -6.4 -19.4Q-3 -20.8 0 -21Q3 -20.8 6.4 -19.4Q5 -23 0 -22.4Z") : d.shape(c, "M-10.2 -23Q-10.8 -12.4 0 -11Q10.8 -12.4 10.2 -23Q8.6 -19 5 -18.4Q3 -17 0 -17Q-3 -17 -5 -18.4Q-8.6 -19 -10.2 -23Z");
+  d.horns = (c, k) => d.shape2(c, k === "small" ? "M-3.4 -32L-6.8 -39.6L-8 -30Z" : k === "ears" ? "M-3 -33L-9.6 -41L-10 -28Z" : "M-6 -32Q-15 -31 -14.6 -41.6Q-19 -30 -9.6 -26Z");
+};
+// ---- Character kit: each character is a short list of shapes ----
+const ART = {};
+function makeKit(x, name, swing) {
+  const S = SIZES[name] || {}, L = S.l || [-9, 6, 7, 18, 2], T = S.t || [-11, -12, 22, 20], A = S.a || [-18, -6, 7, 14, 11], H = S.h || [0, -24, 10], late = [];
+  let zone = "back", held = false;
+  const onHead = () => { x.translate(H[0], H[1]); x.scale(H[2] / 10, H[2] / 10); x.translate(0, 24); };
+  const onBody = () => { x.translate(T[0] + T[2] / 2, T[1] + T[3] / 2); x.scale(T[2] / 22, T[3] / 20); x.translate(0, 2); };
+  const inZone = f => { x.save(); if (zone === "free") {} else if (zone === "head" || zone === "hair") onHead(); else onBody(); f(); x.restore(); };
+  const both = f => { f(); x.save(); x.scale(-1, 1); f(); x.restore(); };
+  const shape = (c, p) => { x.fillStyle = c; x.fill(new Path2D(p)); };
+  const oval = (c, a, b, rx, ry = rx, t = 0) => { x.fillStyle = c; x.beginPath(); x.ellipse(a, b, rx, ry, t, 0, TAU); x.fill(); };
+  const line = (c, w, p) => { x.strokeStyle = c; x.lineWidth = w; x.lineCap = x.lineJoin = "round"; x.stroke(new Path2D(p)); };
+  const free = () => { if (held) { x.restore(); held = false; } };
+  const d = {
+    cape: c => { zone = "back"; inZone(() => shape(c, "M-10 -8Q-27 6 -14 30Q0 17 14 30Q27 6 10 -8Z")); },
+    longHair: (c, len = 8) => { zone = "hair"; inZone(() => { oval(c, 0, -25, 11.4); shape(c, `M-11 -27Q-14.5 -12 -11.5 ${len}Q0 ${len - 5} 11.5 ${len}Q14.5 -12 11 -27Z`); }); zone = "back"; },
+    legs: c => { x.fillStyle = c; rigLegs(x, ...L, swing); },
+    torso: c => { x.fillStyle = c; rigTorso(x, ...T); x.save(); torsoPath(x, ...T); x.clip(); held = true; zone = "chest"; },
+    arms: (c, metal) => { // a second colour gives one arm its own colour
+      free(); const half = (q, l) => { x.save(); x.beginPath(); x.rect(l, -60, 60, 120); x.clip(); x.fillStyle = q; rigArms(x, ...A); x.restore(); };
+      if (metal) { half(c, -60); half(metal, 0); } else { x.fillStyle = c; rigArms(x, ...A); } zone = "over"; },
+    head: c => { free(); x.fillStyle = c; x.beginPath(); x.arc(...H, 0, TAU); x.fill(); zone = "head"; },
+    shape: (c, p) => inZone(() => shape(c, p)), shape2: (c, p) => inZone(() => both(() => shape(c, p))),
+    oval: (...a) => inZone(() => oval(...a)), oval2: (...a) => inZone(() => both(() => oval(...a))),
+    line: (...a) => inZone(() => line(...a)), line2: (...a) => inZone(() => both(() => line(...a))),
+    text: (c, t, a, b, s) => inZone(() => { x.fillStyle = c; x.font = `900 ${s}px sans-serif`; x.textAlign = "center"; x.fillText(t, a, b); }),
+    star: (c, a, b, r) => inZone(() => { x.fillStyle = c; x.beginPath(); for (let i = 0; i < 5; i++) { const q = i * 4 * Math.PI / 5 - Math.PI / 2; x.lineTo(a + Math.cos(q) * r, b + Math.sin(q) * r); } x.closePath(); x.fill(); }),
+    // eyes and mouths always go on last, so nothing can cover them
+    eyes: (c, r = 1.6) => { late.push(() => { x.fillStyle = c; rigEye(x, -3.2, -24, r); rigEye(x, 3.2, -24, r); }); },
+    lenses: (c, w = 3.4, h = 2, tilt = 0.2, pupil) => { late.push(() => { x.fillStyle = c; rigEye(x, -3.9, -24, w, h, tilt); rigEye(x, 3.9, -24, w, h, -tilt); if (pupil && !["ko", "hurt"].includes(FACE)) { oval(pupil, -3.9, -24, Math.min(1.3, h * 0.6)); oval(pupil, 3.9, -24, Math.min(1.3, h * 0.6)); } }); },
+    mouth: (c = "#1a1a1a") => { late.push(() => { x.strokeStyle = c; x.lineWidth = 1.2; rigMouth(x, name, -20.2, 2.2); }); },
+    face: (c = "#1a1a1a") => { d.eyes(c); if (c === "#1a1a1a") late.push(() => { x.fillStyle = "#fff"; rigEye(x, -2.8, -24.3, 0.5); rigEye(x, 3.6, -24.3, 0.5); }); d.mouth(c); },
+  };
+  // own body shapes: no scaling or trimming, face goes wherever it is told
+  d.free = () => { free(); zone = "free"; };
+  d.eyesAt = (c, a, b, gap, r = 1.8, pupil) => { late.push(() => { x.save(); x.translate(a, b); (gap ? [-gap / 2, gap / 2] : [0]).forEach(q => { x.fillStyle = c; rigEye(x, q, 0, r); if (pupil && !["ko", "hurt", "blink"].includes(FACE)) oval(pupil, q, 0, r * 0.5); }); x.restore(); }); d.own = true; };
+  d.mouthAt = (c, a, b, size = 1) => { late.push(() => { x.save(); x.translate(a, b); x.scale(size, size); x.strokeStyle = c; x.lineWidth = 1.2; rigMouth(x, name, 0, 2.2); x.restore(); }); d.own = true; };
+  // over the eyes: a patch on one side, or glasses (they come off when hit)
+  d.patch = (c = "#212529", side = -1) => { const m = side < 0 ? -1 : 1; d.over = () => { x.fillStyle = c; x.beginPath(); x.ellipse(m * 3.4, -24, 3, 2.7, 0, 0, TAU); x.fill(); x.strokeStyle = c; x.lineWidth = 1.1; x.beginPath(); x.moveTo(m * 9.6, -27.6); x.lineTo(m * 3, -25); x.lineTo(-m * 7.6, -30.4); x.stroke(); }; };
+  d.glasses = (c = "#212529") => { d.over = () => { if (FACE === "ko" || FACE === "hurt") return; x.fillStyle = c; x.beginPath(); x.roundRect(-7.4, -26.2, 6.4, 4.4, 1.6); x.roundRect(1, -26.2, 6.4, 4.4, 1.6); x.fill(); x.strokeStyle = c; x.lineWidth = 1; x.beginPath(); x.moveTo(-9.8, -25); x.lineTo(9.8, -25); x.stroke(); }; };
+  addStyles(d);
+  d.back = () => { const b = S.b; if (b) ({ drawWings, drawTail, drawTentacles, drawGlider })[b[0]](x, ...b.slice(1)); };
+  d.finish = () => { free(); x.save(); if (!d.own) onHead(); late.forEach(f => f()); if (d.over) d.over(); x.restore(); };
+  return d;
+}
+// War Machine: bulky gray armor with red shoulder accents.
+ART["War Machine"] = d => {
+  d.legs("#adb5bd"); d.torso("#adb5bd");
+  d.suit("#868e96", "ribs");
+  d.belt("#495057", "#c92a2a");
+  d.arms("#adb5bd"); d.pads("#c92a2a"); d.head("#adb5bd");
+  d.helmet("#868e96", "cowl");
+  d.lenses("#74c0fc", 2.5, 1.2, 0.1);
+};
+
+// Star-Lord: red jacket and mask with lower-half detail.
+ART["Star-Lord"] = d => {
+  d.legs("#212529"); d.torso("#c92a2a");
+  d.suit("#212529", "sides");
+  d.arms("#c92a2a"); d.head("#212529");
+  d.helmet("#c92a2a", "cowl");
+  d.shape("#ffd43b", "M-5 -21L-3 -18L0 -20L3 -18L5 -21L3 -15L-3 -15Z");
+  d.lenses("#ffd43b", 3.2, 1.6, 0.1);
+};
+
+// Thanos: purple skin and gold armored chest.
+ART["Thanos"] = d => {
+  d.legs("#6f42c1"); d.torso("#6f42c1");
+  d.suit("#ffd43b", "plates");
+  d.belt("#ffd43b", "#6f42c1");
+  d.arms("#6f42c1"); d.head("#6f42c1");
+  d.lenses("#ffd43b", 2.8, 1.4, 0);
+};
+
+// Luke Cage: yellow shirt, blue pants, dark skin.
+ART["Luke Cage"] = d => {
+  d.legs("#4c6ef5"); d.torso("#ffd43b");
+  d.suit("#4c6ef5", "shorts");
+  d.arms("#6b4423"); d.head("#6b4423");
+  d.hair("#212529", "buzz");
+  d.face("#1a1a1a");
+};
+
+// Punisher: rounded skull with separate dark eye ovals and teeth.
+ART["Punisher"] = d => {
+  d.legs("#212529"); d.torso("#212529");
+  d.suit("#495057", "center");
+  d.oval("#f8f9fa", 0, -3, 6.5, 7.5);
+  d.oval("#212529", -2.6, -5, 1.6, 1.4);
+  d.oval("#212529", 2.6, -5, 1.6, 1.4);
+  d.shape("#212529", "M-3.5 1L-2.5 3.5L-1.5 1L-0.5 3.5L0.5 1L1.5 3.5L2.5 1L3.5 3.5");
+  d.arms("#212529"); d.head("#f1c27d");
+  d.hair("#212529", "short");
+  d.face("#1a1a1a");
+};
+
+// Doctor Doom: metal mask, green armor, cape.
+ART["Doctor Doom"] = d => {
+  d.cape("#495057");
+  d.legs("#40c057"); d.torso("#40c057");
+  d.suit("#adb5bd", "plates");
+  d.belt("#495057", "#ffd43b");
+  d.arms("#40c057"); d.head("#adb5bd");
+  d.helmet("#adb5bd", "cowl");
+  d.lenses("#ffd43b", 2.2, 1, 0);
+};
+
+// Magneto: red helmet, purple and red armor, cape.
+ART["Magneto"] = d => {
+  d.cape("#6f42c1");
+  d.legs("#c92a2a"); d.torso("#c92a2a");
+  d.suit("#6f42c1", "yoke");
+  d.arms("#c92a2a"); d.head("#c92a2a");
+  d.helmet("#c92a2a", "cowl");
+  d.lenses("#f8f9fa", 2.6, 1.2, 0.1);
+};
+
+// Venom: black symbiote with white eyes and teeth.
+ART["Venom"] = d => {
+  d.legs("#212529"); d.torso("#212529");
+  d.suit("#f8f9fa", "muscles");
+  d.arms("#212529"); d.head("#212529");
+  d.shape("#f8f9fa", "M-7 -20.6H7L5.4 -16L3.6 -19L1.8 -15.4L0 -19L-1.8 -15.4L-3.6 -19L-5.4 -16Z");
+  d.lenses("#f8f9fa", 3.5, 1.8, 0.2);
+};
+
+// Carnage: red symbiote with black accents and white eyes.
+ART["Carnage"] = d => {
+  d.legs("#c92a2a"); d.torso("#c92a2a");
+  d.suit("#212529", "scales");
+  d.arms("#c92a2a"); d.head("#c92a2a");
+  d.shape("#f8f9fa", "M-6.6 -20.6H6.6L4.4 -15.6L2.2 -19L0 -15.6L-2.2 -19L-4.4 -15.6Z");
+  d.lenses("#f8f9fa", 3.2, 1.6, 0.15);
+};
+
+// Kingpin: white suit, bald head, purple tie.
+ART["Kingpin"] = d => {
+  d.legs("#f8f9fa"); d.torso("#f8f9fa");
+  d.suit("#6f42c1", "lapels");
+  d.arms("#f8f9fa"); d.head("#f1c27d");
+  d.face("#1a1a1a");
+};
+
+// Apocalypse: blue skin, metallic armor plates.
+ART["Apocalypse"] = d => {
+  d.legs("#4c6ef5"); d.torso("#4c6ef5");
+  d.suit("#868e96", "ribs");
+  d.arms("#4c6ef5"); d.head("#4c6ef5");
+  d.helmet("#adb5bd", "open");
+  d.lenses("#ffd43b", 2.4, 1.1, 0);
+};
+
+// Mystique: blue skin, long red hair, yellow eyes.
+ART["Mystique"] = d => {
+  d.longHair("#ff6b6b", 4);
+  d.legs("#4c6ef5"); d.torso("#4c6ef5");
+  d.suit("#ffd43b", "vneck");
+  d.arms("#4c6ef5"); d.head("#4c6ef5");
+  d.hair("#ff6b6b", "slick");
+  d.lenses("#ffd43b", 2.8, 1.3, 0);
+};
+
+// Hela: black and green, horned helmet, cape.
+ART["Hela"] = d => {
+  d.cape("#212529");
+  d.legs("#212529"); d.torso("#212529");
+  d.suit("#40c057", "straps");
+  d.arms("#212529"); d.head("#f1c27d");
+  d.helmet("#212529", "cowl");
+  d.horns("#40c057");
+  d.lenses("#40c057", 2.5, 1.2, 0);
+};
+
+// Killmonger: black and gold clawed mask with tall black crest.
+ART["Killmonger"] = d => {
+  d.legs("#212529"); d.torso("#212529");
+  d.suit("#ffd43b", "sides");
+  d.arms("#212529"); d.head("#212529");
+  d.helmet("#ffd43b", "cowl");
+  d.shape("#212529", "M-5 -34L0 -40L5 -34L3 -28L-3 -28Z");
+  d.lenses("#212529", 2.6, 1.3, 0.1);
+};
+
+// Rhino: gray armored hide with wider light horn pointing up.
+ART["Rhino"] = d => {
+  d.legs("#868e96"); d.torso("#868e96");
+  d.suit("#495057", "scales");
+  d.arms("#868e96"); d.head("#868e96");
+  d.helmet("#495057", "open");
+  d.shape("#f8f9fa", "M-4 -27L0 -43L4 -27Z");
+  d.eyes("#1a1a1a", 1.4);
+};
+
+// Lizard: green scales, reptilian features.
+ART["Lizard"] = d => {
+  d.legs("#40c057"); d.torso("#40c057");
+  d.suit("#2f9e44", "scales");
+  d.arms("#40c057"); d.head("#40c057");
+  d.eyes("#1a1a1a", 1.5);
+  d.mouth("#1a1a1a");
+};
+
+// Scorpion: green armor with yellow accents.
+ART["Scorpion"] = d => {
+  d.legs("#40c057"); d.torso("#40c057");
+  d.suit("#ffd43b", "chevron");
+  d.arms("#40c057"); d.head("#40c057");
+  d.helmet("#ffd43b", "cowl");
+  d.lenses("#212529", 2.4, 1.1, 0);
+};
+
+// Morbius: pale skin, black hair, fangs.
+ART["Morbius"] = d => {
+  d.legs("#212529"); d.torso("#212529");
+  d.suit("#c92a2a", "half");
+  d.arms("#212529"); d.head("#f8f9fa");
+  d.hair("#212529", "short");
+  d.shape("#c92a2a", "M-1 -19L1 -19L0 -17Z");
+  d.face("#1a1a1a");
+};
+
+// Tombstone: gray skin, white suit.
+ART["Tombstone"] = d => {
+  d.legs("#f8f9fa"); d.torso("#f8f9fa");
+  d.suit("#212529", "lapels");
+  d.arms("#f8f9fa"); d.head("#adb5bd");
+  d.hair("#212529", "short");
+  d.face("#1a1a1a");
+};
+
+// Hammerhead: metal flat-top skull, gray suit.
+ART["Hammerhead"] = d => {
+  d.legs("#495057"); d.torso("#495057");
+  d.suit("#212529", "half");
+  d.arms("#495057"); d.head("#f1c27d");
+  d.helmet("#adb5bd", "band");
+  d.face("#1a1a1a");
+};
+
+// Mister Sinister: white skin, red diamond, cape.
+ART["Mister Sinister"] = d => {
+  d.cape("#c92a2a");
+  d.legs("#4c6ef5"); d.torso("#4c6ef5");
+  d.suit("#c92a2a", "yoke");
+  d.shape("#c92a2a", "M0 -8L3 -4L0 0L-3 -4Z");
+  d.arms("#4c6ef5"); d.head("#f8f9fa");
+  d.hair("#f8f9fa", "slick");
+  d.lenses("#c92a2a", 2.5, 1.2, 0);
+};
+
+// Lady Deathstrike: cyborg with long black hair.
+ART["Lady Deathstrike"] = d => {
+  d.longHair("#212529", 2);
+  d.legs("#c92a2a"); d.torso("#c92a2a");
+  d.suit("#adb5bd", "straps");
+  d.arms("#c92a2a"); d.head("#f1c27d");
+  d.hair("#212529", "bangs");
+  d.face("#1a1a1a");
+};
+
+// Omega Red: red and white, carbonadium accents.
+ART["Omega Red"] = d => {
+  d.legs("#c92a2a"); d.torso("#c92a2a");
+  d.suit("#f8f9fa", "center");
+  d.arms("#c92a2a"); d.head("#f8f9fa");
+  d.hair("#f8f9fa", "short");
+  d.face("#1a1a1a");
+};
+
+// Sebastian Shaw: black tuxedo with white shirt.
+ART["Sebastian Shaw"] = d => {
+  d.legs("#212529"); d.torso("#212529");
+  d.suit("#f8f9fa", "lapels");
+  d.shape("#f8f9fa", "M-3 2L0 6L3 2");
+  d.arms("#212529"); d.head("#f1c27d");
+  d.hair("#212529", "short");
+  d.face("#1a1a1a");
+};
+
+// Toad: green frog-like skin.
+ART["Toad"] = d => {
+  d.legs("#40c057"); d.torso("#40c057");
+  d.suit("#ffd43b", "scales");
+  d.arms("#40c057"); d.head("#40c057");
+  d.eyes("#1a1a1a", 2);
+  d.mouth("#1a1a1a");
+};
+
+// Proxima Midnight: dark armor with blue accents.
+ART["Proxima Midnight"] = d => {
+  d.legs("#212529"); d.torso("#212529");
+  d.suit("#4c6ef5", "plates");
+  d.arms("#212529"); d.head("#adb5bd");
+  d.helmet("#4c6ef5", "cowl");
+  d.lenses("#f8f9fa", 2.4, 1.1, 0);
+};
+
+// Corvus Glaive: dark armor with gold accents and tall dark crest.
+ART["Corvus Glaive"] = d => {
+  d.legs("#212529"); d.torso("#212529");
+  d.suit("#ffd43b", "yoke");
+  d.arms("#212529"); d.head("#adb5bd");
+  d.helmet("#ffd43b", "cowl");
+  d.shape("#212529", "M-2 -32L0 -40L2 -32Z");
+  d.lenses("#212529", 2.5, 1.2, 0);
+};
+
+// Ebony Maw: pale skin, long dark hair, cape.
+ART["Ebony Maw"] = d => {
+  d.cape("#212529");
+  d.longHair("#212529", 0);
+  d.legs("#212529"); d.torso("#212529");
+  d.suit("#495057", "robe");
+  d.arms("#212529"); d.head("#f8f9fa");
+  d.hair("#212529", "slick");
+  d.face("#1a1a1a");
+};
+
+// Cull Obsidian: massive gray body with heavy shoulders.
+ART["Cull Obsidian"] = d => {
+  d.legs("#495057"); d.torso("#495057");
+  d.suit("#212529", "muscles");
+  d.arms("#495057"); d.pads("#343a40"); d.head("#495057");
+  d.eyes("#ffd43b", 1.5);
+};
+
+// High Evolutionary: purple armor and evolutionary helmet.
+ART["High Evolutionary"] = d => {
+  d.legs("#6f42c1"); d.torso("#6f42c1");
+  d.suit("#ffd43b", "ribs");
+  d.arms("#6f42c1"); d.head("#6f42c1");
+  d.helmet("#ffd43b", "open");
+  d.face("#f8f9fa");
+};
+
+// The Grandmaster: blue skin and gold armor.
+ART["The Grandmaster"] = d => {
+  d.legs("#4c6ef5"); d.torso("#4c6ef5");
+  d.suit("#ffd43b", "sash");
+  d.arms("#4c6ef5"); d.head("#4c6ef5");
+  d.face("#1a1a1a");
+};
+
+// The Collector: red outfit, orange hair, cape.
+ART["The Collector"] = d => {
+  d.cape("#c92a2a");
+  d.legs("#c92a2a"); d.torso("#c92a2a");
+  d.suit("#ffd43b", "robe");
+  d.arms("#c92a2a"); d.head("#f1c27d");
+  d.hair("#ff922b", "short");
+  d.face("#1a1a1a");
+};
+
+// Mandarin: green robe with gold accents.
+ART["Mandarin"] = d => {
+  d.legs("#40c057"); d.torso("#40c057");
+  d.suit("#ffd43b", "robe");
+  d.arms("#40c057"); d.head("#f1c27d");
+  d.hair("#212529", "short");
+  d.beard("#212529", "goatee");
+  d.face("#1a1a1a");
+};
+
+// Purple Man: purple skin.
+ART["Purple Man"] = d => {
+  d.legs("#6f42c1"); d.torso("#6f42c1");
+  d.suit("#212529", "vneck");
+  d.arms("#6f42c1"); d.head("#6f42c1");
+  d.hair("#212529", "short");
+  d.face("#f8f9fa");
+};
+
+// Klaw: living sound, red body.
+ART["Klaw"] = d => {
+  d.legs("#c92a2a"); d.torso("#c92a2a");
+  d.suit("#ffd43b", "ribs");
+  d.arms("#c92a2a"); d.head("#c92a2a");
+  d.lenses("#ffd43b", 2.6, 1.3, 0);
+};
+
+// Absorbing Man: metal skin with overlapping diagonal chain-link rings.
+ART["Absorbing Man"] = d => {
+  d.legs("#495057"); d.torso("#495057");
+  d.line("#f8f9fa", 1.4, "M-8 -8A2.2 1.5 0 1 1 -3.6 -8A2.2 1.5 0 1 1 -8 -8");
+  d.line("#f8f9fa", 1.4, "M-5 -5A2.2 1.5 0 1 1 -0.6 -5A2.2 1.5 0 1 1 -5 -5");
+  d.line("#f8f9fa", 1.4, "M-2 -2A2.2 1.5 0 1 1 2.4 -2A2.2 1.5 0 1 1 -2 -2");
+  d.line("#f8f9fa", 1.4, "M1 1A2.2 1.5 0 1 1 5.4 1A2.2 1.5 0 1 1 1 1");
+  d.line("#f8f9fa", 1.4, "M4 4A2.2 1.5 0 1 1 8.4 4A2.2 1.5 0 1 1 4 4");
+  d.arms("#495057"); d.head("#868e96");
+  d.eyes("#1a1a1a", 1.4);
+};
+
+// Titania: purple suit, blonde hair.
+ART["Titania"] = d => {
+  d.longHair("#ffd43b", 2);
+  d.legs("#6f42c1"); d.torso("#6f42c1");
+  d.suit("#40c057", "half");
+  d.arms("#6f42c1"); d.head("#f1c27d");
+  d.hair("#ffd43b", "swept");
+  d.face("#1a1a1a");
+};
+
+// Baron Strucker: red Hydra suit with monocle ring centered on the right eye.
+ART["Baron Strucker"] = d => {
+  d.legs("#c92a2a"); d.torso("#c92a2a");
+  d.suit("#212529", "half");
+  d.arms("#c92a2a"); d.head("#f1c27d");
+  d.hair("#212529", "short");
+  d.line("#212529", 1.6, "M0.2 -24A3 3 0 0 1 6.2 -24");
+  d.line("#212529", 1.6, "M0.2 -24A3 3 0 0 0 6.2 -24");
+  d.face("#1a1a1a");
+};
+
+// Malekith: dark elf, pale skin, white hair.
+ART["Malekith"] = d => {
+  d.longHair("#f8f9fa", 0);
+  d.legs("#212529"); d.torso("#212529");
+  d.suit("#495057", "robe");
+  d.arms("#212529"); d.head("#adb5bd");
+  d.hair("#f8f9fa", "slick");
+  d.face("#1a1a1a");
+};
+
+// Surtur: flaming body, horned helmet.
+ART["Surtur"] = d => {
+  d.legs("#ff6b6b"); d.torso("#ff6b6b");
+  d.suit("#ffd43b", "plates");
+  d.arms("#ff6b6b"); d.head("#ff6b6b");
+  d.helmet("#ffd43b", "open");
+  d.horns("#ffd43b");
+  d.lenses("#ffd43b", 2.8, 1.4, 0);
+};
+
+// Iron Monger: bulky gray armor with heavy shoulder plating.
+ART["Iron Monger"] = d => {
+  d.legs("#495057"); d.torso("#495057");
+  d.suit("#adb5bd", "plates");
+  d.arms("#495057"); d.pads("#adb5bd"); d.head("#495057");
+  d.helmet("#adb5bd", "cowl");
+  d.lenses("#ffd43b", 2.4, 1.2, 0);
+};
+
+// Ghost: white stealth suit with dark angular crest and white lenses.
+ART["Ghost"] = d => {
+  d.legs("#f8f9fa"); d.torso("#f8f9fa");
+  d.suit("#c92a2a", "straps");
+  d.arms("#f8f9fa"); d.head("#f8f9fa");
+  d.helmet("#c92a2a", "cowl");
+  d.shape("#212529", "M-7 -32L0 -38L7 -32L4 -26L-4 -26Z");
+  d.lenses("#f8f9fa", 2.6, 1.2, 0);
+};
+
+// Executioner: dark armor, horned helmet.
+ART["Executioner"] = d => {
+  d.legs("#212529"); d.torso("#212529");
+  d.suit("#ffd43b", "fur");
+  d.arms("#212529"); d.head("#212529");
+  d.helmet("#ffd43b", "open");
+  d.horns("#ffd43b");
+  d.lenses("#f8f9fa", 2.3, 1.1, 0);
+};
+
+// Destroyer: enchanted silver armor with dark-centered core.
+ART["Destroyer"] = d => {
+  d.legs("#adb5bd"); d.torso("#adb5bd");
+  d.suit("#ffd43b", "ribs");
+  d.oval("#ffd43b", 0, -4, 3.8, 3.2);
+  d.oval("#212529", 0, -4, 2, 1.6);
+  d.arms("#adb5bd"); d.head("#adb5bd");
+  d.helmet("#adb5bd", "cowl");
+  d.lenses("#ffd43b", 2.2, 1, 0);
+};
+
+// Beyonder: plain white suit, black hair, distinct collar.
+ART["Beyonder"] = d => {
+  d.legs("#f8f9fa"); d.torso("#f8f9fa");
+  d.suit("#212529", "vneck");
+  d.arms("#f8f9fa"); d.collar("#212529"); d.head("#f1c27d");
+  d.hair("#212529", "short");
+  d.face("#1a1a1a");
+};
+
+// Mole Man: green suit, glasses.
+ART["Mole Man"] = d => {
+  d.legs("#40c057"); d.torso("#40c057");
+  d.suit("#8b6914", "fur");
+  d.arms("#40c057"); d.head("#f1c27d");
+  d.hair("#212529", "short");
+  d.glasses("#212529");
+  d.face("#1a1a1a");
+};
+
+// Cassandra Nova: bald, pale skin.
+ART["Cassandra Nova"] = d => {
+  d.legs("#f8f9fa"); d.torso("#f8f9fa");
+  d.suit("#212529", "sash");
+  d.arms("#f8f9fa"); d.head("#f8f9fa");
+  d.face("#1a1a1a");
+};
+
+// Wrecker: purple suit.
+ART["Wrecker"] = d => {
+  d.legs("#6f42c1"); d.torso("#6f42c1");
+  d.suit("#40c057", "straps");
+  d.arms("#6f42c1"); d.head("#6f42c1");
+  d.helmet("#40c057", "cowl");
+  d.lenses("#f8f9fa", 2.3, 1.1, 0);
+};
+
+// Jigsaw: dark cheek scars with stitch marks, kept inside the head.
+ART["Jigsaw"] = d => {
+  d.legs("#495057"); d.torso("#495057");
+  d.suit("#212529", "half");
+  d.arms("#495057"); d.head("#f1c27d");
+  d.hair("#212529", "short");
+  d.line("#5c2a1a", 1.3, "M-5.5 -28L-5.5 -17");
+  d.line("#5c2a1a", 0.9, "M-6.5 -26L-4.5 -26M-6.5 -24L-4.5 -24M-6.5 -22L-4.5 -22M-6.5 -20L-4.5 -20M-6.5 -18L-4.5 -18");
+  d.line("#5c2a1a", 1.3, "M5.5 -28L5.5 -17");
+  d.line("#5c2a1a", 0.9, "M4.5 -26L6.5 -26M4.5 -24L6.5 -24M4.5 -22L6.5 -22M4.5 -20L6.5 -20M4.5 -18L6.5 -18");
+  d.face("#1a1a1a");
+};
+
+// Dark Phoenix: fiery red hair, red suit, cape.
+ART["Dark Phoenix"] = d => {
+  d.cape("#c92a2a");
+  d.longHair("#ff6b6b", 6);
+  d.legs("#c92a2a"); d.torso("#c92a2a");
+  d.suit("#ffd43b", "sash");
+  d.arms("#c92a2a"); d.head("#f1c27d");
+  d.hair("#ff6b6b", "swept");
+  d.face("#1a1a1a");
+};
+
+// Professor X: bald, blue suit with simple vest.
+ART["Professor X"] = d => {
+  d.legs("#4c6ef5"); d.torso("#4c6ef5");
+  d.suit("#ffd43b", "center");
+  d.arms("#4c6ef5"); d.head("#f1c27d");
+  d.face("#1a1a1a");
+};
+
+// Jean Grey: long red hair, green suit.
+ART["Jean Grey"] = d => {
+  d.longHair("#ff6b6b", 4);
+  d.legs("#40c057"); d.torso("#40c057");
+  d.suit("#ffd43b", "vneck");
+  d.arms("#40c057"); d.head("#f1c27d");
+  d.hair("#ff6b6b", "parted");
+  d.face("#1a1a1a");
+};
+
+// Cyclops: blue suit with single wide red visor.
+ART["Cyclops"] = d => {
+  d.legs("#4c6ef5"); d.torso("#4c6ef5");
+  d.suit("#ffd43b", "straps");
+  d.arms("#4c6ef5"); d.head("#f1c27d");
+  d.hair("#212529", "short");
+  d.shape("#c92a2a", "M-8 -26L8 -26L7 -22L-7 -22Z");
+  d.shape("#212529", "M-6 -25L6 -25L5.5 -23L-5.5 -23Z");
+};
+
+// Emma Frost: white outfit, blonde hair, cape.
+ART["Emma Frost"] = d => {
+  d.cape("#f8f9fa");
+  d.longHair("#ffd43b", 2);
+  d.legs("#f8f9fa"); d.torso("#f8f9fa");
+  d.suit("#4c6ef5", "robe");
+  d.arms("#f8f9fa"); d.head("#f1c27d");
+  d.hair("#ffd43b", "parted");
+  d.face("#1a1a1a");
+};
+
+// Quicksilver: silver hair, silver suit.
+ART["Quicksilver"] = d => {
+  d.legs("#adb5bd"); d.torso("#adb5bd");
+  d.suit("#4c6ef5", "chevron");
+  d.arms("#adb5bd"); d.head("#f1c27d");
+  d.hair("#f8f9fa", "slick");
+  d.face("#1a1a1a");
+};
+
+// Deadpool: red and black mask with white eyes.
+ART["Deadpool"] = d => {
+  d.legs("#c92a2a"); d.torso("#c92a2a");
+  d.suit("#212529", "center");
+  d.arms("#c92a2a"); d.head("#c92a2a");
+  d.helmet("#212529", "cowl");
+  d.lenses("#f8f9fa", 3.2, 1.6, 0.2);
+};
+
+// Cable: metal arm, white hair, gray suit.
+ART["Cable"] = d => {
+  d.legs("#868e96"); d.torso("#868e96");
+  d.suit("#ffd43b", "hem");
+  d.arms("#868e96", "#adb5bd");
+  d.head("#f1c27d");
+  d.hair("#f8f9fa", "short");
+  d.oval2("#343a40", -3.9, -24, 3.4, 2.2);
+  d.lenses("#ffd43b", 2.2, 1, 0);
+};
+
+// Mister Fantastic: blue suit with white collar and brown hair.
+ART["Mister Fantastic"] = d => {
+  d.legs("#4c6ef5"); d.torso("#4c6ef5");
+  d.suit("#f8f9fa", "vneck");
+  d.arms("#4c6ef5"); d.collar("#f8f9fa"); d.head("#f1c27d");
+  d.hair("#212529", "short");
+  d.face("#1a1a1a");
+};
+
+// Invisible Woman: blonde hair, blue suit.
+ART["Invisible Woman"] = d => {
+  d.longHair("#ffd43b", 2);
+  d.legs("#4c6ef5"); d.torso("#4c6ef5");
+  d.suit("#f8f9fa", "hem");
+  d.arms("#4c6ef5"); d.head("#f1c27d");
+  d.hair("#ffd43b", "swept");
+  d.face("#1a1a1a");
+};
+return {
+  has: name => Object.hasOwn(ART, name),
+  draw(x, name, outfit, conf, swing, amb, pose = {}) {
+    setRig(name, outfit, conf, swing, amb, pose);
+    const d = makeKit(x, name, swing);
+    d.back(); ART[name](d); d.finish();
+    if (outfit.gear && outfit.gear.length) { x.save(); drawWeapon(x, name); x.restore(); }
+  }
+};
+})();
 function drawAccurateHero(x, name, conf, amb, acting) {
   const h = hero(name);
   if (!h) return;
@@ -1670,6 +2704,8 @@ function drawAccurateHero(x, name, conf, amb, acting) {
     x.globalAlpha = 1;
   }
   x.strokeStyle = "#1a1a1a"; x.lineWidth = 1.2;
+
+  if (ArtKit.has(name)) { ArtKit.draw(x, name, outfit, conf, swing, amb); x.restore(); return; }
 
   // Non-human specials restored
 
