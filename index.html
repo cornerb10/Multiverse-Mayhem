@@ -178,7 +178,7 @@ const known=n=>heroes.some(h=>h[1]===n),entry=e=>e&&known(e.n)&&[0,1,2].includes
 const tally=(m,max)=>Object.fromEntries(Object.entries(m&&typeof m==="object"?m:{}).filter(([n,v])=>known(n)&&num(v,max)>0).map(([n,v])=>[n,num(v,max)]));
 const scale=o.v===SAVE_VERSION?1:2,rec=o.records||{},run=o.dailyRun;// version 1 scored the daily out of 5
 return{v:SAVE_VERSION,name:str(o.name,18).trim()||initial.name,xp:num(o.xp),played:num(o.played),wins:num(o.wins),streak:num(o.streak),lastDay:day(o.lastDay),dailyDate:day(o.dailyDate),dailyScore:Number.isFinite(o.dailyScore)?num(o.dailyScore*scale,10):null,dailyLog:entries(o.dailyLog),dailyRun:run&&scale===1&&day(run.day)?{day:run.day,round:num(run.round,5),points:num(run.points,10),seconds:Number.isFinite(run.seconds)?Math.min(60,Math.max(0,run.seconds)):60,log:entries(run.log)}:null,bestDaily:num(num(o.bestDaily)*scale,10),records:{coins:num(rec.coins,1e6),versus:num(rec.versus,5),draft:num(rec.draft,3),gauntlet:num(rec.gauntlet,10),run:num(rec.run,5),trivia:num(rec.trivia,10),rush:num(rec.rush,200),sudden:num(rec.sudden,999),quick:num(rec.quick,999)},puzzles:Object.fromEntries(["swarm","machine","phantom","ooze","crystal","flame","clock","star"].map(k=>[k,num(o.puzzles?.[k],3)]).filter(e=>e[1])),achievements:ACHIEVEMENTS.filter(a=>Array.isArray(o.achievements)&&o.achievements.some(x=>x&&x.name===a[0])).map(a=>({name:a[0]})),cards:tally(o.cards,2),mastery:tally(o.mastery,9999),threat:num(o.threat,5),secret:o.secret===true,dailyBoss:o.dailyBoss&&day(o.dailyBoss.day)?{day:o.dailyBoss.day,beaten:num(o.dailyBoss.beaten,6),turns:num(o.dailyBoss.turns,9999),done:o.dailyBoss.done===true}:null,
-goals:o.goals&&day(o.goals.day)&&day(o.goals.week)?{day:o.goals.day,week:o.goals.week,d:[0,1,2].map(i=>num(o.goals.d?.[i],999)),w:[0,1].map(i=>num(o.goals.w?.[i],999))}:null,title:o.title&&known(o.title.n)&&[8,20,40,327].includes(o.title.r)?{n:o.title.n,r:o.title.r}:null,back:str(o.back,40).replace(/[<>]/g,""),chase:str(o.chase,40).replace(/[<>]/g,""),track:num(o.track,7),warm:["hit","guard","eye"].includes(o.warm)?o.warm:"hit",codes:Array.isArray(o.codes)?o.codes.filter(c=>c&&CODE_RE.test(c.c)).slice(-30).map(c=>({c:c.c,n:num(c.n,999),b:num(c.b,6),k:num(c.k,9999)})):[],tutorial:o.tutorial===true,days:Object.fromEntries(Object.entries(o.days&&typeof o.days==="object"?o.days:{}).filter(e=>day(e[0])).slice(-40).map(e=>[e[0],num(e[1],7)])),asked:o.asked===true,tipped:o.tipped===true,duels:Array.isArray(o.duels)?o.duels.filter(x=>typeof x==="string"&&/^[WG][A-Z0-9]{5}$/.test(x)).slice(-60):[],weekly:o.weekly&&day(o.weekly.week)?{week:o.weekly.week,best:num(o.weekly.best,499),stars:num(o.weekly.stars,3)}:null,dailyQuick:o.dailyQuick&&day(o.dailyQuick.day)?{day:o.dailyQuick.day,streak:num(o.dailyQuick.streak,999),done:o.dailyQuick.done===true,marks:str(o.dailyQuick.marks,400).replace(/[^WCL]/g,"")}:null}}
+goals:o.goals&&day(o.goals.day)&&day(o.goals.week)?{day:o.goals.day,week:o.goals.week,d:[0,1,2].map(i=>num(o.goals.d?.[i],999)),w:[0,1].map(i=>num(o.goals.w?.[i],999))}:null,title:o.title&&known(o.title.n)&&[8,20,40,327].includes(o.title.r)?{n:o.title.n,r:o.title.r}:null,back:str(o.back,40).replace(/[<>]/g,""),chase:str(o.chase,40).replace(/[<>]/g,""),track:num(o.track,7),sets:Array.isArray(o.sets)?o.sets.filter(k=>typeof k==="string"&&k.length<40&&!/[<>]/.test(k)).slice(0,60):null,warm:["hit","guard","eye"].includes(o.warm)?o.warm:"hit",codes:Array.isArray(o.codes)?o.codes.filter(c=>c&&CODE_RE.test(c.c)).slice(-30).map(c=>({c:c.c,n:num(c.n,999),b:num(c.b,6),k:num(c.k,9999)})):[],tutorial:o.tutorial===true,days:Object.fromEntries(Object.entries(o.days&&typeof o.days==="object"?o.days:{}).filter(e=>day(e[0])).slice(-40).map(e=>[e[0],num(e[1],7)])),asked:o.asked===true,tipped:o.tipped===true,duels:Array.isArray(o.duels)?o.duels.filter(x=>typeof x==="string"&&/^[WG][A-Z0-9]{5}$/.test(x)).slice(-60):[],weekly:o.weekly&&day(o.weekly.week)?{week:o.weekly.week,best:num(o.weekly.best,499),stars:num(o.weekly.stars,3)}:null,dailyQuick:o.dailyQuick&&day(o.dailyQuick.day)?{day:o.dailyQuick.day,streak:num(o.dailyQuick.streak,999),done:o.dailyQuick.done===true,marks:str(o.dailyQuick.marks,400).replace(/[^WCL]/g,"")}:null}}
 let save;
 function persist(){if(save.played>0)award("First Steps");let kept=put(SAVE_KEY,JSON.stringify(save));paintHeader();return kept}
 function liveStreak(){return save.lastDay===today()||save.lastDay===dayBefore(today())?save.streak:0}
@@ -488,7 +488,43 @@ const expandedHeroes = [
 ["💥","Frenzy","Power","Joanna Cargill, mutant with super strength and steel-hard skin",73],
 ["💥","Tracker","Power","Alternate-universe Morlock who can stretch his arms, legs and torso",42],
 ["🔮","Ariel","Mystic","Alien-born mutant who teleports through doorways and has persuasive power",45],
-["👁️","ForgetMeNot","Senses","X-Man whose power makes people forget him once he is out of mind",35]
+["👁️","ForgetMeNot","Senses","X-Man whose power makes people forget him once he is out of mind",35],
+// Added together: needed to tell which teams were already complete before they arrived
+["🔨", "Jane Foster", "Cosmic", "Scientist who proved worthy of Thor's hammer and fights as the Mighty Thor", 90],
+["🛡️", "Captain Carter", "Tactics", "Peggy Carter from a universe where she took the super-soldier serum", 74],
+["✨", "Photon", "Elemental", "Monica Rambeau, who can turn into any kind of light or energy", 84],
+["⭐", "America Chavez", "Cosmic", "Young hero who kicks open star-shaped doors between universes", 82],
+["🔮", "Wiccan", "Mystic", "Billy Maximoff, a spellcaster who can make what he says come true", 82],
+["⚡", "Speed", "Agility", "Tommy Maximoff, Wiccan's twin and one of the fastest people alive", 68],
+["🗡️", "Sylvie", "Mystic", "Loki variant who spent her life on the run and enchants minds", 78],
+["⏳", "He Who Remains", "Tactics", "Lonely keeper of time who has already read the script", 72],
+["🌌", "Franklin Richards", "Cosmic", "Son of Reed and Sue who can shape whole realities", 93],
+["🏹", "Yondu", "Precision", "Ravager captain whose whistle steers a deadly arrow", 71],
+["🔱", "Attuma", "Power", "Undersea warlord who has fought for Namor's throne", 80],
+["🌊", "Namora", "Power", "Atlantean warrior and Namor's fierce cousin", 77],
+["🦅", "Falcon (Joaquin Torres)", "Agility", "Air Force officer who took up the Falcon wings after Sam Wilson", 64],
+["🐜", "Cassie Lang", "Power", "Scott Lang's daughter, who grows as big as the problem", 66],
+["💥", "Negasonic Teenage Warhead", "Elemental", "Blunt young mutant who explodes on purpose", 72],
+["👊", "Gilgamesh", "Power", "Mighty Eternal who protects Thena and bakes a good pie", 86],
+["🔱", "Ayo", "Tactics", "Dora Milaje warrior who once trained the Winter Soldier", 63],
+["🗡️", "Aneka", "Agility", "Dora Milaje fighter who took to the skies as a Midnight Angel", 62],
+["🎭", "Classic Loki", "Mystic", "Older Loki whose illusions can fill a whole city", 81],
+["🐝", "Yellowjacket", "Tech", "Darren Cross in a shrinking suit armed with lasers", 69],
+["🔧", "Kraglin", "Precision", "Yondu's loyal first mate, still learning the whistle", 48],
+["⚙️", "Phastos", "Tech", "Eternal inventor who gave humanity its best ideas", 80],
+["🎈", "Sprite", "Mystic", "Eternal illusionist who has looked twelve for seven thousand years", 64],
+["🎭", "Talos", "Agility", "Skrull leader and shape-shifter looking for a home", 60],
+["🧬", "G'iah", "Cosmic", "Skrull carrying the powers of dozens of heroes at once", 87],
+["🍗", "Volstagg", "Power", "Warrior of Asgard with a huge appetite and a bigger heart", 74],
+["🤺", "Fandral", "Agility", "Dashing swordsman of the Warriors Three", 68],
+["😐", "Hogun", "Power", "Quiet, grim fighter of the Warriors Three", 70],
+["👑", "Frigga", "Mystic", "Queen of Asgard, who taught Loki magic", 77],
+["💀", "Rio Vidal", "Mystic", "Death herself, patient and a little too charming", 90],
+["🚀", "Justin Hammer", "Tech", "Weapons maker who badly wants to be Tony Stark", 52],
+["🔥", "Aldrich Killian", "Elemental", "A.I.M. founder who made himself burn from the inside", 73],
+["⚖️", "Arthur Harrow", "Mystic", "Follower of Ammit who judges people before they do wrong", 70],
+["🧪", "Melina Vostokoff", "Tactics", "Red Room scientist and spy who raised Yelena and Natasha", 57],
+["⛓️", "Xialing", "Precision", "Shang-Chi's sister, who built her own fighting empire", 66]
 ];
 heroes.push(...expandedHeroes);
 {let raw=get(SAVE_KEY),why=saveProblem(raw);if(why){saveBad={raw,why};if(why==="damaged")backUp(raw);notices.push(badSaveNotice)}else if(raw)put(GOOD_KEY,raw)}
@@ -880,30 +916,31 @@ const versus=[
 ["Rhino", "Howard the Duck", "Howard has much better comebacks. Rhino has the horn."]
 ];
 // ---- Team chemistry ----
-const VILLAINS=new Set(["Loki", "Thanos", "The Maker", "Ego the Living Planet", "Galactus", "Annihilus", "Terrax", "Super-Skrull", "Korvac", "Kang the Conqueror", "Ronan the Accuser", "Knull", "Gorr the God Butcher", "Mephisto", "Dormammu", "Baron Mordo", "Enchantress", "Shuma-Gorath", "Blackheart", "Nightmare", "Morgan le Fay", "Chthon", "The Hood", "Abomination", "Juggernaut", "Sabretooth", "Molecule Man", "Mister Hyde", "M.O.D.O.K.", "Ultron", "Arnim Zola", "Whiplash", "Crimson Dynamo", "Titanium Man", "The Leader", "Doctor Octopus", "Green Goblin", "Hobgoblin", "Vulture", "Shocker", "Mysterio", "Electro", "Sandman", "Kraven the Hunter", "Chameleon", "Tinkerer", "Taskmaster", "Madame Masque", "Spymaster", "A.I.M. Scientist Supreme", "Sentinel", "Daken", "Typhoid Mary", "Bullseye", "Crossbones", "Baron Zemo", "Red Skull", "Viper", "Pyro", "Avalanche", "Blizzard", "Hydro-Man", "Whirlwind", "Molten Man", "Lava-Man", "Boomerang", "Oddball", "Silver Samurai", "Lady Bullseye", "Deathbird", "Batroc the Leaper", "Frenzy", "Contessa Valentina", "Doctor Doom", "Magneto", "Venom", "Carnage", "Kingpin", "Apocalypse", "Mystique", "Hela", "Killmonger", "Rhino", "Lizard", "Scorpion", "Morbius", "Tombstone", "Hammerhead", "Mister Sinister", "Lady Deathstrike", "Omega Red", "Sebastian Shaw", "Toad", "Proxima Midnight", "Corvus Glaive", "Ebony Maw", "Cull Obsidian", "High Evolutionary", "The Grandmaster", "The Collector", "Mandarin", "Purple Man", "Klaw", "Absorbing Man", "Titania", "Baron Strucker", "Malekith", "Surtur", "Iron Monger", "Ghost", "Executioner", "Destroyer", "Beyonder", "Mole Man", "Cassandra Nova", "Wrecker", "Jigsaw", "Dark Phoenix"]);
+const NEWCOMERS=new Set(["Jane Foster", "Captain Carter", "Photon", "America Chavez", "Wiccan", "Speed", "Sylvie", "He Who Remains", "Franklin Richards", "Yondu", "Attuma", "Namora", "Falcon (Joaquin Torres)", "Cassie Lang", "Negasonic Teenage Warhead", "Gilgamesh", "Ayo", "Aneka", "Classic Loki", "Yellowjacket", "Kraglin", "Phastos", "Sprite", "Talos", "G'iah", "Volstagg", "Fandral", "Hogun", "Frigga", "Rio Vidal", "Justin Hammer", "Aldrich Killian", "Arthur Harrow", "Melina Vostokoff", "Xialing"]);
+const VILLAINS=new Set(["He Who Remains", "Attuma", "Yellowjacket", "Rio Vidal", "Justin Hammer", "Aldrich Killian", "Arthur Harrow", "Loki", "Thanos", "The Maker", "Ego the Living Planet", "Galactus", "Annihilus", "Terrax", "Super-Skrull", "Korvac", "Kang the Conqueror", "Ronan the Accuser", "Knull", "Gorr the God Butcher", "Mephisto", "Dormammu", "Baron Mordo", "Enchantress", "Shuma-Gorath", "Blackheart", "Nightmare", "Morgan le Fay", "Chthon", "The Hood", "Abomination", "Juggernaut", "Sabretooth", "Molecule Man", "Mister Hyde", "M.O.D.O.K.", "Ultron", "Arnim Zola", "Whiplash", "Crimson Dynamo", "Titanium Man", "The Leader", "Doctor Octopus", "Green Goblin", "Hobgoblin", "Vulture", "Shocker", "Mysterio", "Electro", "Sandman", "Kraven the Hunter", "Chameleon", "Tinkerer", "Taskmaster", "Madame Masque", "Spymaster", "A.I.M. Scientist Supreme", "Sentinel", "Daken", "Typhoid Mary", "Bullseye", "Crossbones", "Baron Zemo", "Red Skull", "Viper", "Pyro", "Avalanche", "Blizzard", "Hydro-Man", "Whirlwind", "Molten Man", "Lava-Man", "Boomerang", "Oddball", "Silver Samurai", "Lady Bullseye", "Deathbird", "Batroc the Leaper", "Frenzy", "Contessa Valentina", "Doctor Doom", "Magneto", "Venom", "Carnage", "Kingpin", "Apocalypse", "Mystique", "Hela", "Killmonger", "Rhino", "Lizard", "Scorpion", "Morbius", "Tombstone", "Hammerhead", "Mister Sinister", "Lady Deathstrike", "Omega Red", "Sebastian Shaw", "Toad", "Proxima Midnight", "Corvus Glaive", "Ebony Maw", "Cull Obsidian", "High Evolutionary", "The Grandmaster", "The Collector", "Mandarin", "Purple Man", "Klaw", "Absorbing Man", "Titania", "Baron Strucker", "Malekith", "Surtur", "Iron Monger", "Ghost", "Executioner", "Destroyer", "Beyonder", "Mole Man", "Cassandra Nova", "Wrecker", "Jigsaw", "Dark Phoenix"]);
 const alliances={
 "Brotherhood of Mutants":["Magneto", "Mystique", "Toad", "Pyro", "Avalanche", "Quicksilver", "Scarlet Witch"],
 "Black Order":["Thanos", "Proxima Midnight", "Corvus Glaive", "Ebony Maw", "Cull Obsidian"],
-"Fantastic Four family":["Mister Fantastic", "Invisible Woman", "Human Torch", "The Thing", "She-Hulk", "Ant-Man", "Medusa", "Crystal"],
-"Asgard":["Thor", "Odin", "Heimdall", "Sif", "Valkyrie", "Beta Ray Bill", "Angela"],
+"Fantastic Four family":["Mister Fantastic", "Invisible Woman", "Human Torch", "The Thing", "She-Hulk", "Ant-Man", "Medusa", "Crystal","Franklin Richards"],
+"Asgard":["Thor", "Odin", "Heimdall", "Sif", "Valkyrie", "Beta Ray Bill", "Angela","Jane Foster","Volstagg","Fandral","Hogun","Frigga"],
 "Enemies of Asgard":["Loki", "Hela", "Surtur", "Malekith", "Enchantress", "Executioner", "Absorbing Man", "Wrecker"],
 "Crime bosses":["Kingpin", "Tombstone", "Hammerhead", "The Hood", "Madame Masque", "Jigsaw", "Bullseye"],
-"Avengers":["Thor","Captain America","Iron Man","Hulk","Black Widow","Hawkeye","Vision","Scarlet Witch","Captain Marvel","War Machine","Falcon","Ant-Man","Black Panther","She-Hulk","Hercules","Tigra","Mockingbird","Wong","Quicksilver", "Wasp", "Wonder Man"],
-"X-Men":["Wolverine","Storm","Iceman","Beast","Colossus","Nightcrawler","Kitty Pryde","Rogue","Gambit","Jubilee","Psylocke","Bishop","Forge","Dazzler","Polaris","Sunfire","Cannonball","Sunspot","Magma","Magik","Armor","Pixie","Blink","X-23","Firestar","Longshot","ForgetMeNot","Nature Girl","Dust","Rockslide","Surge","M","Strong Guy","Multiple Man","Rictor","Professor X", "Jean Grey", "Cyclops", "Emma Frost", "Cable", "Angel", "Havok", "Banshee"],
-"Guardians":["Star-Lord","Rocket","Groot","Gamora","Drax","Mantis","Nebula","Cosmo","Adam Warlock","Phyla-Vell","Moondragon","Nova"],
+"Avengers":["Thor","Captain America","Iron Man","Hulk","Black Widow","Hawkeye","Vision","Scarlet Witch","Captain Marvel","War Machine","Falcon","Ant-Man","Black Panther","She-Hulk","Hercules","Tigra","Mockingbird","Wong","Quicksilver", "Wasp", "Wonder Man","Jane Foster","Photon","Falcon (Joaquin Torres)"],
+"X-Men":["Wolverine","Storm","Iceman","Beast","Colossus","Nightcrawler","Kitty Pryde","Rogue","Gambit","Jubilee","Psylocke","Bishop","Forge","Dazzler","Polaris","Sunfire","Cannonball","Sunspot","Magma","Magik","Armor","Pixie","Blink","X-23","Firestar","Longshot","ForgetMeNot","Nature Girl","Dust","Rockslide","Surge","M","Strong Guy","Multiple Man","Rictor","Professor X", "Jean Grey", "Cyclops", "Emma Frost", "Cable", "Angel", "Havok", "Banshee","Negasonic Teenage Warhead"],
+"Guardians":["Star-Lord","Rocket","Groot","Gamora","Drax","Mantis","Nebula","Cosmo","Adam Warlock","Phyla-Vell","Moondragon","Nova","Yondu","Kraglin"],
 "Spider-Verse":["Spider-Man","Miles Morales","Spider-Gwen","Silk","Ben Reilly","Spider-Man 2099","Scarlet Spider (Kaine)","Spider-Man Noir","Spider-Man (Pavitr Prabhakar)","Peni Parker","Spider-Woman (Jessica Drew)"],
-"Street heroes":["Daredevil","Luke Cage","Iron Fist","Misty Knight","Colleen Wing","Shang-Chi","Moon Knight","Echo","White Tiger","Cloak","Dagger","Blindspot","Stick","Elektra","Jessica Jones"],
+"Street heroes":["Daredevil","Luke Cage","Iron Fist","Misty Knight","Colleen Wing","Shang-Chi","Moon Knight","Echo","White Tiger","Cloak","Dagger","Blindspot","Stick","Elektra","Jessica Jones","Xialing"],
 "Inhumans":["Black Bolt","Medusa","Crystal","Gorgon","Karnak","Lockjaw","Quake","Ms. Marvel (Kamala Khan)"],
-"Eternals":["Ikaris","Sersi","Thena","Makkari","Kingo","Druig","Ajak","Eros (Starfox)"],
+"Eternals":["Ikaris","Sersi","Thena","Makkari","Kingo","Druig","Ajak","Eros (Starfox)","Gilgamesh","Phastos","Sprite"],
 "S.H.I.E.L.D.":["Nick Fury","Maria Hill","Phil Coulson","Dum Dum Dugan","Sharon Carter","Mack (Alphonso Mackenzie)","Mockingbird","Quake","Black Widow","Contessa Valentina"],
-"Wakanda":["Black Panther","Shuri","Okoye","M'Baku","Nakia","Everett Ross"],
+"Wakanda":["Black Panther","Shuri","Okoye","M'Baku","Nakia","Everett Ross","Ayo","Aneka"],
 "Gamma family":["Hulk","She-Hulk","A-Bomb","Skaar","Amadeus Cho","Rick Jones"],
 "Masters of magic":["Doctor Strange","Wong","Clea","Brother Voodoo","Ancient One","Scarlet Witch","Agatha Harkness","Magik","Nico Minoru","Jennifer Kale","Talisman"],
 "Midnight monsters":["Blade","Ghost Rider","Elsa Bloodstone","Man-Thing","Werewolf by Night","Hellstrom","Satana","Moon Knight"],
 "Sinister crew":["Doctor Octopus","Vulture","Electro","Sandman","Mysterio","Kraven the Hunter","Green Goblin","Hobgoblin","Shocker","Chameleon","Boomerang","Hydro-Man","Tinkerer","Rhino", "Lizard", "Scorpion"],
 "Hydra":["Red Skull","Baron Zemo","Arnim Zola","Viper","Crossbones","Contessa Valentina","Baron Strucker"],
 "Armor lab":["Iron Man","War Machine","Rescue (Pepper Potts)","Ironheart"]};
-const rivalries=[["Professor X", "Magneto"], ["Professor X", "Cassandra Nova"], ["Spider-Man", "Venom"], ["Spider-Man", "Carnage"], ["Spider-Man", "Rhino"], ["Spider-Man", "Lizard"], ["Spider-Man", "Scorpion"], ["Venom", "Carnage"], ["Daredevil", "Kingpin"], ["Echo", "Kingpin"], ["Mister Fantastic", "Doctor Doom"], ["The Thing", "Doctor Doom"], ["Cyclops", "Mister Sinister"], ["Wolverine", "Lady Deathstrike"], ["Wolverine", "Omega Red"], ["Black Panther", "Killmonger"], ["Black Panther", "Klaw"], ["Thor", "Hela"], ["Thor", "Surtur"], ["Thor", "Malekith"], ["Thor", "Absorbing Man"], ["Iron Man", "Mandarin"], ["Iron Man", "Iron Monger"], ["Luke Cage", "Purple Man"], ["Jessica Jones", "Purple Man"], ["She-Hulk", "Titania"], ["Punisher", "Jigsaw"], ["Cable", "Apocalypse"], ["Nick Fury", "Baron Strucker"], ["Heimdall", "Loki"], ["Mister Fantastic", "Mole Man"], ["Blade", "Morbius"],["Thor","Loki"],["Wolverine","Sabretooth"],["Daredevil","Bullseye"],["Spider-Man","Green Goblin"],["Spider-Man","Doctor Octopus"],["Spider-Man","Kraven the Hunter"],["Spider-Man","Vulture"],["Captain America","Red Skull"],["Captain America","Crossbones"],["Captain America","Baron Zemo"],["Hulk","Abomination"],["Hulk","The Leader"],["Hulk","Red Hulk"],["Doctor Strange","Baron Mordo"],["Doctor Strange","Dormammu"],["Doctor Strange","Nightmare"],["Iron Man","Whiplash"],["Iron Man","Titanium Man"],["Iron Man","Crimson Dynamo"],["Iron Man","Madame Masque"],["Iron Man","Spymaster"],["Vision","Ultron"],["Ant-Man","Ultron"],["Ant-Man","Whirlwind"],["Gamora","Nebula"],["Gamora","Thanos"],["Drax","Thanos"],["Adam Warlock","Thanos"],["Star-Lord","Thanos"],["Thor","Gorr the God Butcher"],["Ghost Rider","Mephisto"],["Ghost Rider","Blackheart"],["Thor","Enchantress"],["Silver Surfer","Galactus"],["Nova","Annihilus"],["Captain Marvel","Ronan the Accuser"],["Human Torch","Super-Skrull"],["Black Panther","M'Baku"],["Bullseye","Elektra"],["Wolverine","Daken"],["Wolverine","Silver Samurai"],["Winter Soldier","Red Skull"],["Scarlet Witch","Chthon"],["Kang the Conqueror","Captain America"],["Namor","The Thing"],["The Thing","Hulk"],["Iceman","Pyro"],["Elsa Bloodstone","Werewolf by Night"],["Punisher","Daredevil"],["Shang-Chi","Batroc the Leaper"],["Sentinel","Wolverine"],["Sentinel","Storm"],["Miles Morales","Prowler"],["Kitty Pryde","Avalanche"],["Hawkeye","Swordsman"],["Black Cat","Hobgoblin"]];
+const rivalries=[["Ant-Man", "Yellowjacket"], ["Moon Knight", "Arthur Harrow"], ["Iron Man", "Justin Hammer"], ["Iron Man", "Aldrich Killian"], ["Namor", "Attuma"], ["Professor X", "Magneto"], ["Professor X", "Cassandra Nova"], ["Spider-Man", "Venom"], ["Spider-Man", "Carnage"], ["Spider-Man", "Rhino"], ["Spider-Man", "Lizard"], ["Spider-Man", "Scorpion"], ["Venom", "Carnage"], ["Daredevil", "Kingpin"], ["Echo", "Kingpin"], ["Mister Fantastic", "Doctor Doom"], ["The Thing", "Doctor Doom"], ["Cyclops", "Mister Sinister"], ["Wolverine", "Lady Deathstrike"], ["Wolverine", "Omega Red"], ["Black Panther", "Killmonger"], ["Black Panther", "Klaw"], ["Thor", "Hela"], ["Thor", "Surtur"], ["Thor", "Malekith"], ["Thor", "Absorbing Man"], ["Iron Man", "Mandarin"], ["Iron Man", "Iron Monger"], ["Luke Cage", "Purple Man"], ["Jessica Jones", "Purple Man"], ["She-Hulk", "Titania"], ["Punisher", "Jigsaw"], ["Cable", "Apocalypse"], ["Nick Fury", "Baron Strucker"], ["Heimdall", "Loki"], ["Mister Fantastic", "Mole Man"], ["Blade", "Morbius"],["Thor","Loki"],["Wolverine","Sabretooth"],["Daredevil","Bullseye"],["Spider-Man","Green Goblin"],["Spider-Man","Doctor Octopus"],["Spider-Man","Kraven the Hunter"],["Spider-Man","Vulture"],["Captain America","Red Skull"],["Captain America","Crossbones"],["Captain America","Baron Zemo"],["Hulk","Abomination"],["Hulk","The Leader"],["Hulk","Red Hulk"],["Doctor Strange","Baron Mordo"],["Doctor Strange","Dormammu"],["Doctor Strange","Nightmare"],["Iron Man","Whiplash"],["Iron Man","Titanium Man"],["Iron Man","Crimson Dynamo"],["Iron Man","Madame Masque"],["Iron Man","Spymaster"],["Vision","Ultron"],["Ant-Man","Ultron"],["Ant-Man","Whirlwind"],["Gamora","Nebula"],["Gamora","Thanos"],["Drax","Thanos"],["Adam Warlock","Thanos"],["Star-Lord","Thanos"],["Thor","Gorr the God Butcher"],["Ghost Rider","Mephisto"],["Ghost Rider","Blackheart"],["Thor","Enchantress"],["Silver Surfer","Galactus"],["Nova","Annihilus"],["Captain Marvel","Ronan the Accuser"],["Human Torch","Super-Skrull"],["Black Panther","M'Baku"],["Bullseye","Elektra"],["Wolverine","Daken"],["Wolverine","Silver Samurai"],["Winter Soldier","Red Skull"],["Scarlet Witch","Chthon"],["Kang the Conqueror","Captain America"],["Namor","The Thing"],["The Thing","Hulk"],["Iceman","Pyro"],["Elsa Bloodstone","Werewolf by Night"],["Punisher","Daredevil"],["Shang-Chi","Batroc the Leaper"],["Sentinel","Wolverine"],["Sentinel","Storm"],["Miles Morales","Prowler"],["Kitty Pryde","Avalanche"],["Hawkeye","Swordsman"],["Black Cat","Hobgoblin"]];
 const hero=n=>heroes.find(h=>h[1]===n);
 const ROUNDS=5,MAX=ROUNDS*2,MARK=["🟥","🟨","🟩"],SKIPPED="⬛";
 let page="daily",mode="daily",round=0,points=0,log=[],selected=-1,answered=false,clock=null,seconds=60,questionSet=[],currentQuestion=null,modePoints=0;
@@ -1056,6 +1093,7 @@ $("shareCard").onclick=()=>shareImage({big:save.dailyScore+"/"+MAX,title:rank(sa
 const animConfig = {"Thor":{"family":"elemental","color":"#ffd36b","effect":"lightning","weapon":"hammer"},"Doctor Strange":{"family":"magic","color":"#b69aff","effect":"portal","weapon":"spells"},"Spider-Man":{"family":"agility","color":"#fa3454","effect":"web","weapon":"webs"},"Vision":{"family":"tech","color":"#a78bfa","effect":"shot","weapon":"tech"},"Hulk":{"family":"melee","color":"#69e6aa","effect":"smash","weapon":"fists"},"Captain Marvel":{"family":"energy","color":"#ffd36b","effect":"photon","weapon":"energy"},"Captain America":{"family":"ranged","color":"#fa3454","effect":"blast","weapon":"tactics"},"Black Panther":{"family":"ranged","color":"#61ddec","effect":"wave","weapon":"tactics"},"Iron Man":{"family":"tech","color":"#ffd36b","effect":"repulsor","weapon":"armor"},"Daredevil":{"family":"stealth","color":"#b69aff","effect":"aura","weapon":"senses"},"Iceman":{"family":"elemental","color":"#7fe3ff","effect":"ice","weapon":"elemental"},"Human Torch":{"family":"elemental","color":"#ff7a2e","effect":"fire","weapon":"elemental"},"Hawkeye":{"family":"ranged","color":"#ffd36b","effect":"shot","weapon":"precision"},"Ant-Man":{"family":"tech","color":"#69e6aa","effect":"burst","weapon":"tech"},"Wolverine":{"family":"melee","color":"#ff6b6b","effect":"slash","weapon":"power"},"Black Widow":{"family":"ranged","color":"#ffffff","effect":"shot","weapon":"tactics"},"Scarlet Witch":{"family":"magic","color":"#b69aff","effect":"rune","weapon":"mystic"},"Namor":{"family":"melee","color":"#4aa8ff","effect":"wave","weapon":"power"},"Moon Knight":{"family":"ranged","color":"#a78bfa","effect":"aura","weapon":"tactics"},"Loki":{"family":"magic","color":"#69e6aa","effect":"rune","weapon":"mystic"},"War Machine":{"family":"tech","color":"#ffd36b","effect":"shot","weapon":"tech"},"Star-Lord":{"family":"ranged","color":"#fa3454","effect":"blast","weapon":"precision"},"Rocket":{"family":"tech","color":"#ff6b6b","effect":"burst","weapon":"tech"},"Groot":{"family":"melee","color":"#69e6aa","effect":"smash","weapon":"power"},"Thanos":{"family":"cosmic","color":"#b69aff","effect":"aura","weapon":"cosmic"},"Luke Cage":{"family":"melee","color":"#ffffff","effect":"smash","weapon":"power"},"Punisher":{"family":"ranged","color":"#fa3454","effect":"shot","weapon":"precision"},"Adam Warlock":{"family":"cosmic","color":"#ffd36b","effect":"aura","weapon":"cosmic"},"Beta Ray Bill":{"family":"cosmic","color":"#61ddec","effect":"blast","weapon":"cosmic"},"Silver Surfer":{"family":"cosmic","color":"#b69aff","effect":"wave","weapon":"cosmic"},"Nova":{"family":"cosmic","color":"#fa3454","effect":"shot","weapon":"cosmic"},"Quasar":{"family":"cosmic","color":"#69e6aa","effect":"burst","weapon":"cosmic"},"Gladiator":{"family":"cosmic","color":"#ff6b6b","effect":"aura","weapon":"cosmic"},"Sentry":{"family":"cosmic","color":"#ffffff","effect":"blast","weapon":"cosmic"},"Blue Marvel":{"family":"cosmic","color":"#a78bfa","effect":"wave","weapon":"cosmic"},"Hyperion":{"family":"cosmic","color":"#34d399","effect":"shot","weapon":"cosmic"},"The Maker":{"family":"tech","color":"#fa3454","effect":"slash","weapon":"tech"},"Angela":{"family":"melee","color":"#ffd36b","effect":"smash","weapon":"power"},"Cosmo":{"family":"stealth","color":"#61ddec","effect":"aura","weapon":"senses"},"Phyla-Vell":{"family":"cosmic","color":"#b69aff","effect":"blast","weapon":"cosmic"},"Moondragon":{"family":"stealth","color":"#69e6aa","effect":"rune","weapon":"senses"},"Mar-Vell":{"family":"cosmic","color":"#ff6b6b","effect":"shot","weapon":"cosmic"},"Genis-Vell":{"family":"cosmic","color":"#ffffff","effect":"wave","weapon":"cosmic"},"Hercules":{"family":"melee","color":"#a78bfa","effect":"smash","weapon":"power"},"Ares":{"family":"melee","color":"#34d399","effect":"slash","weapon":"power"},"Eros (Starfox)":{"family":"cosmic","color":"#fa3454","effect":"aura","weapon":"cosmic"},"Jack of Hearts":{"family":"cosmic","color":"#ffd36b","effect":"burst","weapon":"cosmic"},"Captain Universe":{"family":"cosmic","color":"#61ddec","effect":"blast","weapon":"cosmic"},"Makkari":{"family":"agility","color":"#b69aff","effect":"dash","weapon":"agility"},"Thena":{"family":"melee","color":"#69e6aa","effect":"smash","weapon":"power"},"Ikaris":{"family":"cosmic","color":"#ff6b6b","effect":"shot","weapon":"cosmic"},"Sersi":{"family":"cosmic","color":"#ffffff","effect":"rune","weapon":"cosmic"},"Kingo":{"family":"ranged","color":"#a78bfa","effect":"blast","weapon":"precision"},"Druig":{"family":"stealth","color":"#34d399","effect":"aura","weapon":"senses"},"Ajak":{"family":"cosmic","color":"#fa3454","effect":"wave","weapon":"cosmic"},"Ego the Living Planet":{"family":"cosmic","color":"#ffd36b","effect":"aura","weapon":"cosmic"},"Uatu the Watcher":{"family":"cosmic","color":"#61ddec","effect":"blast","weapon":"cosmic"},"The Living Tribunal":{"family":"cosmic","color":"#b69aff","effect":"rune","weapon":"cosmic"},"Galactus":{"family":"cosmic","color":"#69e6aa","effect":"wave","weapon":"cosmic"},"Annihilus":{"family":"cosmic","color":"#ff6b6b","effect":"shot","weapon":"cosmic"},"Terrax":{"family":"cosmic","color":"#ffffff","effect":"smash","weapon":"cosmic"},"Super-Skrull":{"family":"cosmic","color":"#a78bfa","effect":"blast","weapon":"cosmic"},"Korvac":{"family":"cosmic","color":"#34d399","effect":"aura","weapon":"cosmic"},"Kang the Conqueror":{"family":"tech","color":"#fa3454","effect":"shot","weapon":"tech"},"Ronan the Accuser":{"family":"cosmic","color":"#ffd36b","effect":"slash","weapon":"cosmic"},"Knull":{"family":"cosmic","color":"#61ddec","effect":"aura","weapon":"cosmic"},"Gorr the God Butcher":{"family":"cosmic","color":"#b69aff","effect":"wave","weapon":"cosmic"},"Clea":{"family":"magic","color":"#69e6aa","effect":"rune","weapon":"mystic"},"Wong":{"family":"magic","color":"#ff6b6b","effect":"portal","weapon":"mystic"},"Brother Voodoo":{"family":"magic","color":"#ffffff","effect":"blast","weapon":"mystic"},"Magik":{"family":"magic","color":"#a78bfa","effect":"rune","weapon":"mystic"},"Nico Minoru":{"family":"magic","color":"#34d399","effect":"shot","weapon":"mystic"},"Cloak":{"family":"magic","color":"#fa3454","effect":"aura","weapon":"mystic"},"Dagger":{"family":"magic","color":"#ffd36b","effect":"blast","weapon":"mystic"},"Elsa Bloodstone":{"family":"ranged","color":"#61ddec","effect":"shot","weapon":"precision"},"Blade": {"family":"agility","color":"#b69aff","effect":"slash","weapon":"agility", skin:"#4a2c0a"},"Ghost Rider":{"family":"magic","color":"#ff7a2e","effect":"fire","weapon":"mystic"},"Moon Girl":{"family":"tech","color":"#ff6b6b","effect":"burst","weapon":"tech"},"Satana":{"family":"magic","color":"#ffffff","effect":"rune","weapon":"mystic"},"Mephisto": {"family":"magic","color":"#a78bfa","effect":"blast","weapon":"mystic", skin:"#c92a2a"},"Dormammu":{"family":"magic","color":"#34d399","effect":"aura","weapon":"mystic"},"Baron Mordo":{"family":"magic","color":"#fa3454","effect":"rune","weapon":"mystic"},"Agatha Harkness":{"family":"magic","color":"#ffd36b","effect":"portal","weapon":"mystic"},"Enchantress":{"family":"magic","color":"#61ddec","effect":"wave","weapon":"mystic"},"Shuma-Gorath":{"family":"magic","color":"#b69aff","effect":"aura","weapon":"mystic"},"Blackheart":{"family":"magic","color":"#69e6aa","effect":"blast","weapon":"mystic"},"Nightmare":{"family":"magic","color":"#ff6b6b","effect":"rune","weapon":"mystic"},"Morgan le Fay":{"family":"magic","color":"#ffffff","effect":"shot","weapon":"mystic"},"Chthon":{"family":"magic","color":"#a78bfa","effect":"aura","weapon":"mystic"},"Man-Thing":{"family":"magic","color":"#34d399","effect":"wave","weapon":"mystic"},"Werewolf by Night":{"family":"melee","color":"#fa3454","effect":"slash","weapon":"power"},"Jennifer Kale":{"family":"magic","color":"#ffd36b","effect":"rune","weapon":"mystic"},"Talisman":{"family":"magic","color":"#61ddec","effect":"blast","weapon":"mystic"},"Tigra":{"family":"agility","color":"#b69aff","effect":"dash","weapon":"agility"},"Hellstrom":{"family":"magic","color":"#ff7a2e","effect":"fire","weapon":"mystic"},"Ancient One":{"family":"magic","color":"#ff6b6b","effect":"portal","weapon":"mystic"},"The Hood":{"family":"magic","color":"#ffffff","effect":"shot","weapon":"mystic"},"She-Hulk":{"family":"melee","color":"#a78bfa","effect":"smash","weapon":"power"},"Abomination":{"family":"melee","color":"#34d399","effect":"slash","weapon":"power"},"Red Hulk":{"family":"melee","color":"#fa3454","effect":"blast","weapon":"power"},"A-Bomb":{"family":"melee","color":"#ffd36b","effect":"smash","weapon":"power"},"Skaar":{"family":"melee","color":"#61ddec","effect":"wave","weapon":"power"},"Amadeus Cho":{"family":"melee","color":"#b69aff","effect":"shot","weapon":"power"},"Colossus":{"family":"melee","color":"#69e6aa","effect":"smash","weapon":"power"},"Juggernaut":{"family":"melee","color":"#ff6b6b","effect":"aura","weapon":"power"},"Sabretooth":{"family":"melee","color":"#ffffff","effect":"slash","weapon":"power"},"Beast":{"family":"agility","color":"#a78bfa","effect":"dash","weapon":"agility"},"Strong Guy":{"family":"melee","color":"#34d399","effect":"blast","weapon":"power"},"Rogue":{"family":"melee","color":"#fa3454","effect":"wave","weapon":"power"},"Cannonball":{"family":"agility","color":"#ffd36b","effect":"shot","weapon":"agility"},"Sunspot":{"family":"melee","color":"#61ddec","effect":"aura","weapon":"power"},"Namorita":{"family":"melee","color":"#b69aff","effect":"smash","weapon":"power"},"Molecule Man":{"family":"cosmic","color":"#69e6aa","effect":"rune","weapon":"cosmic"},"Mister Hyde":{"family":"melee","color":"#ff6b6b","effect":"slash","weapon":"power"},"U.S. Agent":{"family":"ranged","color":"#ffffff","effect":"shot","weapon":"tactics"},"The Thing":{"family":"melee","color":"#a78bfa","effect":"smash","weapon":"power"},"Medusa":{"family":"melee","color":"#34d399","effect":"wave","weapon":"power"},"Black Bolt":{"family":"melee","color":"#fa3454","effect":"blast","weapon":"power"},"Crystal":{"family":"elemental","color":"#ffd36b","effect":"wave","weapon":"elemental"},"Gorgon":{"family":"melee","color":"#61ddec","effect":"smash","weapon":"power"},"Karnak":{"family":"stealth","color":"#b69aff","effect":"shot","weapon":"senses"},"Lockjaw":{"family":"melee","color":"#69e6aa","effect":"aura","weapon":"power"},"Quake":{"family":"elemental","color":"#c9a27a","effect":"wave","weapon":"elemental"},"Ms. Marvel (Kamala Khan)":{"family":"melee","color":"#ffffff","effect":"smash","weapon":"power"},"Squirrel Girl":{"family":"agility","color":"#a78bfa","effect":"dash","weapon":"agility"},"Drax":{"family":"melee","color":"#34d399","effect":"slash","weapon":"power"},"Gamora":{"family":"agility","color":"#fa3454","effect":"shot","weapon":"agility"},"Mantis":{"family":"stealth","color":"#ffd36b","effect":"aura","weapon":"senses"},"Nebula":{"family":"tech","color":"#61ddec","effect":"blast","weapon":"tech"},"Valkyrie":{"family":"melee","color":"#b69aff","effect":"smash","weapon":"power"},"Korg":{"family":"melee","color":"#69e6aa","effect":"wave","weapon":"power"},"Miek":{"family":"melee","color":"#ff6b6b","effect":"burst","weapon":"power"},"Miles Morales":{"family":"agility","color":"#ffffff","effect":"web","weapon":"agility"},"Spider-Gwen":{"family":"agility","color":"#a78bfa","effect":"dash","weapon":"agility"},"Spider-Woman (Jessica Drew)":{"family":"agility","color":"#34d399","effect":"shot","weapon":"agility"},"Silk":{"family":"agility","color":"#fa3454","effect":"web","weapon":"agility"},"Ben Reilly":{"family":"agility","color":"#ffd36b","effect":"dash","weapon":"agility"},"Spider-Man 2099":{"family":"agility","color":"#61ddec","effect":"slash","weapon":"agility"},"Scarlet Spider (Kaine)":{"family":"agility","color":"#b69aff","effect":"shot","weapon":"agility"},"Black Cat":{"family":"agility","color":"#69e6aa","effect":"aura","weapon":"agility"},"Elektra":{"family":"agility","color":"#ff6b6b","effect":"slash","weapon":"agility"},"Echo":{"family":"agility","color":"#ffffff","effect":"dash","weapon":"agility"},"White Tiger":{"family":"agility","color":"#a78bfa","effect":"blast","weapon":"agility"},"Prowler":{"family":"tech","color":"#34d399","effect":"shot","weapon":"tech"},"Shang-Chi":{"family":"agility","color":"#fa3454","effect":"slash","weapon":"agility"},"Iron Fist":{"family":"agility","color":"#ffd36b","effect":"aura","weapon":"agility"},"Misty Knight": {"family":"ranged","color":"#61ddec","effect":"shot","weapon":"tactics", skin:"#4a2c0a"},"Colleen Wing":{"family":"agility","color":"#b69aff","effect":"slash","weapon":"agility"},"Kitty Pryde":{"family":"agility","color":"#69e6aa","effect":"dash","weapon":"agility"},"Nightcrawler":{"family":"agility","color":"#ff6b6b","effect":"blast","weapon":"agility"},"Psylocke":{"family":"stealth","color":"#ffffff","effect":"rune","weapon":"senses"},"Jubilee":{"family":"elemental","color":"#a78bfa","effect":"burst","weapon":"elemental"},"X-23":{"family":"agility","color":"#34d399","effect":"slash","weapon":"agility"},"Domino":{"family":"ranged","color":"#fa3454","effect":"shot","weapon":"precision"},"Gambit":{"family":"ranged","color":"#ffd36b","effect":"blast","weapon":"precision"},"Longshot":{"family":"ranged","color":"#61ddec","effect":"aura","weapon":"precision"},"Dazzler":{"family":"elemental","color":"#b69aff","effect":"wave","weapon":"elemental"},"Boom-Boom":{"family":"elemental","color":"#69e6aa","effect":"burst","weapon":"elemental"},"Multiple Man":{"family":"ranged","color":"#ff6b6b","effect":"shot","weapon":"tactics"},"M":{"family":"melee","color":"#ffffff","effect":"smash","weapon":"power"},"Armor":{"family":"melee","color":"#a78bfa","effect":"aura","weapon":"power"},"Pixie":{"family":"magic","color":"#34d399","effect":"rune","weapon":"mystic"},"Blink":{"family":"agility","color":"#fa3454","effect":"portal","weapon":"agility"},"Bishop": {"family":"melee","color":"#ffd36b","effect":"blast","weapon":"power", skin:"#4a2c0a"},"Forge": {"family":"tech","color":"#61ddec","effect":"shot","weapon":"tech", skin:"#4a2c0a"},"Rescue (Pepper Potts)":{"family":"tech","color":"#b69aff","effect":"aura","weapon":"tech"},"Ironheart":{"family":"tech","color":"#69e6aa","effect":"shot","weapon":"tech"},"Shuri":{"family":"tech","color":"#ff6b6b","effect":"blast","weapon":"tech"},"Peni Parker":{"family":"tech","color":"#ffffff","effect":"wave","weapon":"tech"},"Spider-Man Noir":{"family":"agility","color":"#a78bfa","effect":"dash","weapon":"agility"},"Spider-Man (Pavitr Prabhakar)":{"family":"agility","color":"#34d399","effect":"web","weapon":"agility"},"Deathlok":{"family":"tech","color":"#fa3454","effect":"shot","weapon":"tech"},"Machine Man":{"family":"tech","color":"#ffd36b","effect":"burst","weapon":"tech"},"M.O.D.O.K.":{"family":"tech","color":"#61ddec","effect":"aura","weapon":"tech"},"Ultron":{"family":"tech","color":"#b69aff","effect":"blast","weapon":"tech"},"Arnim Zola":{"family":"tech","color":"#69e6aa","effect":"shot","weapon":"tech"},"Whiplash":{"family":"tech","color":"#ff6b6b","effect":"slash","weapon":"tech"},"Crimson Dynamo":{"family":"tech","color":"#ffffff","effect":"wave","weapon":"tech"},"Titanium Man":{"family":"tech","color":"#a78bfa","effect":"smash","weapon":"tech"},"The Leader":{"family":"ranged","color":"#34d399","effect":"shot","weapon":"tactics"},"Doctor Octopus":{"family":"tech","color":"#fa3454","effect":"blast","weapon":"tech"},"Green Goblin":{"family":"tech","color":"#ffd36b","effect":"burst","weapon":"tech"},"Hobgoblin":{"family":"tech","color":"#61ddec","effect":"shot","weapon":"tech"},"Vulture":{"family":"tech","color":"#b69aff","effect":"dash","weapon":"tech"},"Shocker":{"family":"tech","color":"#69e6aa","effect":"wave","weapon":"tech"},"Mysterio":{"family":"tech","color":"#ff6b6b","effect":"aura","weapon":"tech"},"Electro":{"family":"elemental","color":"#ffe14d","effect":"lightning","weapon":"elemental"},"Sandman":{"family":"elemental","color":"#e0b46a","effect":"wave","weapon":"elemental"},"Kraven the Hunter":{"family":"stealth","color":"#34d399","effect":"slash","weapon":"senses"},"Chameleon":{"family":"ranged","color":"#fa3454","effect":"aura","weapon":"tactics"},"Tinkerer":{"family":"tech","color":"#ffd36b","effect":"shot","weapon":"tech"},"Taskmaster":{"family":"ranged","color":"#61ddec","effect":"blast","weapon":"tactics"},"Madame Masque":{"family":"ranged","color":"#b69aff","effect":"shot","weapon":"tactics"},"Spymaster":{"family":"ranged","color":"#69e6aa","effect":"aura","weapon":"tactics"},"A.I.M. Scientist Supreme":{"family":"tech","color":"#ff6b6b","effect":"burst","weapon":"tech"},"Sentinel":{"family":"tech","color":"#ffffff","effect":"smash","weapon":"tech"},"Nick Fury":{"family":"ranged","color":"#a78bfa","effect":"shot","weapon":"tactics"},"Maria Hill":{"family":"ranged","color":"#34d399","effect":"blast","weapon":"tactics"},"Winter Soldier":{"family":"ranged","color":"#fa3454","effect":"shot","weapon":"tactics"},"Falcon":{"family":"ranged","color":"#ffd36b","effect":"dash","weapon":"tactics"},"Mockingbird":{"family":"ranged","color":"#61ddec","effect":"slash","weapon":"tactics"},"Agent Venom":{"family":"ranged","color":"#b69aff","effect":"aura","weapon":"tactics"},"Phil Coulson":{"family":"ranged","color":"#69e6aa","effect":"shot","weapon":"tactics"},"Dum Dum Dugan":{"family":"ranged","color":"#ff6b6b","effect":"blast","weapon":"tactics"},"Okoye": {"family":"ranged","color":"#ffffff","effect":"slash","weapon":"tactics", skin:"#4a2c0a"},"M'Baku": {"family":"melee","color":"#a78bfa","effect":"smash","weapon":"power", skin:"#4a2c0a"},"Everett Ross":{"family":"ranged","color":"#34d399","effect":"shot","weapon":"tactics"},"Yelena Belova":{"family":"ranged","color":"#fa3454","effect":"blast","weapon":"tactics"},"Red Guardian":{"family":"ranged","color":"#ffd36b","effect":"smash","weapon":"tactics"},"Silver Sable":{"family":"ranged","color":"#61ddec","effect":"shot","weapon":"tactics"},"Paladin":{"family":"ranged","color":"#b69aff","effect":"aura","weapon":"precision"},"Mack (Alphonso Mackenzie)":{"family":"ranged","color":"#69e6aa","effect":"blast","weapon":"tactics"},"Sharon Carter":{"family":"ranged","color":"#ff6b6b","effect":"shot","weapon":"tactics"},"Contessa Valentina":{"family":"ranged","color":"#ffffff","effect":"aura","weapon":"tactics"},"Nakia": {"family":"ranged","color":"#a78bfa","effect":"slash","weapon":"tactics", skin:"#4a2c0a"},"Rick Jones":{"family":"ranged","color":"#34d399","effect":"blast","weapon":"tactics"},"Daken":{"family":"agility","color":"#fa3454","effect":"slash","weapon":"agility"},"Typhoid Mary":{"family":"stealth","color":"#ffd36b","effect":"aura","weapon":"senses"},"Bullseye":{"family":"ranged","color":"#61ddec","effect":"shot","weapon":"precision"},"Crossbones":{"family":"melee","color":"#b69aff","effect":"smash","weapon":"power"},"Baron Zemo":{"family":"ranged","color":"#69e6aa","effect":"blast","weapon":"tactics"},"Red Skull":{"family":"ranged","color":"#ff6b6b","effect":"aura","weapon":"tactics"},"Viper":{"family":"ranged","color":"#ffffff","effect":"shot","weapon":"tactics"},"Storm":{"family":"elemental","color":"#ffe14d","effect":"lightning","weapon":"elemental"},"Polaris":{"family":"elemental","color":"#34d399","effect":"blast","weapon":"elemental"},"Sunfire":{"family":"elemental","color":"#ff7a2e","effect":"fire","weapon":"elemental"},"Pyro":{"family":"elemental","color":"#ff7a2e","effect":"fire","weapon":"elemental"},"Avalanche":{"family":"elemental","color":"#c9a27a","effect":"wave","weapon":"elemental"},"Blizzard":{"family":"elemental","color":"#7fe3ff","effect":"ice","weapon":"elemental"},"Living Lightning":{"family":"elemental","color":"#ffe14d","effect":"lightning","weapon":"elemental"},"Hydro-Man":{"family":"elemental","color":"#4aa8ff","effect":"wave","weapon":"elemental"},"Whirlwind":{"family":"agility","color":"#ffffff","effect":"dash","weapon":"agility"},"Molten Man":{"family":"elemental","color":"#ff7a2e","effect":"fire","weapon":"elemental"},"Magma":{"family":"elemental","color":"#ff7a2e","effect":"fire","weapon":"elemental"},"Firestar":{"family":"elemental","color":"#ff7a2e","effect":"fire","weapon":"elemental"},"Surge":{"family":"elemental","color":"#ffe14d","effect":"lightning","weapon":"elemental"},"Rictor":{"family":"elemental","color":"#c9a27a","effect":"wave","weapon":"elemental"},"Dust":{"family":"elemental","color":"#e0b46a","effect":"wave","weapon":"elemental"},"Rockslide": {"family":"melee","color":"#69e6aa","effect":"smash","weapon":"power", skin:"#495057"},"Nature Girl":{"family":"stealth","color":"#ff6b6b","effect":"wave","weapon":"senses"},"Lava-Man":{"family":"elemental","color":"#ff7a2e","effect":"fire","weapon":"elemental"},"Kate Bishop":{"family":"ranged","color":"#a78bfa","effect":"shot","weapon":"precision"},"Boomerang":{"family":"ranged","color":"#34d399","effect":"blast","weapon":"precision"},"Oddball":{"family":"ranged","color":"#fa3454","effect":"burst","weapon":"precision"},"Silver Samurai":{"family":"ranged","color":"#ffd36b","effect":"slash","weapon":"precision"},"Lady Bullseye":{"family":"agility","color":"#61ddec","effect":"shot","weapon":"agility"},"Maverick":{"family":"ranged","color":"#b69aff","effect":"aura","weapon":"precision"},"Fantomex":{"family":"ranged","color":"#69e6aa","effect":"blast","weapon":"precision"},"Reptil":{"family":"melee","color":"#ff6b6b","effect":"smash","weapon":"power"},"Darkhawk":{"family":"tech","color":"#ffffff","effect":"shot","weapon":"tech"},"Deathbird":{"family":"agility","color":"#a78bfa","effect":"dash","weapon":"agility"},"Songbird":{"family":"elemental","color":"#34d399","effect":"wave","weapon":"elemental"},"Aero":{"family":"elemental","color":"#fa3454","effect":"blast","weapon":"elemental"},"White Fox":{"family":"agility","color":"#ffd36b","effect":"slash","weapon":"agility"},"Red Dagger":{"family":"ranged","color":"#61ddec","effect":"shot","weapon":"precision"},"Swordsman":{"family":"ranged","color":"#b69aff","effect":"aura","weapon":"precision"},"Batroc the Leaper":{"family":"agility","color":"#69e6aa","effect":"dash","weapon":"agility"},"Blindspot":{"family":"agility","color":"#ff6b6b","effect":"aura","weapon":"agility"},"Stick":{"family":"stealth","color":"#ffffff","effect":"slash","weapon":"senses"},"Frenzy": {"family":"melee","color":"#a78bfa","effect":"smash","weapon":"power", skin:"#4a2c0a"},"Tracker":{"family":"melee","color":"#34d399","effect":"wave","weapon":"power"},"Ariel":{"family":"magic","color":"#fa3454","effect":"portal","weapon":"mystic"},"ForgetMeNot":{"family":"stealth","color":"#ffd36b","effect":"aura","weapon":"senses"}};
 
 Object.assign(animConfig,{"Doctor Doom": {"family": "tech", "color": "#4fae6b", "effect": "blast", "weapon": "tech"}, "Magneto": {"family": "elemental", "color": "#c0467a", "effect": "wave", "weapon": "elemental"}, "Venom": {"family": "melee", "color": "#8f9bb3", "effect": "slash", "weapon": "power"}, "Carnage": {"family": "melee", "color": "#e0263c", "effect": "slash", "weapon": "power"}, "Kingpin": {"family": "ranged", "color": "#e8e4da", "effect": "smash", "weapon": "tactics"}, "Apocalypse": {"family": "melee", "color": "#5b8def", "effect": "blast", "weapon": "power"}, "Mystique": {"family": "ranged", "color": "#4d8dff", "effect": "dash", "weapon": "tactics"}, "Hela": {"family": "magic", "color": "#3fcf8e", "effect": "rune", "weapon": "mystic"}, "Killmonger": {"family": "ranged", "color": "#d9b04a", "effect": "slash", "weapon": "tactics"}, "Rhino": {"family": "melee", "color": "#9aa3ad", "effect": "smash", "weapon": "power"}, "Lizard": {"family": "melee", "color": "#57b85a", "effect": "slash", "weapon": "power"}, "Scorpion": {"family": "melee", "color": "#7ccf3f", "effect": "wave", "weapon": "power"}, "Morbius": {"family": "agility", "color": "#c9d3ea", "effect": "slash", "weapon": "agility"}, "Tombstone": {"family": "melee", "color": "#d5dbe3", "effect": "smash", "weapon": "power"}, "Hammerhead": {"family": "melee", "color": "#c7a77a", "effect": "smash", "weapon": "power"}, "Mister Sinister": {"family": "tech", "color": "#d23a5e", "effect": "blast", "weapon": "tech"}, "Lady Deathstrike": {"family": "agility", "color": "#d8a0c8", "effect": "slash", "weapon": "agility"}, "Omega Red": {"family": "melee", "color": "#e0453a", "effect": "wave", "weapon": "power"}, "Sebastian Shaw": {"family": "melee", "color": "#a987d6", "effect": "smash", "weapon": "power"}, "Toad": {"family": "agility", "color": "#8fbf4d", "effect": "wave", "weapon": "agility"}, "Proxima Midnight": {"family": "cosmic", "color": "#6fa8ff", "effect": "shot", "weapon": "cosmic"}, "Corvus Glaive": {"family": "cosmic", "color": "#9fb4d8", "effect": "slash", "weapon": "cosmic"}, "Ebony Maw": {"family": "energy", "color": "#a7b0be", "effect": "wave", "weapon": "senses"}, "Cull Obsidian": {"family": "melee", "color": "#b98a5a", "effect": "smash", "weapon": "power", skin:"#495057"}, "High Evolutionary": {"family": "tech", "color": "#b46be0", "effect": "repulsor", "weapon": "tech"}, "The Grandmaster": {"family": "cosmic", "color": "#5fc7ff", "effect": "burst", "weapon": "cosmic"}, "The Collector": {"family": "cosmic", "color": "#e9d9b0", "effect": "aura", "weapon": "cosmic"}, "Mandarin": {"family": "tech", "color": "#3fbf7f", "effect": "burst", "weapon": "tech"}, "Purple Man": {"family": "energy", "color": "#a45be0", "effect": "aura", "weapon": "senses"}, "Klaw": {"family": "elemental", "color": "#ff5c7c", "effect": "wave", "weapon": "elemental", skin:"#4a2c0a"}, "Absorbing Man": {"family": "melee", "color": "#b9b2a4", "effect": "smash", "weapon": "power", skin:"#f1c27d"}, "Titania": {"family": "melee", "color": "#c77be0", "effect": "smash", "weapon": "power"}, "Baron Strucker": {"family": "ranged", "color": "#c74a4a", "effect": "blast", "weapon": "tactics"}, "Malekith": {"family": "magic", "color": "#7b8cff", "effect": "rune", "weapon": "mystic"}, "Surtur": {"family": "elemental", "color": "#ff6a2a", "effect": "fire", "weapon": "elemental", skin:"#ff6b6b"}, "Iron Monger": {"family": "tech", "color": "#8fa0b5", "effect": "repulsor", "weapon": "tech"}, "Ghost": {"family": "tech", "color": "#e6ecf5", "effect": "dash", "weapon": "tech"}, "Executioner": {"family": "melee", "color": "#5f7fc0", "effect": "slash", "weapon": "power"}, "Destroyer": {"family": "cosmic", "color": "#ffb25a", "effect": "photon", "weapon": "cosmic"}, "Beyonder": {"family": "cosmic", "color": "#ffffff", "effect": "aura", "weapon": "cosmic"}, "Mole Man": {"family": "ranged", "color": "#a9c26b", "effect": "smash", "weapon": "tactics"}, "Cassandra Nova": {"family": "energy", "color": "#e88bb8", "effect": "aura", "weapon": "senses"}, "Wrecker": {"family": "melee", "color": "#5fae6a", "effect": "smash", "weapon": "power"}, "Jigsaw": {"family": "ranged", "color": "#c98f7a", "effect": "shot", "weapon": "tactics"}, "Dark Phoenix": {"family": "cosmic", "color": "#ff7a2e", "effect": "fire", "weapon": "cosmic"}, "Professor X": {"family": "energy", "color": "#8fc4ff", "effect": "aura", "weapon": "senses"}, "Jean Grey": {"family": "energy", "color": "#ff9a4a", "effect": "wave", "weapon": "senses"}, "Cyclops": {"family": "ranged", "color": "#ff3b4e", "effect": "photon", "weapon": "precision"}, "Emma Frost": {"family": "energy", "color": "#dff3ff", "effect": "burst", "weapon": "senses"}, "Quicksilver": {"family": "agility", "color": "#bfe3ff", "effect": "dash", "weapon": "agility"}, "Deadpool": {"family": "agility", "color": "#e0303f", "effect": "slash", "weapon": "agility"}, "Cable": {"family": "ranged", "color": "#e0b45a", "effect": "shot", "weapon": "tactics"}, "Mister Fantastic": {"family": "tech", "color": "#5fa8ff", "effect": "wave", "weapon": "tech"}, "Invisible Woman": {"family": "cosmic", "color": "#9fe0ff", "effect": "aura", "weapon": "cosmic"}, "Jessica Jones": {"family": "melee", "color": "#8d9bd0", "effect": "smash", "weapon": "power"}, "Wasp": {"family": "agility", "color": "#ffd84a", "effect": "burst", "weapon": "agility"}, "Angel": {"family": "agility", "color": "#f0f4ff", "effect": "dash", "weapon": "agility"}, "Havok": {"family": "elemental", "color": "#ffd23f", "effect": "blast", "weapon": "elemental"}, "Banshee": {"family": "elemental", "color": "#7fd65f", "effect": "wave", "weapon": "elemental"}, "Wonder Man": {"family": "melee", "color": "#ff5577", "effect": "smash", "weapon": "power"}, "Heimdall": {"family": "stealth", "color": "#ffc94a", "effect": "slash", "weapon": "senses"}, "Odin": {"family": "cosmic", "color": "#ffdf8a", "effect": "lightning", "weapon": "cosmic"}, "Sif": {"family": "melee", "color": "#d9e2f0", "effect": "slash", "weapon": "power"}, "Howard the Duck": {"family": "ranged", "color": "#ffd36b", "effect": "smash", "weapon": "tactics"}});
+Object.assign(animConfig,{"Jane Foster": {"family": "elemental", "color": "#9fd0ff", "effect": "blast", "weapon": "cosmic"}, "Captain Carter": {"family": "melee", "color": "#e0504f", "effect": "impact", "weapon": "tactics"}, "Photon": {"family": "elemental", "color": "#6fd3ff", "effect": "wave", "weapon": "elemental"}, "America Chavez": {"family": "elemental", "color": "#5b8cff", "effect": "blast", "weapon": "cosmic"}, "Wiccan": {"family": "magic", "color": "#7fb4ff", "effect": "portal", "weapon": "mystic"}, "Speed": {"family": "agility", "color": "#9be8c8", "effect": "slash", "weapon": "agility"}, "Sylvie": {"family": "magic", "color": "#6fcf97", "effect": "portal", "weapon": "mystic"}, "He Who Remains": {"family": "melee", "color": "#b08cff", "effect": "impact", "weapon": "tactics"}, "Franklin Richards": {"family": "elemental", "color": "#ffd36b", "effect": "blast", "weapon": "cosmic"}, "Yondu": {"family": "agility", "color": "#ff6b5a", "effect": "slash", "weapon": "precision"}, "Attuma": {"family": "melee", "color": "#4fc3b0", "effect": "impact", "weapon": "power"}, "Namora": {"family": "melee", "color": "#4fb8d6", "effect": "impact", "weapon": "power"}, "Falcon (Joaquin Torres)": {"family": "agility", "color": "#7fe08a", "effect": "slash", "weapon": "agility"}, "Cassie Lang": {"family": "melee", "color": "#b58cff", "effect": "impact", "weapon": "power"}, "Negasonic Teenage Warhead": {"family": "elemental", "color": "#ffb04f", "effect": "wave", "weapon": "elemental"}, "Gilgamesh": {"family": "melee", "color": "#ffd98a", "effect": "impact", "weapon": "power"}, "Ayo": {"family": "melee", "color": "#ff7a6b", "effect": "impact", "weapon": "tactics"}, "Aneka": {"family": "agility", "color": "#7fb8ff", "effect": "slash", "weapon": "agility"}, "Classic Loki": {"family": "magic", "color": "#a5d86e", "effect": "portal", "weapon": "mystic"}, "Yellowjacket": {"family": "tech", "color": "#ffd84f", "effect": "blast", "weapon": "tech"}, "Kraglin": {"family": "agility", "color": "#ff8f6b", "effect": "slash", "weapon": "precision"}, "Phastos": {"family": "tech", "color": "#ffd36b", "effect": "blast", "weapon": "tech"}, "Sprite": {"family": "magic", "color": "#d08cff", "effect": "portal", "weapon": "mystic"}, "Talos": {"family": "agility", "color": "#6fcf8f", "effect": "slash", "weapon": "agility"}, "G'iah": {"family": "elemental", "color": "#8ff0b0", "effect": "blast", "weapon": "cosmic"}, "Volstagg": {"family": "melee", "color": "#ff9a6b", "effect": "impact", "weapon": "power"}, "Fandral": {"family": "agility", "color": "#a8d8ff", "effect": "slash", "weapon": "agility"}, "Hogun": {"family": "melee", "color": "#b8c0cc", "effect": "impact", "weapon": "power"}, "Frigga": {"family": "magic", "color": "#8fe0b8", "effect": "portal", "weapon": "mystic"}, "Rio Vidal": {"family": "magic", "color": "#7fe07a", "effect": "portal", "weapon": "mystic"}, "Justin Hammer": {"family": "tech", "color": "#ffc04f", "effect": "blast", "weapon": "tech"}, "Aldrich Killian": {"family": "elemental", "color": "#ff7a2e", "effect": "wave", "weapon": "elemental"}, "Arthur Harrow": {"family": "magic", "color": "#c89bff", "effect": "portal", "weapon": "mystic"}, "Melina Vostokoff": {"family": "melee", "color": "#ff8a8a", "effect": "impact", "weapon": "tactics"}, "Xialing": {"family": "agility", "color": "#ffd36b", "effect": "slash", "weapon": "precision"}});
 function getAnim(name) {
   return animConfig[name] || {family: "melee", color: "#ffffff", effect: "impact", weapon: "fists"};
 }
@@ -1282,6 +1320,41 @@ const SPECIFIC_OUTFITS = {
   "Beta Ray Bill": {suit:"#ffd43b", accent:"#c92a2a", helmet:true, bulk:1.2, gear:["hammer"], cape:true},
   "Silver Surfer": {suit:"#ced4da", accent:"#adb5bd", skin:"#ced4da"},
   "Nova": {suit:"#ffd43b", accent:"#4c6ef5", helmet:true},
+  "Jane Foster": {suit:"#495057", accent:"#9fd0ff", gear:["mjolnir"]},
+  "Captain Carter": {suit:"#495057", accent:"#e0504f", gear:["shield"]},
+  "Photon": {suit:"#495057", accent:"#6fd3ff"},
+  "America Chavez": {suit:"#495057", accent:"#5b8cff"},
+  "Wiccan": {suit:"#495057", accent:"#7fb4ff"},
+  "Speed": {suit:"#495057", accent:"#9be8c8"},
+  "Sylvie": {suit:"#495057", accent:"#6fcf97", gear:["blade"]},
+  "He Who Remains": {suit:"#495057", accent:"#b08cff"},
+  "Franklin Richards": {suit:"#495057", accent:"#ffd36b"},
+  "Yondu": {suit:"#495057", accent:"#ff6b5a"},
+  "Attuma": {suit:"#495057", accent:"#4fc3b0", gear:["spear"]},
+  "Namora": {suit:"#495057", accent:"#4fb8d6"},
+  "Falcon (Joaquin Torres)": {suit:"#495057", accent:"#7fe08a"},
+  "Cassie Lang": {suit:"#495057", accent:"#b58cff"},
+  "Negasonic Teenage Warhead": {suit:"#495057", accent:"#ffb04f"},
+  "Gilgamesh": {suit:"#495057", accent:"#ffd98a"},
+  "Ayo": {suit:"#495057", accent:"#ff7a6b", gear:["spear"]},
+  "Aneka": {suit:"#495057", accent:"#7fb8ff", gear:["knives"]},
+  "Classic Loki": {suit:"#495057", accent:"#a5d86e"},
+  "Yellowjacket": {suit:"#495057", accent:"#ffd84f"},
+  "Kraglin": {suit:"#495057", accent:"#ff8f6b"},
+  "Phastos": {suit:"#495057", accent:"#ffd36b"},
+  "Sprite": {suit:"#495057", accent:"#d08cff"},
+  "Talos": {suit:"#495057", accent:"#6fcf8f"},
+  "G'iah": {suit:"#495057", accent:"#8ff0b0"},
+  "Volstagg": {suit:"#495057", accent:"#ff9a6b", gear:["axe"]},
+  "Fandral": {suit:"#495057", accent:"#a8d8ff", gear:["sword"]},
+  "Hogun": {suit:"#495057", accent:"#b8c0cc", gear:["mace"]},
+  "Frigga": {suit:"#495057", accent:"#8fe0b8", gear:["blade"]},
+  "Rio Vidal": {suit:"#495057", accent:"#7fe07a", gear:["knives"]},
+  "Justin Hammer": {suit:"#495057", accent:"#ffc04f"},
+  "Aldrich Killian": {suit:"#495057", accent:"#ff7a2e"},
+  "Arthur Harrow": {suit:"#495057", accent:"#c89bff", gear:["staff"]},
+  "Melina Vostokoff": {suit:"#495057", accent:"#ff8a8a", gear:["guns"]},
+  "Xialing": {suit:"#495057", accent:"#ffd36b", gear:["chain"]},
   "Quasar": {suit:"#4c6ef5", accent:"#c92a2a", gear:["gauntlets"]},
   "Gladiator": {suit:"#6f42c1", accent:"#c92a2a", bulk:1.2, cape:true},
   "Sentry": {suit:"#4c6ef5", accent:"#ffd43b", cape:true, hair:"#ffd43b"},
@@ -2368,7 +2441,7 @@ function drawTentacles(x, kind = "whip", color = "#adb5bd") {
   }));
   x.restore();
 }
-const SIZES={"Hyperion": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Hercules": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Ares": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Uatu the Watcher": {"l": [-12, 4, 10, 22, 2], "t": [-14, -16, 28, 22], "a": [-22, -10, 8, 16, 14], "h": [0, -28, 12]}, "The Living Tribunal": {"l": [-14, 4, 12, 24, 2], "t": [-16, -16, 32, 22], "a": [-24, -10, 8, 16, 16], "h": [0, -30, 13]}, "Annihilus": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Super-Skrull": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Korvac": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Ronan the Accuser": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Knull": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Moon Girl": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9]}, "Mephisto": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Blackheart": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Chthon": {"l": [-12, 4, 10, 22, 2], "t": [-14, -16, 28, 22], "a": [-22, -10, 8, 16, 14], "h": [0, -28, 12]}, "Werewolf by Night": {"l": [-10, 4, 8, 20, 2], "t": [-12, -14, 24, 20], "a": [-18, -8, 6, 16, 12], "h": [0, -26, 11]}, "She-Hulk": {"l": [-11, 4, 9, 20, 2], "t": [-14, -14, 28, 20], "a": [-22, -8, 8, 16, 14], "h": [0, -26, 11]}, "Abomination": {"l": [-13, 4, 11, 24, 2], "t": [-15, -16, 30, 22], "a": [-24, -10, 9, 18, 15], "h": [0, -28, 12]}, "Red Hulk": {"l": [-13, 4, 11, 24, 2], "t": [-15, -16, 30, 22], "a": [-24, -10, 9, 18, 15], "h": [0, -28, 12]}, "A-Bomb": {"l": [-12, 4, 10, 22, 2], "t": [-14, -16, 28, 22], "a": [-22, -10, 8, 16, 14], "h": [0, -28, 12]}, "Skaar": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Colossus": {"l": [-11, 6, 9, 20, 2], "t": [-13, -14, 26, 22], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Juggernaut": {"l": [-13, 4, 11, 24, 2], "t": [-15, -16, 30, 22], "a": [-24, -10, 9, 18, 15], "h": [0, -28, 12]}, "Sabretooth": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Beast": {"l": [-10, 4, 8, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 8, 14, 12], "h": [0, -26, 11]}, "Strong Guy": {"l": [-12, 4, 10, 22, 2], "t": [-14, -16, 28, 22], "a": [-22, -10, 8, 16, 14], "h": [0, -28, 12]}, "Mister Hyde": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "The Thing": {"l": [-12, 4, 10, 22, 2], "t": [-14, -16, 28, 22], "a": [-22, -10, 8, 16, 14], "h": [0, -28, 12]}, "Gorgon": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Drax": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Korg": {"l": [-12, 4, 10, 22, 2], "t": [-14, -16, 28, 22], "a": [-22, -10, 8, 16, 14], "h": [0, -28, 12]}, "Kitty Pryde": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9]}, "Jubilee": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9]}, "X-23": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9]}, "Dazzler": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9]}, "Boom-Boom": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9]}, "Peni Parker": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9]}, "Spider-Man (Pavitr Prabhakar)": {"h": [0, -25, 10.5]}, "Crimson Dynamo": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "The Leader": {"h": [0, -24, 12]}, "Sandman": {"l": [-10, 6, 8, 18, 2], "t": [-12, -14, 24, 22], "a": [-18, -6, 6, 14, 12], "h": [0, -26, 11]}, "A.I.M. Scientist Supreme": {"h": [0, -25, 10.5]}, "Maria Hill": {"h": [0, -25, 10.5]}, "Phil Coulson": {"h": [0, -25, 10.5]}, "Dum Dum Dugan": {"h": [0, -25, 10.5]}, "Everett Ross": {"h": [0, -25, 10.5]}, "Mack (Alphonso Mackenzie)": {"h": [0, -25, 10.5]}, "Sharon Carter": {"h": [0, -25, 10.5]}, "Contessa Valentina": {"h": [0, -25, 10.5]}, "Rick Jones": {"h": [0, -25, 10.5]}, "Rockslide": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Nature Girl": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9]}, "Lava-Man": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Silver Samurai": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Frenzy": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Terrax": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Namorita": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9]}, "Ultron": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Mysterio": {"h": [0, -24, 12]}, "Titanium Man": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Hulk": {"l": [-12, 4, 10, 22, 2], "t": [-16, -16, 32, 20], "a": [-26, -10, 10, 18, 16], "h": [0, -28, 12]}, "War Machine": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-20, -8, 8, 14, 12]}, "Thanos": {"l": [-12, 6, 10, 22, 2], "t": [-14, -14, 28, 22], "a": [-22, -8, 8, 16, 14], "h": [0, -28, 12]}, "Luke Cage": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Magneto": {"l": [-10, 6, 8, 18, 2]}, "Venom": {"l": [-11, 6, 9, 20, 2], "t": [-13, -14, 26, 22], "a": [-18, -8, 6, 14, 12], "h": [0, -26, 11]}, "Carnage": {"l": [-11, 6, 9, 20, 2], "t": [-13, -14, 26, 22], "a": [-18, -8, 6, 14, 12], "h": [0, -26, 11]}, "Kingpin": {"l": [-12, 6, 10, 20, 2], "t": [-14, -14, 28, 22], "a": [-22, -8, 8, 16, 14], "h": [0, -28, 12]}, "Apocalypse": {"h": [0, -25, 10.5]}, "Rhino": {"l": [-12, 4, 10, 22, 2], "t": [-14, -16, 28, 22], "a": [-22, -10, 8, 16, 14], "h": [0, -28, 12]}, "Lizard": {"b": ["drawTail", "thick", "#40c057"]}, "Scorpion": {"b": ["drawTail", "sting", "#ffd43b"]}, "Morbius": {"h": [0, -25, 10.5]}, "Tombstone": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Omega Red": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12], "b": ["drawTentacles", "whip", "#ced4da"]}, "Cull Obsidian": {"l": [-14, 4, 12, 24, 2], "t": [-16, -16, 32, 22], "a": [-26, -10, 10, 18, 16], "h": [0, -30, 13]}, "Absorbing Man": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Titania": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Surtur": {"l": [-14, 4, 12, 24, 2], "t": [-16, -16, 32, 22], "a": [-24, -10, 8, 16, 16], "h": [0, -30, 13]}, "Iron Monger": {"l": [-13, 4, 11, 22, 2], "t": [-15, -16, 30, 22], "a": [-24, -10, 9, 18, 15], "h": [0, -28, 12]}, "Executioner": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Destroyer": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Wasp": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9], "b": ["drawWings", "bug", "#dbeafe"]}, "Angel": {"b": ["drawWings", "feather", "#f8f9fa"]}, "Wonder Man": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Heimdall": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Odin": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Gladiator": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Thor": {"l": [-10, 8, 8, 18, 2], "t": [-12, -12, 24, 22], "a": [-20, -6, 8, 14, 12]}, "Captain Marvel": {"h": [0, -25, 11.3]}, "Iron Man": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 12, 12]}, "Black Widow": {"h": [0, -25, 11.3]}, "Tigra": {"b": ["drawTail", "thin", "#ff922b"]}, "Squirrel Girl": {"b": ["drawTail", "bushy", "#a8792a"]}, "Nightcrawler": {"b": ["drawTail", "point", "#4c6ef5"]}, "Pixie": {"b": ["drawWings", "bug", "#f783ac"]}, "Doctor Octopus": {"b": ["drawTentacles", "metal", "#868e96"]}, "Green Goblin": {"b": ["drawGlider", "#6f42c1"]}, "Hobgoblin": {"b": ["drawGlider", "#4c6ef5"]}, "Vulture": {"b": ["drawWings", "metal", "#6b7785"]}, "Falcon": {"b": ["drawWings", "metal", "#c92a2a"]}, "Deathbird": {"b": ["drawWings", "feather", "#c92a2a"]}, "Songbird": {"b": ["drawWings", "energy", "#e64980"]}, "White Fox": {"b": ["drawTail", "bushy", "#f1f3f5"]}};
+const SIZES={"Falcon (Joaquin Torres)": {"b": ["drawWings", "metal", "#adb5bd"]}, "Volstagg": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Gilgamesh": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Attuma": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Hyperion": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Hercules": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Ares": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Uatu the Watcher": {"l": [-12, 4, 10, 22, 2], "t": [-14, -16, 28, 22], "a": [-22, -10, 8, 16, 14], "h": [0, -28, 12]}, "The Living Tribunal": {"l": [-14, 4, 12, 24, 2], "t": [-16, -16, 32, 22], "a": [-24, -10, 8, 16, 16], "h": [0, -30, 13]}, "Annihilus": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Super-Skrull": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Korvac": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Ronan the Accuser": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Knull": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Moon Girl": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9]}, "Mephisto": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Blackheart": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Chthon": {"l": [-12, 4, 10, 22, 2], "t": [-14, -16, 28, 22], "a": [-22, -10, 8, 16, 14], "h": [0, -28, 12]}, "Werewolf by Night": {"l": [-10, 4, 8, 20, 2], "t": [-12, -14, 24, 20], "a": [-18, -8, 6, 16, 12], "h": [0, -26, 11]}, "She-Hulk": {"l": [-11, 4, 9, 20, 2], "t": [-14, -14, 28, 20], "a": [-22, -8, 8, 16, 14], "h": [0, -26, 11]}, "Abomination": {"l": [-13, 4, 11, 24, 2], "t": [-15, -16, 30, 22], "a": [-24, -10, 9, 18, 15], "h": [0, -28, 12]}, "Red Hulk": {"l": [-13, 4, 11, 24, 2], "t": [-15, -16, 30, 22], "a": [-24, -10, 9, 18, 15], "h": [0, -28, 12]}, "A-Bomb": {"l": [-12, 4, 10, 22, 2], "t": [-14, -16, 28, 22], "a": [-22, -10, 8, 16, 14], "h": [0, -28, 12]}, "Skaar": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Colossus": {"l": [-11, 6, 9, 20, 2], "t": [-13, -14, 26, 22], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Juggernaut": {"l": [-13, 4, 11, 24, 2], "t": [-15, -16, 30, 22], "a": [-24, -10, 9, 18, 15], "h": [0, -28, 12]}, "Sabretooth": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Beast": {"l": [-10, 4, 8, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 8, 14, 12], "h": [0, -26, 11]}, "Strong Guy": {"l": [-12, 4, 10, 22, 2], "t": [-14, -16, 28, 22], "a": [-22, -10, 8, 16, 14], "h": [0, -28, 12]}, "Mister Hyde": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "The Thing": {"l": [-12, 4, 10, 22, 2], "t": [-14, -16, 28, 22], "a": [-22, -10, 8, 16, 14], "h": [0, -28, 12]}, "Gorgon": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Drax": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Korg": {"l": [-12, 4, 10, 22, 2], "t": [-14, -16, 28, 22], "a": [-22, -10, 8, 16, 14], "h": [0, -28, 12]}, "Kitty Pryde": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9]}, "Jubilee": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9]}, "X-23": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9]}, "Dazzler": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9]}, "Boom-Boom": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9]}, "Peni Parker": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9]}, "Spider-Man (Pavitr Prabhakar)": {"h": [0, -25, 10.5]}, "Crimson Dynamo": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "The Leader": {"h": [0, -24, 12]}, "Sandman": {"l": [-10, 6, 8, 18, 2], "t": [-12, -14, 24, 22], "a": [-18, -6, 6, 14, 12], "h": [0, -26, 11]}, "A.I.M. Scientist Supreme": {"h": [0, -25, 10.5]}, "Maria Hill": {"h": [0, -25, 10.5]}, "Phil Coulson": {"h": [0, -25, 10.5]}, "Dum Dum Dugan": {"h": [0, -25, 10.5]}, "Everett Ross": {"h": [0, -25, 10.5]}, "Mack (Alphonso Mackenzie)": {"h": [0, -25, 10.5]}, "Sharon Carter": {"h": [0, -25, 10.5]}, "Contessa Valentina": {"h": [0, -25, 10.5]}, "Rick Jones": {"h": [0, -25, 10.5]}, "Rockslide": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Nature Girl": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9]}, "Lava-Man": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Silver Samurai": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Frenzy": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Terrax": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Namorita": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9]}, "Ultron": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Mysterio": {"h": [0, -24, 12]}, "Titanium Man": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Hulk": {"l": [-12, 4, 10, 22, 2], "t": [-16, -16, 32, 20], "a": [-26, -10, 10, 18, 16], "h": [0, -28, 12]}, "War Machine": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-20, -8, 8, 14, 12]}, "Thanos": {"l": [-12, 6, 10, 22, 2], "t": [-14, -14, 28, 22], "a": [-22, -8, 8, 16, 14], "h": [0, -28, 12]}, "Luke Cage": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Magneto": {"l": [-10, 6, 8, 18, 2]}, "Venom": {"l": [-11, 6, 9, 20, 2], "t": [-13, -14, 26, 22], "a": [-18, -8, 6, 14, 12], "h": [0, -26, 11]}, "Carnage": {"l": [-11, 6, 9, 20, 2], "t": [-13, -14, 26, 22], "a": [-18, -8, 6, 14, 12], "h": [0, -26, 11]}, "Kingpin": {"l": [-12, 6, 10, 20, 2], "t": [-14, -14, 28, 22], "a": [-22, -8, 8, 16, 14], "h": [0, -28, 12]}, "Apocalypse": {"h": [0, -25, 10.5]}, "Rhino": {"l": [-12, 4, 10, 22, 2], "t": [-14, -16, 28, 22], "a": [-22, -10, 8, 16, 14], "h": [0, -28, 12]}, "Lizard": {"b": ["drawTail", "thick", "#40c057"]}, "Scorpion": {"b": ["drawTail", "sting", "#ffd43b"]}, "Morbius": {"h": [0, -25, 10.5]}, "Tombstone": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Omega Red": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12], "b": ["drawTentacles", "whip", "#ced4da"]}, "Cull Obsidian": {"l": [-14, 4, 12, 24, 2], "t": [-16, -16, 32, 22], "a": [-26, -10, 10, 18, 16], "h": [0, -30, 13]}, "Absorbing Man": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Titania": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Surtur": {"l": [-14, 4, 12, 24, 2], "t": [-16, -16, 32, 22], "a": [-24, -10, 8, 16, 16], "h": [0, -30, 13]}, "Iron Monger": {"l": [-13, 4, 11, 22, 2], "t": [-15, -16, 30, 22], "a": [-24, -10, 9, 18, 15], "h": [0, -28, 12]}, "Executioner": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Destroyer": {"l": [-11, 4, 9, 20, 2], "t": [-13, -14, 26, 20], "a": [-20, -8, 7, 16, 13], "h": [0, -26, 11]}, "Wasp": {"l": [-8, 6, 6, 16, 2], "t": [-10, -10, 20, 18], "a": [-16, -4, 6, 12, 10], "h": [0, -22, 9], "b": ["drawWings", "bug", "#dbeafe"]}, "Angel": {"b": ["drawWings", "feather", "#f8f9fa"]}, "Wonder Man": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Heimdall": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Odin": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Gladiator": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 14, 12]}, "Thor": {"l": [-10, 8, 8, 18, 2], "t": [-12, -12, 24, 22], "a": [-20, -6, 8, 14, 12]}, "Captain Marvel": {"h": [0, -25, 11.3]}, "Iron Man": {"l": [-10, 6, 8, 18, 2], "t": [-12, -12, 24, 20], "a": [-18, -6, 6, 12, 12]}, "Black Widow": {"h": [0, -25, 11.3]}, "Tigra": {"b": ["drawTail", "thin", "#ff922b"]}, "Squirrel Girl": {"b": ["drawTail", "bushy", "#a8792a"]}, "Nightcrawler": {"b": ["drawTail", "point", "#4c6ef5"]}, "Pixie": {"b": ["drawWings", "bug", "#f783ac"]}, "Doctor Octopus": {"b": ["drawTentacles", "metal", "#868e96"]}, "Green Goblin": {"b": ["drawGlider", "#6f42c1"]}, "Hobgoblin": {"b": ["drawGlider", "#4c6ef5"]}, "Vulture": {"b": ["drawWings", "metal", "#6b7785"]}, "Falcon": {"b": ["drawWings", "metal", "#c92a2a"]}, "Deathbird": {"b": ["drawWings", "feather", "#c92a2a"]}, "Songbird": {"b": ["drawWings", "energy", "#e64980"]}, "White Fox": {"b": ["drawTail", "bushy", "#f1f3f5"]}};
 // Ready-made hair, helmets, beards and suits. Any colour, any character.
 const HAIR = {
   short: "M-10.3 -22Q-11.2 -35.4 0 -35.6Q11.2 -35.4 10.3 -22L8.7 -24.5Q8 -29.6 0 -29.6Q-8 -29.6 -8.7 -24.5Z",
@@ -5505,6 +5578,466 @@ ART["Cloak"] = d => {
   d.head("#6b4423");
   d.helmet("#1a1a1a", "hood");
   d.face("#ffffff");
+};
+ART["Jane Foster"] = d => {
+  d.cape("#c41e3a");
+  d.longHair("#f5e6c8", 6);
+  d.legs("#1a1a2e");
+  d.torso("#2a3a6e");
+  d.suit("#c0c0c0", "plates");
+  d.belt("#4a4a4a", "#c0c0c0");
+  d.shape("#c0c0c0", "M-4 -6L4 -6L2 -2L-2 -2Z");
+  d.arms("#2a3a6e");
+  d.pads("#c0c0c0");
+  d.head("#f1c27d");
+  d.helmet("#c0c0c0", "band");
+  d.face("#1a1a1a");
+};
+
+ART["Captain Carter"] = d => {
+  d.longHair("#4a3020", 5);
+  d.legs("#1a1a8c");
+  d.torso("#2a4a8a");
+  d.suit("#c41e3a", "center");
+  d.belt("#1a1a8c", "#c0c0c0");
+  d.star("#ffffff", 0, -4, 3.5);
+  d.arms("#c41e3a");
+  d.collar("#1a1a8c");
+  d.head("#e8c4a0");
+  d.face("#1a1a1a");
+};
+
+ART["Photon"] = d => {
+  d.legs("#0a2a4a");
+  d.torso("#1a5a9a");
+  d.suit("#4ac0ff", "chevron");
+  d.belt("#0a2a4a", "#ffffff");
+  d.line("#ffffff", 1.5, "M-6 -4L6 -4");
+  d.arms("#1a5a9a");
+  d.pads("#4ac0ff");
+  d.head("#8d5a35");
+  d.hair("#2a1a0a", "short");
+  d.face("#ffffff");
+};
+
+ART["America Chavez"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#c41e3a");
+  d.suit("#1a3a8c", "vest");
+  d.belt("#1a1a1a", "#ffffff");
+  d.star("#ffffff", 0, -5, 4);
+  d.arms("#c41e3a");
+  d.head("#c4a07a");
+  d.hair("#2a1a10", "curly");
+  d.face("#1a1a1a");
+};
+
+ART["Wiccan"] = d => {
+  d.cape("#c41e3a");
+  d.legs("#1a1a2a");
+  d.torso("#2a1a4a");
+  d.suit("#4a2a8a", "sash");
+  d.belt("#1a1a2a", "#c0c0c0");
+  d.oval("#4ac0ff", 0, -5, 3, 1.5);
+  d.arms("#2a1a4a");
+  d.collar("#c41e3a", true);
+  d.head("#e8c4a0");
+  d.hair("#1a0a1a", "bangs");
+  d.helmet("#2a4a8a", "band");
+  d.face("#1a1a1a");
+};
+
+ART["Speed"] = d => {
+  d.legs("#8a1a1a");
+  d.torso("#c41e3a");
+  d.suit("#f0c040", "sides");
+  d.belt("#1a1a1a", "#ffffff");
+  d.line2("#ffffff", 1.2, "M-4 -6L-4 2");
+  d.arms("#c41e3a");
+  d.head("#f5e6c8");
+  d.hair("#e0e0e0", "spiky");
+  d.face("#1a1a1a");
+};
+
+ART["Sylvie"] = d => {
+  d.longHair("#f5e6c8", 5);
+  d.legs("#1a3a1a");
+  d.torso("#2a5a2a");
+  d.suit("#1a1a1a", "straps");
+  d.belt("#4a4a4a", "#c0c0c0");
+  d.shape("#4a8a4a", "M0 -8L3 -4L0 0L-3 -4Z");
+  d.arms("#2a5a2a");
+  d.pads("#1a1a1a");
+  d.head("#f1c27d");
+  d.horns("#1a1a1a", "small");
+  d.face("#1a1a1a");
+};
+
+ART["He Who Remains"] = d => {
+  d.legs("#3a1a4a");
+  d.torso("#5a2a6a");
+  d.suit("#2a1a3a", "lapels");
+  d.belt("#1a1a1a", "#c0c0c0");
+  d.oval("#ffffff", 0, -4, 2.5, 1.2);
+  d.arms("#5a2a6a");
+  d.collar("#2a1a3a", true);
+  d.head("#e0c0a0");
+  d.hair("#4a3a2a", "slick");
+  d.beard("#4a3a2a", "goatee");
+  d.face("#1a1a1a");
+};
+
+ART["Franklin Richards"] = d => {
+  d.legs("#f0f0f0");
+  d.torso("#e8e8e8");
+  d.suit("#4a6a9a", "center");
+  d.belt("#2a4a6a", "#c0c0c0");
+  d.star("#f0c040", 0, -5, 3);
+  d.arms("#e8e8e8");
+  d.head("#f5e6c8");
+  d.hair("#f0d090", "short");
+  d.face("#1a1a1a");
+};
+
+ART["Yondu"] = d => {
+  d.legs("#1a2a4a");
+  d.torso("#2a3a5a");
+  d.suit("#c41e3a", "vest");
+  d.belt("#4a2a1a", "#f0c040");
+  d.line("#f0c040", 2, "M-5 -3L5 -3");
+  d.arms("#2a3a5a");
+  d.pads("#c41e3a");
+  d.head("#4a6a9a");
+  d.shape("#c41e3a", "M-3 -34L3 -34L2 -26L-2 -26Z");
+  d.eyes("#ffffff");
+};
+
+ART["Attuma"] = d => {
+  d.legs("#1a3a2a");
+  d.torso("#2a4a3a");
+  d.suit("#0a2a1a", "scales");
+  d.belt("#4a6a4a", "#c0c0c0");
+  d.shape2("#c0c0c0", "M-3 -6L-1 -2L-3 2L-5 -2Z");
+  d.arms("#2a4a3a");
+  d.pads("#1a3a2a");
+  d.head("#3a5a4a");
+  d.helmet("#1a2a1a", "cowl");
+  d.lenses("#4ac0ff", 3.5, 1.6, 0.1);
+};
+
+ART["Namora"] = d => {
+  d.longHair("#2a1a10", 7);
+  d.legs("#1a4a5a");
+  d.torso("#2a6a7a");
+  d.suit("#0a3a4a", "yoke");
+  d.belt("#4a8a9a", "#c0c0c0");
+  d.oval("#c0c0c0", 0, -5, 2.8, 1.4);
+  d.arms("#2a6a7a");
+  d.collar("#1a4a5a");
+  d.head("#d4a574");
+  d.face("#1a1a1a");
+};
+
+ART["Falcon (Joaquin Torres)"] = d => {
+  d.legs("#1a1a8c");
+  d.torso("#c41e3a");
+  d.suit("#ffffff", "half");
+  d.belt("#1a1a1a", "#f0c040");
+  d.star("#c41e3a", 0, -4, 3.2);
+  d.arms("#c41e3a");
+  d.pads("#1a1a8c");
+  d.head("#c4a07a");
+  d.helmet("#1a1a8c", "open");
+  d.lenses("#ffffff", 3.8, 1.8, 0.15);
+};
+
+ART["Cassie Lang"] = d => {
+  d.legs("#4a2a6a");
+  d.torso("#6a3a8a");
+  d.suit("#ffffff", "hem");
+  d.belt("#2a1a4a", "#c0c0c0");
+  d.shape("#c0c0c0", "M-4 -7L4 -7L2 -3L-2 -3Z");
+  d.star("#f0c040", 0, -5, 2.2);
+  d.arms("#6a3a8a");
+  d.pads("#ffffff");
+  d.head("#f1c27d");
+  d.hair("#f5e6c8", "parted");
+  d.helmet("#6a3a8a", "band");
+  d.face("#1a1a1a");
+};
+
+ART["Negasonic Teenage Warhead"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#2a1a1a");
+  d.suit("#c41e3a", "ribs");
+  d.belt("#4a4a4a", "#f0c040");
+  d.star("#f0c040", 0, -4, 2.8);
+  d.arms("#2a1a1a");
+  d.pads("#c41e3a");
+  d.head("#e8c4a0");
+  d.hair("#1a1a1a", "buzz");
+  d.face("#1a1a1a");
+};
+
+ART["Gilgamesh"] = d => {
+  d.legs("#4a3a1a");
+  d.torso("#6a5a2a");
+  d.suit("#c0a040", "muscles");
+  d.belt("#2a1a0a", "#f0c040");
+  d.shape("#f0c040", "M-5 -5L5 -5L3 -1L-3 -1Z");
+  d.arms("#6a5a2a");
+  d.pads("#c0a040");
+  d.head("#e0c0a0");
+  d.hair("#4a3a2a", "short");
+  d.beard("#4a3a2a", "mustache");
+  d.face("#1a1a1a");
+};
+
+ART["Ayo"] = d => {
+  d.legs("#8a1a1a");
+  d.torso("#c41e3a");
+  d.suit("#f0c040", "straps");
+  d.belt("#1a1a1a", "#f0c040");
+  d.line2("#f0c040", 1.5, "M-3 -6L-3 0");
+  d.arms("#c41e3a");
+  d.pads("#f0c040");
+  d.head("#3a2a1a");
+  d.helmet("#c41e3a", "band");
+  d.eyes("#ffffff");
+};
+
+ART["Aneka"] = d => {
+  d.legs("#1a3a5a");
+  d.torso("#2a5a7a");
+  d.suit("#c0c0c0", "plates");
+  d.belt("#4a4a4a", "#f0c040");
+  d.oval("#f0c040", 0, -4, 2.2, 1.1);
+  d.arms("#2a5a7a");
+  d.collar("#1a3a5a");
+  d.head("#3a2a1a");
+  d.hair("#1a1a1a", "slick");
+  d.face("#ffffff");
+};
+
+ART["Classic Loki"] = d => {
+  d.cape("#c0a040");
+  d.longHair("#2a1a0a", 4);
+  d.legs("#1a3a1a");
+  d.torso("#2a6a3a");
+  d.suit("#0a2a1a", "robe");
+  d.belt("#4a3a1a", "#f0c040");
+  d.shape("#f0c040", "M0 -7L4 -3L0 1L-4 -3Z");
+  d.arms("#2a6a3a");
+  d.pads("#c0a040");
+  d.head("#e0c0a0");
+  d.horns("#c0c0c0");
+  d.face("#1a1a1a");
+};
+
+ART["Yellowjacket"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#2a2a1a");
+  d.suit("#f0c040", "vneck");
+  d.belt("#4a4a4a", "#1a1a1a");
+  d.line("#1a1a1a", 2, "M-5 -4L5 -4");
+  d.arms("#2a2a1a");
+  d.pads("#f0c040");
+  d.head("#f0c040");
+  d.helmet("#1a1a1a", "cowl");
+  d.lenses("#ffffff", 4, 2, 0.1);
+};
+
+ART["Kraglin"] = d => {
+  d.legs("#1a2a3a");
+  d.torso("#2a3a4a");
+  d.suit("#c41e3a", "vest");
+  d.belt("#4a2a1a", "#f0c040");
+  d.shape("#f0c040", "M-5 -6L5 -6L3 -1L-3 -1Z");
+  d.arms("#2a3a4a");
+  d.pads("#c41e3a");
+  d.head("#e0c0a0");
+  d.hair("#4a3a2a", "short");
+  d.face("#1a1a1a");
+};
+
+ART["Phastos"] = d => {
+  d.legs("#1a1a2a");
+  d.torso("#2a2a3a");
+  d.suit("#c0a040", "plates");
+  d.belt("#3a3a4a", "#ffffff");
+  d.shape("#ffffff", "M-6 -5L6 -5L4 0L-4 0Z");
+  d.arms("#2a2a3a");
+  d.pads("#c0a040");
+  d.head("#3a2a1a");
+  d.hair("#1a1a1a", "buzz");
+  d.face("#ffffff");
+};
+
+ART["Sprite"] = d => {
+  d.legs("#3a1a4a");
+  d.torso("#5a2a6a");
+  d.suit("#8a4aaa", "yoke");
+  d.belt("#2a1a3a", "#c0c0c0");
+  d.star("#ffffff", 0, -5, 4);
+  d.arms("#5a2a6a");
+  d.head("#f5e6c8");
+  d.hair("#e0d0a0", "short");
+  d.face("#1a1a1a");
+};
+
+ART["Talos"] = d => {
+  d.legs("#1a3a2a");
+  d.torso("#2a4a3a");
+  d.suit("#0a2a1a", "lapels");
+  d.belt("#4a6a4a", "#c0c0c0");
+  d.line("#c0c0c0", 2.5, "M-6 -4L6 -4");
+  d.arms("#2a4a3a");
+  d.collar("#1a3a2a");
+  d.head("#3a5a3a");
+  d.face("#ffffff");
+};
+
+ART["G'iah"] = d => {
+  d.longHair("#1a2a1a", 6);
+  d.legs("#2a4a3a");
+  d.torso("#3a5a4a");
+  d.suit("#4a8a6a", "sides");
+  d.belt("#1a3a2a", "#ffffff");
+  d.shape("#ffffff", "M-5 -7L5 -7L2 -2L-2 -2Z");
+  d.arms("#3a5a4a");
+  d.head("#3a5a3a");
+  d.face("#ffffff");
+};
+
+ART["Volstagg"] = d => {
+  d.legs("#4a1a1a");
+  d.torso("#6a2a2a");
+  d.suit("#c0a040", "muscles");
+  d.belt("#2a1a0a", "#f0c040");
+  d.shape("#f0c040", "M-6 -5L6 -5L4 0L-4 0Z");
+  d.arms("#6a2a2a");
+  d.pads("#c0a040");
+  d.head("#e8c4a0");
+  d.hair("#c41e3a", "short");
+  d.beard("#c41e3a");
+  d.face("#1a1a1a");
+};
+
+ART["Fandral"] = d => {
+  d.legs("#1a3a5a");
+  d.torso("#2a5a7a");
+  d.suit("#c0c0c0", "vest");
+  d.belt("#4a6a8a", "#ffffff");
+  d.star("#ffffff", 0, -5, 4.5);
+  d.arms("#2a5a7a");
+  d.collar("#1a3a5a");
+  d.head("#f1c27d");
+  d.hair("#f0d090", "swept");
+  d.beard("#f0d090", "mustache");
+  d.face("#1a1a1a");
+};
+
+ART["Hogun"] = d => {
+  d.legs("#1a1a1a");
+  d.torso("#2a2a2a");
+  d.suit("#4a4a4a", "straps");
+  d.belt("#3a3a3a", "#c0c0c0");
+  d.line2("#c0c0c0", 2, "M-4 -6L-4 1");
+  d.arms("#2a2a2a");
+  d.pads("#4a4a4a");
+  d.head("#c4a07a");
+  d.hair("#1a1a1a", "buzz");
+  d.face("#1a1a1a");
+};
+
+ART["Frigga"] = d => {
+  d.cape("#2a6a4a");
+  d.longHair("#f5e6c8", 7);
+  d.legs("#1a4a3a");
+  d.torso("#3a6a5a");
+  d.suit("#c0a040", "robe");
+  d.belt("#4a6a4a", "#f0c040");
+  d.oval("#f0c040", 0, -5, 3.5, 2);
+  d.arms("#3a6a5a");
+  d.collar("#c0a040");
+  d.head("#f1c27d");
+  d.face("#1a1a1a");
+};
+
+ART["Rio Vidal"] = d => {
+  d.longHair("#1a1a1a", 5);
+  d.legs("#1a1a1a");
+  d.torso("#2a1a1a");
+  d.suit("#4a1a1a", "vneck");
+  d.belt("#3a3a3a", "#c0c0c0");
+  d.shape("#c41e3a", "M-5 -6L5 -6L0 0Z");
+  d.arms("#2a1a1a");
+  d.head("#d4a574");
+  d.face("#1a1a1a");
+};
+
+ART["Justin Hammer"] = d => {
+  d.legs("#1a2a4a");
+  d.torso("#2a3a5a");
+  d.suit("#4a6a8a", "lapels");
+  d.belt("#3a4a6a", "#ffffff");
+  d.line("#ffffff", 2.5, "M-6 -3L6 -3");
+  d.arms("#2a3a5a");
+  d.collar("#1a2a4a", true);
+  d.head("#e0c0a0");
+  d.hair("#4a3a2a", "slick");
+  d.face("#1a1a1a");
+};
+
+ART["Aldrich Killian"] = d => {
+  d.legs("#4a2a1a");
+  d.torso("#6a3a2a");
+  d.suit("#f0a040", "center");
+  d.belt("#3a2a1a", "#ffffff");
+  d.star("#ffffff", 0, -5, 4);
+  d.arms("#6a3a2a");
+  d.head("#e8c4a0");
+  d.hair("#c4a07a", "short");
+  d.face("#1a1a1a");
+};
+
+ART["Arthur Harrow"] = d => {
+  d.longHair("#2a1a0a", 5);
+  d.legs("#3a2a1a");
+  d.torso("#5a4a3a");
+  d.suit("#2a1a0a", "robe");
+  d.belt("#4a3a2a", "#c0a040");
+  d.shape("#c0a040", "M-5 -7L5 -7L3 -2L-3 -2Z");
+  d.arms("#5a4a3a");
+  d.collar("#2a1a0a");
+  d.head("#c4a07a");
+  d.face("#1a1a1a");
+};
+
+ART["Melina Vostokoff"] = d => {
+  d.longHair("#3a2418", 6);
+  d.legs("#1a1a1a");
+  d.torso("#2a1a1a");
+  d.suit("#c41e3a", "straps");
+  d.belt("#4a4a4a", "#ffffff");
+  d.line2("#ffffff", 1.8, "M-3 -6L-3 0");
+  d.arms("#2a1a1a");
+  d.pads("#c41e3a");
+  d.head("#f1c27d");
+  d.face("#1a1a1a");
+};
+
+ART["Xialing"] = d => {
+  d.longHair("#1a1a1a", 6);
+  d.legs("#1a1a1a");
+  d.torso("#2a2a2a");
+  d.suit("#c0a040", "chevron");
+  d.belt("#3a3a3a", "#f0c040");
+  d.shape("#f0c040", "M-6 -5L6 -5L4 0L-4 0Z");
+  d.arms("#2a2a2a");
+  d.pads("#c0a040");
+  d.head("#d4a574");
+  d.face("#1a1a1a");
 };
 return {
   HAIR, has: name => Object.hasOwn(ART, name),
@@ -12360,7 +12893,8 @@ SB:Beast,Peni Parker,Doctor Octopus,Machine Man,Mister Hyde,Amadeus Cho,Hammerhe
 S:Hulk,Carnage,Lizard,Tombstone,Cull Obsidian,Titania,Wrecker,Ares,Abomination,A-Bomb,Rockslide,Armor,Crossbones,U.S. Agent|SC:Hercules,Groot,Luke Cage,Strong Guy,The Thing,Ms. Marvel (Kamala Khan),Drax,Korg,Captain America|SK:Venom,Jessica Jones,Werewolf by Night,Lockjaw|SVF:Thena|KC:Mantis|CV:Medusa,Rick Jones,Multiple Man,Miek|EFS:Black Bolt|SKC:Gorgon
 KC:Mystique,Mockingbird,Okoye,Sharon Carter,Silver Sable|BCK:Howard the Duck|SBK:Jigsaw|SCB:Dum Dum Dugan,Mack (Alphonso Mackenzie)|VFK:Falcon|BKC:Red Skull
 KBV2:Daredevil|BM:Ebony Maw|BCF:Cassandra Nova|BCX:Professor X|BEF:Jean Grey|BCS:Emma Frost|SBV:Heimdall|BCM:Moondragon|BCD:Druig,Cosmo|CK:Psylocke|CE:Nature Girl
-E:Pyro,Boom-Boom,Rictor,Blizzard,Punisher,Boomerang|EC:Dazzler,Jubilee,Star-Lord,Kingo,Gambit|EV:Havok,Electro,Surge,Iceman,Swordsman,Hawkeye,Kate Bishop,Silver Samurai|ES:Avalanche,Quake,Magma,Hydro-Man,Sandman|EFX:Storm,Songbird|EK:Dust,Bullseye,Maverick,Oddball|EB:Cyclops,Paladin|EM:Elsa Bloodstone|KV2:Red Dagger`.split(/[|\n]/).forEach(g=>{let i=g.indexOf(":"),k=[...g.slice(0,i)].filter(c=>SKILLS[c]);g.slice(i+1).split(",").forEach(n=>SKILL_OF[n]=[...k])});
+E:Pyro,Boom-Boom,Rictor,Blizzard,Punisher,Boomerang|EC:Dazzler,Jubilee,Star-Lord,Kingo,Gambit|EV:Havok,Electro,Surge,Iceman,Swordsman,Hawkeye,Kate Bishop,Silver Samurai|ES:Avalanche,Quake,Magma,Hydro-Man,Sandman|EFX:Storm,Songbird|EK:Dust,Bullseye,Maverick,Oddball|EB:Cyclops,Paladin|EM:Elsa Bloodstone|KV2:Red Dagger
+SEF:Jane Foster|SC:Captain Carter|EF:Photon|SF:America Chavez|MEF:Wiccan|V:Speed|MK:Sylvie|B:He Who Remains|MEF:Franklin Richards|EK:Yondu|S:Attuma|SV:Namora|VF:Falcon (Joaquin Torres)|SB:Cassie Lang|E:Negasonic Teenage Warhead|S:Gilgamesh|VK:Ayo|VKF:Aneka|MC:Classic Loki|EFK:Yellowjacket|KC:Kraglin|BE:Phastos|MK:Sprite|KC:Talos|SEF:G'iah|SC:Volstagg|VC:Fandral|SK:Hogun|MBC:Frigga|MK:Rio Vidal|BC:Justin Hammer|SBE:Aldrich Killian|MC:Arthur Harrow|BK:Melina Vostokoff|VK:Xialing`.split(/[|\n]/).forEach(g=>{let i=g.indexOf(":"),k=[...g.slice(0,i)].filter(c=>SKILLS[c]);g.slice(i+1).split(",").forEach(n=>SKILL_OF[n]=[...k])});
 ["Reptil","Vision","Doctor Doom","Ultron","Sunspot","Sersi","Ajak","Kingo","Makkari","Druig","Machine Man","Star-Lord","Jack of Hearts"].forEach(n=>SKILL_OF[n].includes("F")||SKILL_OF[n].push("F"));
 const can=(n,k)=>(SKILL_OF[n]||[]).includes(k),plain=n=>n.replace(/ \(.*/,""),skillText=k=>SKILLS[k][0]+" "+SKILLS[k][1];
 
@@ -12369,7 +12903,7 @@ function openMode(name,skip){stopDuel();showPage("modes");setPlaying(true);$("ve
 const BET_CARD=[0,.1,.25],QUICK_CARD=[0,2,5],cardIcon=n=>["","🃏","⭐"][cardOf(n)],owned=()=>heroes.map(h=>h[1]).filter(cardOf);
 // ---- Who Wins? ----
 // Five fights and 100 coins. The payouts only know how strong each side is. The twist is where you find a good bet.
-const FIRE=["Human Torch","Sunfire","Firestar","Pyro","Magma","Molten Man","Lava-Man","Surtur"],SEA=["Namor","Namorita","Hydro-Man","Lizard"],METAL=["Iron Man","War Machine","Colossus","Wolverine","Lady Deathstrike","Ultron","Sentinel","Iron Monger","Titanium Man","Crimson Dynamo","Doctor Octopus","Doctor Doom","Rescue (Pepper Potts)","Ironheart","Winter Soldier","Deathlok","Machine Man","Cable","Vulture","Omega Red","Nebula"],NIGHT=["Daredevil","Stick","Wolverine","X-23","Daken","Sabretooth","Blade","Morbius","Tracker","Kraven the Hunter","Cloak","Nightcrawler","Tigra","Werewolf by Night"],TRAINED=["Shang-Chi","Elektra","Colleen Wing","Batroc the Leaper","Stick","Kraven the Hunter","Gamora","Lady Bullseye","Hawkeye","Kate Bishop","Punisher","Bullseye","Paladin","Swordsman","Red Dagger","Captain America","Black Widow","Moon Knight","Taskmaster","Winter Soldier","Killmonger","Black Panther","Okoye","Yelena Belova","Mockingbird","U.S. Agent","Nick Fury","Baron Zemo","Crossbones","Misty Knight","Red Guardian","Silver Sable","Falcon"],SPARKS=["Electro","Living Lightning","Surge"],SOFT_TECH=["Mister Fantastic","The Maker","Mister Sinister","High Evolutionary","Mandarin"];
+const FIRE=["Human Torch","Sunfire","Firestar","Pyro","Magma","Molten Man","Lava-Man","Surtur"],SEA=["Attuma","Namora","Namor","Namorita","Hydro-Man","Lizard"],METAL=["Iron Man","War Machine","Colossus","Wolverine","Lady Deathstrike","Ultron","Sentinel","Iron Monger","Titanium Man","Crimson Dynamo","Doctor Octopus","Doctor Doom","Rescue (Pepper Potts)","Ironheart","Winter Soldier","Deathlok","Machine Man","Cable","Vulture","Omega Red","Nebula"],NIGHT=["Daredevil","Stick","Wolverine","X-23","Daken","Sabretooth","Blade","Morbius","Tracker","Kraven the Hunter","Cloak","Nightcrawler","Tigra","Werewolf by Night"],TRAINED=["Shang-Chi","Elektra","Colleen Wing","Batroc the Leaper","Stick","Kraven the Hunter","Gamora","Lady Bullseye","Hawkeye","Kate Bishop","Punisher","Bullseye","Paladin","Swordsman","Red Dagger","Captain America","Black Widow","Moon Knight","Taskmaster","Winter Soldier","Killmonger","Black Panther","Okoye","Yelena Belova","Mockingbird","U.S. Agent","Nick Fury","Baron Zemo","Crossbones","Misty Knight","Red Guardian","Silver Sable","Falcon"],SPARKS=["Electro","Living Lightning","Surge"],SOFT_TECH=["Mister Fantastic","The Maker","Mister Sinister","High Evolutionary","Mandarin"];
 const role=n=>hero(n)[2];
 const TWISTS=[
 ["🌊","Underwater","The whole arena is at the bottom of the sea.",n=>SEA.includes(n),n=>FIRE.includes(n),"{n} is right at home down there.","{n} couldn't keep a flame lit."],
@@ -12634,7 +13168,7 @@ const trackOn=(r,i)=>perksOn(r)&&earned(i);
 function moveTrack(){let have=trackHave(),now=TRACK.filter(t=>have>=t[0]).length,was=save.track||0;if(now<=was)return;save.track=now;let fresh=TRACK.slice(was,now);later.push({title:fresh.length>1?`🏁 COLLECTION TRACK: ${fresh.length} UNLOCKS`:`🏁 ${fresh[0][0]} HEROES COLLECTED`,list:[],text:fresh.map(t=>`${t[1]} <b>${t[2]}:</b> ${t[3]}`).join("<br>")})}
 function renderTrack(){let have=trackHave(),next=TRACK.find((t,i)=>!earned(i)),all=heroes.length;$("trackBox").innerHTML=`<div class="row"><b>🏁 COLLECTION TRACK</b><small class="muted">${have} / ${all} · ${Math.floor(have/all*100)}%</small></div><div class="trackbar" role="img" aria-label="${have} of ${all} heroes collected"><i style="width:${have/all*100}%"></i>${TRACK.map((t,i)=>`<span class="${earned(i)?"on":""}" style="left:${t[0]/all*100}%"></span>`).join("")}</div>${next?`<p class="section-sub" style="margin:10px 0 0"><b>Next: ${next[1]} ${next[2]}</b> in ${next[0]-have} more hero${next[0]-have===1?"":"es"}<br>${next[3]}</p>`:`<p class="section-sub" style="margin:10px 0 0"><b>👑 You've unlocked everything.</b> The multiverse is in good hands.</p>`}<details id="trackAll" ${trackOpen?"open":""}><summary>ALL REWARDS</summary>${TRACK.map((t,i)=>`<div class="trackrow ${earned(i)?"on":""}"><span>${earned(i)?"✅":"🔒"}</span><div><b>${t[0]} · ${t[1]} ${t[2]}</b><small>${t[3]}</small></div></div>`).join("")}<p class="section-sub" style="margin:8px 0 0">These work in normal Boss Runs. Dailies and friend challenges stay the same for everyone. Each different hero counts once, and gold doesn't count extra.</p></details>`;$("trackAll").ontoggle=e=>trackOpen=e.target.open}
 let trackOpen=false;
-function cardAwards(){moveTrack();let have=Object.values(save.cards),gold=have.filter(v=>v===2).length,all=heroes.length;[[have.length>=50,"Collector"],[have.length>=100,"Triple Digits"],[have.length>=200,"Running Out of Shelf"],[have.length>=all,"The Whole Multiverse"],[gold>=10,"Solid Gold"],[gold>=100,"Gold Rush"],[gold>=all,"Nothing Left to Polish"],[Object.keys(save.cards).some(isDiamond),"Under Pressure"]].forEach(([ok,n])=>ok&&award(n))}
+function cardAwards(){save.sets||=Object.keys(alliances).filter(k=>alliances[k].every(n=>cardOf(n)||NEWCOMERS.has(n)));Object.keys(alliances).forEach(k=>{if(!save.sets.includes(k)&&setHave(k)===alliances[k].length)save.sets.push(k)});moveTrack();let have=Object.values(save.cards),gold=have.filter(v=>v===2).length,all=heroes.length;[[have.length>=50,"Collector"],[have.length>=100,"Triple Digits"],[have.length>=200,"Running Out of Shelf"],[have.length>=all,"The Whole Multiverse"],[gold>=10,"Solid Gold"],[gold>=100,"Gold Rush"],[gold>=all,"Nothing Left to Polish"],[Object.keys(save.cards).some(isDiamond),"Under Pressure"]].forEach(([ok,n])=>ok&&award(n))}
 // A gold card of a hero who has reached Legend rank turns diamond. It is only for show.
 const isDiamond=n=>cardOf(n)===2&&(save.mastery[n]||0)>=RANKS[0][0];
 // Mostly new heroes, sometimes a gold upgrade for one you already have.
@@ -12658,7 +13192,7 @@ const KEEPER=()=>({n:heroes[0][1],r:327}),TITLES={8:"Sidekick of",20:"Right Hand
 const titleText=()=>save.title?.r===327?earned(6)?titleName(save.title):"":save.title&&(save.mastery[save.title.n]||0)>=save.title.r?titleName(save.title):"";
 // ---- Team sets and card backs ----
 const EVERYONE="Everyone",BACKS={[EVERYONE]:["👑","#b8862b","#3a1f5c"],"":["🌀","#5b4a8f","#151b30"],"Brotherhood of Mutants":["🧲","#8a2f5c","#2a1030"],"Black Order":["🌑","#46406b","#0c0a18"],"Fantastic Four family":["🚀","#2f7fd6","#12284f"],"Asgard":["⛈️","#c79a3c","#2d3a63"],"Enemies of Asgard":["❄️","#2f8f7a","#0d2430"],"Crime bosses":["🎲","#7d7d8c","#1b1b26"],"Avengers":["⭐","#c23a4b","#1d2f63"],"X-Men":["🧬","#d6a92e","#20306b"],"Guardians":["🪐","#d6702e","#33205c"],"Spider-Verse":["🕸️","#d0304a","#1c2a70"],"Street heroes":["🌃","#a33a3a","#1a1622"],"Inhumans":["💠","#4d7fb8","#141b38"],"Eternals":["☀️","#c9a04a","#40206b"],"S.H.I.E.L.D.":["🛰️","#4c6480","#10192a"],"Wakanda":["🌍","#7a4fc2","#140f28"],"Gamma family":["☢️","#4fae4a","#15301c"],"Masters of magic":["🔮","#b0502e","#2b1450"],"Midnight monsters":["🌕","#7a5a3a","#120f1c"],"Sinister crew":["🎭","#4b9a4f","#3a1a50"],"Hydra":["🐍","#5a8a3a","#3a1018"],"Armor lab":["🔧","#c2532e","#5a1a1a"]};
-const setsWith=n=>Object.keys(alliances).filter(k=>alliances[k].includes(n)),setHave=k=>alliances[k].filter(n=>cardOf(n)).length,teamDone=k=>setHave(k)===alliances[k].length,myBack=()=>save.back===EVERYONE&&earned(6)?BACKS[EVERYONE]:BACKS[save.back&&Object.hasOwn(alliances,save.back)&&teamDone(save.back)?save.back:""];
+const setsWith=n=>Object.keys(alliances).filter(k=>alliances[k].includes(n)),setHave=k=>alliances[k].filter(n=>cardOf(n)).length,teamDone=k=>!!save.sets?.includes(k)||setHave(k)===alliances[k].length,myBack=()=>save.back===EVERYONE&&earned(6)?BACKS[EVERYONE]:BACKS[save.back&&Object.hasOwn(alliances,save.back)&&teamDone(save.back)?save.back:""];
 let teamFilter="";
 function renderSets(){let all=Object.keys(alliances).sort((a,b)=>setHave(b)/alliances[b].length-setHave(a)/alliances[a].length),done=all.filter(teamDone).length,mine=myBack();$("setSum").textContent=`🧩 TEAM SETS · ${done}/${all.length} COMPLETE`;$("setList").innerHTML=`<p class="section-sub" style="margin:0 0 8px">Collect everyone on a team to unlock its card back and +4 power for its heroes in normal Boss Runs. Tap a team to see who's missing.</p><p class="section-sub" style="margin:0 0 8px">🎯 ${chasing()?`<b>You're chasing ${chasing()}.</b> About a third of your random cards will be someone you still need from this team.`:`<b>Want one sooner?</b> Tap CHASE, and about a third of your random cards will come from that team.`}</p>`+["",...(earned(6)?[EVERYONE]:[]),...all].map(k=>{let ok=!k||k===EVERYONE||teamDone(k),b=BACKS[k];return `<div class="setrow ${k&&teamFilter===k?"on":""}"><button type="button" ${k&&k!==EVERYONE?`data-set="${k}"`:"disabled"}>${b[0]} ${k===EVERYONE?"Keeper card back":k||"Standard card back"}${k&&k!==EVERYONE?`<div class="bar"><i style="width:${setHave(k)/alliances[k].length*100}%"></i></div>`:""}</button>${k&&k!==EVERYONE?`<small class="muted">${setHave(k)}/${alliances[k].length}</small>`:""}${ok?`<button type="button" class="btn ${mine===b?"primary":"secondary"}" data-back="${k}">${mine===b?"IN USE":"USE BACK"}</button>`:`<button type="button" class="btn ${chasing()===k?"primary":"secondary"}" data-chase="${k}" aria-pressed="${chasing()===k}">${chasing()===k?"CHASING":"CHASE"}</button>`}</div>`}).join("")}
 $("setList").onclick=e=>{let b=e.target.closest("button");if(!b)return;if(b.dataset.chase){save.chase=save.chase===b.dataset.chase?"":b.dataset.chase;persist();renderSets();toast(save.chase?`Chasing ${save.chase}`:"Not chasing a team")}else if(b.dataset.back!==undefined){save.back=b.dataset.back;persist();renderSets()}else if(b.dataset.set){teamFilter=teamFilter===b.dataset.set?"":b.dataset.set;renderCollection();if(teamFilter)$("collectionList").scrollIntoView({behavior:lessMotion()?"auto":"smooth",block:"start"})}};
@@ -13052,33 +13586,33 @@ mimic:["🎭",1,"Copies the special of your strongest teammate"],
 mark:["📍",1.2,"Your next two actions are critical hits"],
 unmask:["👁️",1.1,"For two turns, every hero is strong against the boss"]};
 const HERO_SPECIALS={
-nova:{"Thor":"God Blast","Captain Marvel":"Photon Burst","Beyonder":"Secret War","Galactus":"World Eater","Silver Surfer":"Power Cosmic","Nova":"Nova Burst","Surtur":"Ragnarok","Human Torch":"Supernova","Iron Man":"Unibeam","Ego the Living Planet":"Planet Punch","Dormammu":"Dark Dimension","Sunfire":"Solar Inferno","Ikaris":"Eternal Gaze","Genis-Vell":"Photon Wave","Darkhawk":"Amulet Blast","Sentinel":"Mutant Protocol"},
-flurry:{"Black Panther":"Panther Pounce","Wolverine":"Berserker Barrage","Tigra":"Cat Scratch Fever","Shang-Chi":"Ten Rings Combo","Elektra":"Twin Sai Dance","X-23":"Triple Slash","Colleen Wing":"Samurai Strikes","White Tiger":"Tiger Rush","Lady Deathstrike":"Cyber Claws","Batroc the Leaper":"Savate Storm","Doctor Octopus":"Eight-Limb Beatdown","Beast":"Bouncing Blue Brawl","Reptil":"Raptor Rush","Mockingbird":"Battle Stave Blitz","Ares":"Arsenal of War","Lady Bullseye":"Shadow Strikes","Daken":"Three Claw Trick","Yelena Belova":"Red Room Routine","Phyla-Vell":"Quantum Blades","Miek":"Four-Armed Fury"},
-storm:{"Spider-Man":"Web Barrage","War Machine":"Full Payload","Quicksilver":"Thousand Punches","Makkari":"Speed of Sound Beating","Squirrel Girl":"Squirrel Stampede","Jubilee":"Fourth of July","Gambit":"Full Deck","Bullseye":"Anything Is a Weapon","Kate Bishop":"Quiver Dump","Multiple Man":"Jamie Pile-On","Whirlwind":"Razor Cyclone","Deathbird":"Javelin Rain","Punisher":"Full Magazine","Boom-Boom":"Time Bomb Toss","Red Dagger":"Knife Fan","Surge":"Lightning Sprint","Mole Man":"Moloid Mob"},
-crit:{"Winter Soldier":"One Shot","Domino":"Lucky Break","Cyclops":"Full Blast Visor","Longshot":"Lucky Blade","Shocker":"Vibro Smash","Okoye":"Perfect Spear","Corvus Glaive":"Edge of Nothing","Maverick":"Kinetic Round","Elsa Bloodstone":"Monster Slayer","Silver Sable":"Contract Closed","Spider-Man Noir":"Trench Coat Special","Gamora":"Deadliest Woman","Swordsman":"Fencing Lesson","Kingo":"Leading Man Shot","Sif":"Asgard's Finest Cut","Paladin":"Paid in Full"},
-pierce:{"Vision":"Phase Strike","Kitty Pryde":"Walk Right Through","Klaw":"Solid Sound","Ghost":"Wall Walker","Silver Samurai":"Tachyon Slice","Psylocke":"Psychic Knife","Black Bolt":"One Whisper","Molecule Man":"Come Apart","Blink":"Portal Javelin","Havok":"Plasma Ring","Storm":"Eye of the Hurricane","Banshee":"Sonic Scream","Destroyer":"Disintegrator Beam","Drax":"Finds the Weak Rib","Knull":"All-Black Blade","Terrax":"Cosmic Axe","Cloak":"Darkforce Dive","Blindspot":"Never Saw Me","Fantomex":"Misdirection Shot"},
-break:{"Hulk":"Hulk Smash","The Thing":"Clobberin' Time","Juggernaut":"Can't Stop Won't Stop","Rhino":"Head-On Charge","Gorgon":"Hoof Quake","Quake":"Seismic Slam","Avalanche":"Landslide","Rictor":"Fault Line","She-Hulk":"Case Dismissed","Titania":"Lights Out","Wrecker":"Crowbar Swing","A-Bomb":"Blue Boom","Korg":"Rock Paper Smash","Cannonball":"Blast Off","Hercules":"Olympian Uppercut","Hammerhead":"Headbutt","Abomination":"Gamma Crush","Cull Obsidian":"Hammer Time","M'Baku":"Jabari Slam","Frenzy":"Steel Fist","Titanium Man":"Iron Curtain"},
-gamble:{"Loki":"God of Mischief","Howard the Duck":"Quack Fu","The Grandmaster":"Roll the Dice","Mysterio":"Smoke and Mirrors","Boomerang":"Curveball","Eros (Starfox)":"Charm Offensive","Hobgoblin":"Bag of Tricks","Nico Minoru":"Staff of One","Typhoid Mary":"Which Mary","Jack of Hearts":"Zero Energy Leak","Moon Knight":"Khonshu's Coin","Blackheart":"Hell's Wager"},
-finisher:{"Hela":"Death's Touch","Gorr the God Butcher":"Godkiller","Thanos":"Inevitable","Executioner":"Execute","Sabretooth":"Smell of Blood","Ronan the Accuser":"Final Judgment","Proxima Midnight":"Star Spear","Crossbones":"Cheap Shot","Scarlet Spider (Kaine)":"Mark of Kaine","Angela":"Heaven's Hunter","Jigsaw":"Last Piece","Killmonger":"Challenge for the Throne"},
-opener:{"Black Widow":"Widow's Opening","Nightcrawler":"Bamf Strike","Kang the Conqueror":"Already Won","Spider-Man 2099":"Future Shock","Ant-Man":"Giant Entrance","Wasp":"Sting First","Angel":"Dive Bomb","Vulture":"Swoop","Spymaster":"Inside Job","Magik":"Limbo Ambush","Werewolf by Night":"Moonlit Pounce","Prowler":"Night Shift","Strong Guy":"Big Hello","Valkyrie":"Winged Charge","Lockjaw":"Surprise Dog"},
+nova:{"Photon":"Speed of Light","Thor":"God Blast","Captain Marvel":"Photon Burst","Beyonder":"Secret War","Galactus":"World Eater","Silver Surfer":"Power Cosmic","Nova":"Nova Burst","Surtur":"Ragnarok","Human Torch":"Supernova","Iron Man":"Unibeam","Ego the Living Planet":"Planet Punch","Dormammu":"Dark Dimension","Sunfire":"Solar Inferno","Ikaris":"Eternal Gaze","Genis-Vell":"Photon Wave","Darkhawk":"Amulet Blast","Sentinel":"Mutant Protocol"},
+flurry:{"Speed":"Already Done","Yondu":"One Long Whistle","Black Panther":"Panther Pounce","Wolverine":"Berserker Barrage","Tigra":"Cat Scratch Fever","Shang-Chi":"Ten Rings Combo","Elektra":"Twin Sai Dance","X-23":"Triple Slash","Colleen Wing":"Samurai Strikes","White Tiger":"Tiger Rush","Lady Deathstrike":"Cyber Claws","Batroc the Leaper":"Savate Storm","Doctor Octopus":"Eight-Limb Beatdown","Beast":"Bouncing Blue Brawl","Reptil":"Raptor Rush","Mockingbird":"Battle Stave Blitz","Ares":"Arsenal of War","Lady Bullseye":"Shadow Strikes","Daken":"Three Claw Trick","Yelena Belova":"Red Room Routine","Phyla-Vell":"Quantum Blades","Miek":"Four-Armed Fury"},
+storm:{"Jane Foster":"Worthy Too","Xialing":"Rope Dart","Spider-Man":"Web Barrage","War Machine":"Full Payload","Quicksilver":"Thousand Punches","Makkari":"Speed of Sound Beating","Squirrel Girl":"Squirrel Stampede","Jubilee":"Fourth of July","Gambit":"Full Deck","Bullseye":"Anything Is a Weapon","Kate Bishop":"Quiver Dump","Multiple Man":"Jamie Pile-On","Whirlwind":"Razor Cyclone","Deathbird":"Javelin Rain","Punisher":"Full Magazine","Boom-Boom":"Time Bomb Toss","Red Dagger":"Knife Fan","Surge":"Lightning Sprint","Mole Man":"Moloid Mob"},
+crit:{"Ayo":"Exact Strike","Fandral":"With a Wink","Winter Soldier":"One Shot","Domino":"Lucky Break","Cyclops":"Full Blast Visor","Longshot":"Lucky Blade","Shocker":"Vibro Smash","Okoye":"Perfect Spear","Corvus Glaive":"Edge of Nothing","Maverick":"Kinetic Round","Elsa Bloodstone":"Monster Slayer","Silver Sable":"Contract Closed","Spider-Man Noir":"Trench Coat Special","Gamora":"Deadliest Woman","Swordsman":"Fencing Lesson","Kingo":"Leading Man Shot","Sif":"Asgard's Finest Cut","Paladin":"Paid in Full"},
+pierce:{"America Chavez":"Kick Down the Door","Aneka":"Midnight Dive","Vision":"Phase Strike","Kitty Pryde":"Walk Right Through","Klaw":"Solid Sound","Ghost":"Wall Walker","Silver Samurai":"Tachyon Slice","Psylocke":"Psychic Knife","Black Bolt":"One Whisper","Molecule Man":"Come Apart","Blink":"Portal Javelin","Havok":"Plasma Ring","Storm":"Eye of the Hurricane","Banshee":"Sonic Scream","Destroyer":"Disintegrator Beam","Drax":"Finds the Weak Rib","Knull":"All-Black Blade","Terrax":"Cosmic Axe","Cloak":"Darkforce Dive","Blindspot":"Never Saw Me","Fantomex":"Misdirection Shot"},
+break:{"Captain Carter":"Late for a Dance","Namora":"Undertow","Hulk":"Hulk Smash","The Thing":"Clobberin' Time","Juggernaut":"Can't Stop Won't Stop","Rhino":"Head-On Charge","Gorgon":"Hoof Quake","Quake":"Seismic Slam","Avalanche":"Landslide","Rictor":"Fault Line","She-Hulk":"Case Dismissed","Titania":"Lights Out","Wrecker":"Crowbar Swing","A-Bomb":"Blue Boom","Korg":"Rock Paper Smash","Cannonball":"Blast Off","Hercules":"Olympian Uppercut","Hammerhead":"Headbutt","Abomination":"Gamma Crush","Cull Obsidian":"Hammer Time","M'Baku":"Jabari Slam","Frenzy":"Steel Fist","Titanium Man":"Iron Curtain"},
+gamble:{"Franklin Richards":"Make a Wish","Justin Hammer":"Some Assembly Required","Loki":"God of Mischief","Howard the Duck":"Quack Fu","The Grandmaster":"Roll the Dice","Mysterio":"Smoke and Mirrors","Boomerang":"Curveball","Eros (Starfox)":"Charm Offensive","Hobgoblin":"Bag of Tricks","Nico Minoru":"Staff of One","Typhoid Mary":"Which Mary","Jack of Hearts":"Zero Energy Leak","Moon Knight":"Khonshu's Coin","Blackheart":"Hell's Wager"},
+finisher:{"Sylvie":"End of the Timeline","Hogun":"No Speech","Hela":"Death's Touch","Gorr the God Butcher":"Godkiller","Thanos":"Inevitable","Executioner":"Execute","Sabretooth":"Smell of Blood","Ronan the Accuser":"Final Judgment","Proxima Midnight":"Star Spear","Crossbones":"Cheap Shot","Scarlet Spider (Kaine)":"Mark of Kaine","Angela":"Heaven's Hunter","Jigsaw":"Last Piece","Killmonger":"Challenge for the Throne"},
+opener:{"Attuma":"First Wave","Falcon (Joaquin Torres)":"Cleared for Takeoff","Black Widow":"Widow's Opening","Nightcrawler":"Bamf Strike","Kang the Conqueror":"Already Won","Spider-Man 2099":"Future Shock","Ant-Man":"Giant Entrance","Wasp":"Sting First","Angel":"Dive Bomb","Vulture":"Swoop","Spymaster":"Inside Job","Magik":"Limbo Ambush","Werewolf by Night":"Moonlit Pounce","Prowler":"Night Shift","Strong Guy":"Big Hello","Valkyrie":"Winged Charge","Lockjaw":"Surprise Dog"},
 revenge:{"Deadpool":"Maximum Effort","Bishop":"Return to Sender","Apocalypse":"Survival of the Fittest","Thena":"Mad Fury","Skaar":"Old Power","Namor":"Imperius Rex","Wonder Man":"Stunt Double","Whiplash":"Whip Crack Payback","Nebula":"Never Good Enough","Rockslide":"Pull Yourself Together","Tombstone":"Hard to Kill"},
-rally:{"Captain America":"Avengers Assemble","Falcon":"On Your Left","Dum Dum Dugan":"Howling Commandos","Baron Strucker":"Hail and Salvo","Mister Fantastic":"Family Plan","Ms. Marvel (Kamala Khan)":"Embiggen the Team","Kingpin":"Everyone Works for Me","Sentry":"Million Suns","Ironheart":"Next Generation","Spider-Gwen":"Band Practice","Ultron":"Army of Me","Miles Morales":"Leap of Faith"},
-reckless:{"Dark Phoenix":"Burn It All","Hyperion":"Squadron Supremacy","Gladiator":"Absolute Confidence","Blue Marvel":"Antimatter Surge","Crimson Dynamo":"Red Reactor","Iron Monger":"Oversized Overload","Deathlok":"Safety Off","Agent Venom":"Loose the Symbiote","Korvac":"Borrowed Godhood","Amadeus Cho":"Totally Awesome Smash","Captain Universe":"Too Much Power"},
-hex:{"Doctor Strange":"Crimson Bands","Agatha Harkness":"It Was Me All Along","Morgan le Fay":"Curse of Avalon","Baron Mordo":"Dark Binding","Brother Voodoo":"Spirit of Daniel","Jennifer Kale":"Tome of Zhered-Na","Polaris":"Magnetic Lock","Shuma-Gorath":"Tentacle Tangle","Tracker":"Long Arm Hold","Mandarin":"Ring of Restraint"},
-foresight:{"Ebony Maw":"Hush Now","Druig":"Puppet Strings","Nightmare":"Sweet Dreams","Moondragon":"Mind Over Matter","The Living Tribunal":"Overruled","ForgetMeNot":"Wait Who","White Fox":"Fox's Charm","Mantis":"Sleep","Sersi":"Now You're a Flower","Malekith":"Endless Night"},
-plan:{"The Leader":"Ten Moves Ahead","Baron Zemo":"Patience and Experience","Everett Ross":"Classified File","Moon Girl":"Smartest There Is","Adam Warlock":"Soul Gem Insight","Hydro-Man":"Rising Tide","Contessa Valentina":"Make an Offer","M":"Perfect at Everything"},
-overload:{"Electro":"Short Circuit","Arnim Zola":"System Hack","Machine Man":"Gadget Jam","A.I.M. Scientist Supreme":"Unstable Experiment","M.O.D.O.K.":"Mental Overload","Dazzler":"Blinding Encore","Peni Parker":"SP//dr Smash","Namorita":"Acid Touch"},
-burn:{"Pyro":"Playing with Fire","Mephisto":"Fine Print","Man-Thing":"Whatever Knows Fear","Spider-Man (Pavitr Prabhakar)":"Mystic Thread Fire","Ghost Rider":"Hellfire Chain","Magma":"Lava Flow","Firestar":"Slow Cooker","Hellstrom":"Soulfire Trident","Red Hulk":"Overheat","Lava-Man":"Boil Over","Molten Man":"Meltdown","Clea":"Flames of the Faltine","Green Goblin":"Pumpkin Surprise"},
-poison:{"Viper":"Snake Bite","Scorpion":"Tail Sting","Dust":"Sandstorm","Mister Sinister":"Bad Genes","Chthon":"Page from the Darkhold","Cassandra Nova":"Rotten Thought","Sandman":"Grit in the Gears","The Maker":"Hostile Redesign","Lizard":"Cold-Blooded Bite","Red Skull":"Dust of Death","Pixie":"Bad Dream Dust"},
-drain:{"Morbius":"Living Vampire","Absorbing Man":"Taste of Your Own","Iron Fist":"Chi Siphon","Omega Red":"Death Spores","Satana":"Soul Snack","Sebastian Shaw":"Thank You for Hitting Me","Blade":"Daywalker","Carnage":"Red Feast","Venom":"We Are Hungry","Annihilus":"Cosmic Control Siphon","Sunspot":"Solar Charge"},
-heal:{"Dagger":"Light Daggers","Nature Girl":"Call of the Wild","Crystal":"Four Elements","Odin":"All-Father's Blessing","Rescue (Pepper Potts)":"Rescue Mission","Nakia":"Wakanda Forever","Ben Reilly":"Pick Me Up","Wong":"Kamar-Taj Remedy","Talisman":"Spirit Circle","Cosmo":"Good Dog"},
-guard:{"Invisible Woman":"Force Field","Armor":"Psychic Armor","Beta Ray Bill":"Stormbreaker Stand","Groot":"We Are Groot","U.S. Agent":"Hold the Line","Magneto":"Metal Prison","Colossus":"Steel Wall","Medusa":"Hair Shield","Songbird":"Hard Sound Wings","Quasar":"Quantum Bubble","Luke Cage":"Bulletproof","Red Guardian":"Crimson Shield"},
-revive:{"Ancient One":"Not Your Time","Jean Grey":"Phoenix Rising","Mar-Vell":"Protector's Oath","Ariel":"Back Through the Door","Rick Jones":"Rick to the Rescue"},
-weaken:{"Scarlet Witch":"No More Powers","Iceman":"Deep Freeze","Blizzard":"Snow Day","Enchantress":"Lovesick","Mister Hyde":"Bitter Formula","Spider-Woman (Jessica Drew)":"Pheromone Haze","Silk":"Silk Cocoon","Toad":"Slime Time","Purple Man":"Don't Hit So Hard","Mystique":"Trust Issues","Kraven the Hunter":"Jungle Snare","The Hood":"Hooded Hex","Aero":"Vacuum Pocket"},
+rally:{"Cassie Lang":"Bigger Than Dad","Captain America":"Avengers Assemble","Falcon":"On Your Left","Dum Dum Dugan":"Howling Commandos","Baron Strucker":"Hail and Salvo","Mister Fantastic":"Family Plan","Ms. Marvel (Kamala Khan)":"Embiggen the Team","Kingpin":"Everyone Works for Me","Sentry":"Million Suns","Ironheart":"Next Generation","Spider-Gwen":"Band Practice","Ultron":"Army of Me","Miles Morales":"Leap of Faith"},
+reckless:{"Negasonic Teenage Warhead":"Whatever. Boom","Dark Phoenix":"Burn It All","Hyperion":"Squadron Supremacy","Gladiator":"Absolute Confidence","Blue Marvel":"Antimatter Surge","Crimson Dynamo":"Red Reactor","Iron Monger":"Oversized Overload","Deathlok":"Safety Off","Agent Venom":"Loose the Symbiote","Korvac":"Borrowed Godhood","Amadeus Cho":"Totally Awesome Smash","Captain Universe":"Too Much Power"},
+hex:{"Wiccan":"Say It Three Times","Doctor Strange":"Crimson Bands","Agatha Harkness":"It Was Me All Along","Morgan le Fay":"Curse of Avalon","Baron Mordo":"Dark Binding","Brother Voodoo":"Spirit of Daniel","Jennifer Kale":"Tome of Zhered-Na","Polaris":"Magnetic Lock","Shuma-Gorath":"Tentacle Tangle","Tracker":"Long Arm Hold","Mandarin":"Ring of Restraint"},
+foresight:{"He Who Remains":"Page Forty-Two","Ebony Maw":"Hush Now","Druig":"Puppet Strings","Nightmare":"Sweet Dreams","Moondragon":"Mind Over Matter","The Living Tribunal":"Overruled","ForgetMeNot":"Wait Who","White Fox":"Fox's Charm","Mantis":"Sleep","Sersi":"Now You're a Flower","Malekith":"Endless Night"},
+plan:{"Phastos":"Tenth Draft","Melina Vostokoff":"Family Meeting","The Leader":"Ten Moves Ahead","Baron Zemo":"Patience and Experience","Everett Ross":"Classified File","Moon Girl":"Smartest There Is","Adam Warlock":"Soul Gem Insight","Hydro-Man":"Rising Tide","Contessa Valentina":"Make an Offer","M":"Perfect at Everything"},
+overload:{"G'iah":"All of the Above","Electro":"Short Circuit","Arnim Zola":"System Hack","Machine Man":"Gadget Jam","A.I.M. Scientist Supreme":"Unstable Experiment","M.O.D.O.K.":"Mental Overload","Dazzler":"Blinding Encore","Peni Parker":"SP//dr Smash","Namorita":"Acid Touch"},
+burn:{"Aldrich Killian":"Running Hot","Pyro":"Playing with Fire","Mephisto":"Fine Print","Man-Thing":"Whatever Knows Fear","Spider-Man (Pavitr Prabhakar)":"Mystic Thread Fire","Ghost Rider":"Hellfire Chain","Magma":"Lava Flow","Firestar":"Slow Cooker","Hellstrom":"Soulfire Trident","Red Hulk":"Overheat","Lava-Man":"Boil Over","Molten Man":"Meltdown","Clea":"Flames of the Faltine","Green Goblin":"Pumpkin Surprise"},
+poison:{"Yellowjacket":"Under Your Skin","Viper":"Snake Bite","Scorpion":"Tail Sting","Dust":"Sandstorm","Mister Sinister":"Bad Genes","Chthon":"Page from the Darkhold","Cassandra Nova":"Rotten Thought","Sandman":"Grit in the Gears","The Maker":"Hostile Redesign","Lizard":"Cold-Blooded Bite","Red Skull":"Dust of Death","Pixie":"Bad Dream Dust"},
+drain:{"Rio Vidal":"Everyone's Last Date","Morbius":"Living Vampire","Absorbing Man":"Taste of Your Own","Iron Fist":"Chi Siphon","Omega Red":"Death Spores","Satana":"Soul Snack","Sebastian Shaw":"Thank You for Hitting Me","Blade":"Daywalker","Carnage":"Red Feast","Venom":"We Are Hungry","Annihilus":"Cosmic Control Siphon","Sunspot":"Solar Charge"},
+heal:{"Volstagg":"Dinner Is Served","Dagger":"Light Daggers","Nature Girl":"Call of the Wild","Crystal":"Four Elements","Odin":"All-Father's Blessing","Rescue (Pepper Potts)":"Rescue Mission","Nakia":"Wakanda Forever","Ben Reilly":"Pick Me Up","Wong":"Kamar-Taj Remedy","Talisman":"Spirit Circle","Cosmo":"Good Dog"},
+guard:{"Gilgamesh":"Stand Behind Me","Invisible Woman":"Force Field","Armor":"Psychic Armor","Beta Ray Bill":"Stormbreaker Stand","Groot":"We Are Groot","U.S. Agent":"Hold the Line","Magneto":"Metal Prison","Colossus":"Steel Wall","Medusa":"Hair Shield","Songbird":"Hard Sound Wings","Quasar":"Quantum Bubble","Luke Cage":"Bulletproof","Red Guardian":"Crimson Shield"},
+revive:{"Frigga":"A Mother's Blessing","Ancient One":"Not Your Time","Jean Grey":"Phoenix Rising","Mar-Vell":"Protector's Oath","Ariel":"Back Through the Door","Rick Jones":"Rick to the Rescue"},
+weaken:{"Classic Loki":"City of Smoke","Sprite":"Now You Don't","Scarlet Witch":"No More Powers","Iceman":"Deep Freeze","Blizzard":"Snow Day","Enchantress":"Lovesick","Mister Hyde":"Bitter Formula","Spider-Woman (Jessica Drew)":"Pheromone Haze","Silk":"Silk Cocoon","Toad":"Slime Time","Purple Man":"Don't Hit So Hard","Mystique":"Trust Issues","Kraven the Hunter":"Jungle Snare","The Hood":"Hooded Hex","Aero":"Vacuum Pocket"},
 recharge:{"Professor X":"To Me, My X-Men","Forge":"Quick Fix","Mack (Alphonso Mackenzie)":"Back in Working Order","Nick Fury":"One More Mission","Shuri":"Upgrade Everyone","Rocket":"Spare Batteries","Tinkerer":"Good as New","Living Lightning":"Jump Start","Maria Hill":"Resupply Drop","Ajak":"Celestial Blessing"},
-mimic:{"Rogue":"Borrowed Power","Super-Skrull":"Fantastic Fourgery","Chameleon":"Perfect Disguise","Echo":"Watch and Learn"},
-mark:{"Hawkeye":"Bullseye Tag","Misty Knight":"Case Cracked","Phil Coulson":"Eyes on Target","Cable":"Future Intel","Taskmaster":"Studied Your Moves","Black Cat":"Bad Luck Charm","Star-Lord":"Distraction Dance","Sharon Carter":"Agent 13 Briefing","Oddball":"Trick Juggle","Heimdall":"I See Everything"},
-unmask:{"Daredevil":"Hear the Heartbeat","Karnak":"The Flaw in Everything","Uatu the Watcher":"I Know How This Ends","Madame Masque":"Behind the Mask","Emma Frost":"Read Your Mind","Doctor Doom":"Doom's Verdict","Jessica Jones":"Alias Investigation","The Collector":"Appraisal","Stick":"Lesson One","High Evolutionary":"Flawed Specimen"}};
+mimic:{"Talos":"Wearing Your Face","Rogue":"Borrowed Power","Super-Skrull":"Fantastic Fourgery","Chameleon":"Perfect Disguise","Echo":"Watch and Learn"},
+mark:{"Kraglin":"Practice Shot","Hawkeye":"Bullseye Tag","Misty Knight":"Case Cracked","Phil Coulson":"Eyes on Target","Cable":"Future Intel","Taskmaster":"Studied Your Moves","Black Cat":"Bad Luck Charm","Star-Lord":"Distraction Dance","Sharon Carter":"Agent 13 Briefing","Oddball":"Trick Juggle","Heimdall":"I See Everything"},
+unmask:{"Arthur Harrow":"Scales Don't Lie","Daredevil":"Hear the Heartbeat","Karnak":"The Flaw in Everything","Uatu the Watcher":"I Know How This Ends","Madame Masque":"Behind the Mask","Emma Frost":"Read Your Mind","Doctor Doom":"Doom's Verdict","Jessica Jones":"Alias Investigation","The Collector":"Appraisal","Stick":"Lesson One","High Evolutionary":"Flawed Specimen"}};
 const SPECIAL_OF={};for(const k in HERO_SPECIALS)for(const n in HERO_SPECIALS[k])SPECIAL_OF[n]={fx:k,name:HERO_SPECIALS[k][n],icon:FX[k][0],text:FX[k][2]};
 const specialOf=n=>SPECIAL_OF[n];
 // Who a copycat copies: the strongest teammate standing who isn't a copycat too.
