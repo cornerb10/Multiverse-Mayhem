@@ -185,8 +185,8 @@ function liveStreak(){return save.lastDay===today()||save.lastDay===dayBefore(to
 function paintHeader(){let level=Math.floor(save.xp/100)+1;$("level").textContent=level;$("xp").textContent=save.xp;$("streak").textContent=liveStreak();$("wins").textContent=save.wins}
 function toast(s){$("toast").textContent=s;$("toast").classList.remove("hidden");clearTimeout(toast.t);toast.t=setTimeout(()=>$("toast").classList.add("hidden"),2300)}
 const heroes=[
-["⚡","Thor","Cosmic","Storm control, flight, immense strength",93],["🌀","Doctor Strange","Mystic","Portals, spells, dimensional control",90],["🕷️","Spider-Man","Agility","Spider-sense, web control, quick thinking",78],["🤖","Vision","Tech","Phasing, flight, energy projection",84],["💚","Hulk","Power","Strength, durability, rage",92],["🌟","Captain Marvel","Cosmic","Flight, energy absorption, cosmic power",91],["🛡️","Captain America","Tactics","Leadership, shield skill, strategy",68],["🐾","Black Panther","Tactics","Technology, agility, strategy",70],["🦾","Iron Man","Tech","Armor, weapons, engineering genius",83],["👁️","Daredevil","Senses","Radar sense, close combat",60],["❄️","Iceman","Elemental","Ice manipulation and battlefield control",85],["🔥","Human Torch","Elemental","Flight, flame control",80],["🏹","Hawkeye","Precision","Elite marksmanship and fieldcraft",52],["🐜","Ant-Man","Tech","Size manipulation and infiltration",65],["🧬","Wolverine","Power","Regeneration, claws, combat experience",75],["🕶️","Black Widow","Tactics","Espionage, martial arts, stealth",54],["🔮","Scarlet Witch","Mystic","Chaos magic and reality manipulation",95],["🌊","Namor","Power","Underwater combat, flight, strength",83],["🌙","Moon Knight","Tactics","Combat skill and unpredictable tactics",63],["🧪","Loki","Mystic","Illusions, sorcery, deception",84],["🦾","War Machine","Tech","Heavy armor and tactical firepower",75],["🌌","Star-Lord","Precision","Leadership, tactics, gear",56],["🦝","Rocket","Tech","Engineering, traps, heavy weapons",57],["🌳","Groot","Power","Regeneration, strength, reach",74],["🟣","Thanos","Cosmic","Titan strength, durability, strategic genius",96],["👊","Luke Cage","Power","Superhuman strength and unbreakable skin",72],["☠️","Punisher","Precision","Weapons expertise and tactical planning",53],
-["🤖", "Doctor Doom", "Tech", "Armored ruler of Latveria who combines genius technology with powerful sorcery", 88],
+["⚡","Thor","Cosmic","Storm control, flight, immense strength",93],["🌀","Doctor Strange","Mystic","Portals, spells, dimensional control",90],["🕷️","Spider-Man","Agility","Spider-sense, web control, quick thinking",78],["🤖","Vision","Tech","Phasing, flight, energy projection",84],["💚","Hulk","Power","Strength, durability, rage",92],["🌟","Captain Marvel","Cosmic","Flight, energy absorption, cosmic power",91],["🛡️","Captain America","Tactics","Leadership, shield skill, strategy",74],["🐾","Black Panther","Tactics","Technology, agility, strategy",75],["🦾","Iron Man","Tech","Armor, weapons, engineering genius",83],["👁️","Daredevil","Senses","Radar sense, close combat",60],["❄️","Iceman","Elemental","Ice manipulation and battlefield control",85],["🔥","Human Torch","Elemental","Flight, flame control",80],["🏹","Hawkeye","Precision","Elite marksmanship and fieldcraft",52],["🐜","Ant-Man","Tech","Size manipulation and infiltration",65],["🧬","Wolverine","Power","Regeneration, claws, combat experience",75],["🕶️","Black Widow","Tactics","Espionage, martial arts, stealth",54],["🔮","Scarlet Witch","Mystic","Chaos magic and reality manipulation",95],["🌊","Namor","Power","Underwater combat, flight, strength",83],["🌙","Moon Knight","Tactics","Combat skill and unpredictable tactics",68],["🧪","Loki","Mystic","Illusions, sorcery, deception",84],["🦾","War Machine","Tech","Heavy armor and tactical firepower",75],["🌌","Star-Lord","Precision","Leadership, tactics, gear",56],["🦝","Rocket","Tech","Engineering, traps, heavy weapons",57],["🌳","Groot","Power","Regeneration, strength, reach",80],["🟣","Thanos","Cosmic","Titan strength, durability, strategic genius",96],["👊","Luke Cage","Power","Superhuman strength and unbreakable skin",72],["☠️","Punisher","Precision","Weapons expertise and tactical planning",53],
+["🤖", "Doctor Doom", "Tech", "Armored ruler of Latveria who combines genius technology with powerful sorcery", 91],
 ["🌩️", "Magneto", "Elemental", "Mutant master of magnetism who controls metal and magnetic fields", 90],
 ["💥", "Venom", "Power", "Symbiote most famously bonded with Eddie Brock; strength, webbing and shapeshifting", 79],
 ["💥", "Carnage", "Power", "Killer Cletus Kasady and a symbiote that turns his limbs into blades", 81],
@@ -332,7 +332,7 @@ const expandedHeroes = [
 ["💥","Colossus","Power","Mutant who turns his body into organic steel, gaining vast strength",81],
 ["💥","Juggernaut","Power","Mystically empowered by Cyttorak; nearly unstoppable once moving",90],
 ["💥","Sabretooth","Power","Wolverine's feral rival with a healing factor, claws and keen senses",73],
-["🕷️","Beast","Agility","Brilliant scientist with a furred, ape-like agility and strength",66],
+["🕷️","Beast","Agility","Brilliant scientist with a furred, ape-like agility and strength",72],
 ["💥","Strong Guy","Power","Absorbs kinetic energy and turns it into muscle and strength",74],
 ["💥","Rogue","Power","Absorbs powers and memories by touch; long known for flight and strength",82],
 ["🕷️","Cannonball","Agility","Flies by blasting energy, and is nearly invulnerable while doing it",73],
@@ -425,12 +425,12 @@ const expandedHeroes = [
 ["🛡️","Nick Fury","Tactics","Master spy and longtime S.H.I.E.L.D. director",56],
 ["🛡️","Maria Hill","Tactics","By-the-book S.H.I.E.L.D. commander and former director",46],
 ["🛡️","Winter Soldier","Tactics","Bucky Barnes, elite marksman and assassin with a metal arm",66],
-["🛡️","Falcon","Tactics","Sam Wilson: winged flight, a bond with birds, and time as Captain America",60],
+["🛡️","Falcon","Tactics","Sam Wilson: winged flight, a bond with birds, and time as Captain America",64],
 ["🛡️","Mockingbird","Tactics","Bobbi Morse, S.H.I.E.L.D. scientist-spy who fights with battle staves",55],
 ["🛡️","Agent Venom","Tactics","Flash Thompson, a soldier bonded with the Venom symbiote for covert missions",73],
 ["🛡️","Phil Coulson","Tactics","Calm, resourceful S.H.I.E.L.D. agent and team leader",42],
 ["🛡️","Dum Dum Dugan","Tactics","Bowler-hatted Howling Commando and veteran S.H.I.E.L.D. agent",41],
-["🛡️","Okoye","Tactics","Dora Milaje warrior and leader, expert with a spear",57],
+["🛡️","Okoye","Tactics","Dora Milaje warrior and leader, expert with a spear",65],
 ["💥","M'Baku","Power","Wakandan leader of the Jabari, a powerful warrior once known as Man-Ape",65],
 ["🛡️","Everett Ross","Tactics","U.S. government agent who becomes an ally of Wakanda",28],
 ["🛡️","Yelena Belova","Tactics","Red Room-trained spy and assassin; another Black Widow",54],
@@ -491,7 +491,7 @@ const expandedHeroes = [
 ["👁️","ForgetMeNot","Senses","X-Man whose power makes people forget him once he is out of mind",35],
 // Added together: needed to tell which teams were already complete before they arrived
 ["🔨", "Jane Foster", "Cosmic", "Scientist who proved worthy of Thor's hammer and fights as the Mighty Thor", 90],
-["🛡️", "Captain Carter", "Tactics", "Peggy Carter from a universe where she took the super-soldier serum", 74],
+["🛡️", "Captain Carter", "Tactics", "Peggy Carter from a universe where she took the super-soldier serum", 72],
 ["✨", "Photon", "Elemental", "Monica Rambeau, who can turn into any kind of light or energy", 84],
 ["⭐", "America Chavez", "Cosmic", "Young hero who kicks open star-shaped doors between universes", 82],
 ["🔮", "Wiccan", "Mystic", "Billy Maximoff, a spellcaster who can make what he says come true", 82],
@@ -502,14 +502,14 @@ const expandedHeroes = [
 ["🏹", "Yondu", "Precision", "Ravager captain whose whistle steers a deadly arrow", 71],
 ["🔱", "Attuma", "Power", "Undersea warlord who has fought for Namor's throne", 80],
 ["🌊", "Namora", "Power", "Atlantean warrior and Namor's fierce cousin", 77],
-["🦅", "Falcon (Joaquin Torres)", "Agility", "Air Force officer who took up the Falcon wings after Sam Wilson", 64],
+["🦅", "Falcon (Joaquin Torres)", "Agility", "Air Force officer who took up the Falcon wings after Sam Wilson", 60],
 ["🐜", "Cassie Lang", "Power", "Scott Lang's daughter, who grows as big as the problem", 66],
 ["💥", "Negasonic Teenage Warhead", "Elemental", "Blunt young mutant who explodes on purpose", 72],
 ["👊", "Gilgamesh", "Power", "Mighty Eternal who protects Thena and bakes a good pie", 86],
 ["🔱", "Ayo", "Tactics", "Dora Milaje warrior who once trained the Winter Soldier", 63],
 ["🗡️", "Aneka", "Agility", "Dora Milaje fighter who took to the skies as a Midnight Angel", 62],
 ["🎭", "Classic Loki", "Mystic", "Older Loki whose illusions can fill a whole city", 81],
-["🐝", "Yellowjacket", "Tech", "Darren Cross in a shrinking suit armed with lasers", 69],
+["🐝", "Yellowjacket", "Tech", "Darren Cross in a shrinking suit armed with lasers", 66],
 ["🔧", "Kraglin", "Precision", "Yondu's loyal first mate, still learning the whistle", 48],
 ["⚙️", "Phastos", "Tech", "Eternal inventor who gave humanity its best ideas", 80],
 ["🎈", "Sprite", "Mystic", "Eternal illusionist who has looked twelve for seven thousand years", 64],
@@ -522,7 +522,7 @@ const expandedHeroes = [
 ["💀", "Rio Vidal", "Mystic", "Death herself, patient and a little too charming", 90],
 ["🚀", "Justin Hammer", "Tech", "Weapons maker who badly wants to be Tony Stark", 52],
 ["🔥", "Aldrich Killian", "Elemental", "A.I.M. founder who made himself burn from the inside", 73],
-["⚖️", "Arthur Harrow", "Mystic", "Follower of Ammit who judges people before they do wrong", 70],
+["⚖️", "Arthur Harrow", "Mystic", "Follower of Ammit who judges people before they do wrong", 66],
 ["🧪", "Melina Vostokoff", "Tactics", "Red Room scientist and spy who raised Yelena and Natasha", 57],
 ["⛓️", "Xialing", "Precision", "Shang-Chi's sister, who built her own fighting empire", 66]
 ];
@@ -13631,7 +13631,7 @@ const specialOf=n=>SPECIAL_OF[n];
 const copyOf=(r,m)=>alive(r).filter(o=>o!==m&&specialOf(o.n).fx!=="mimic").sort((a,b)=>statOf(b)-statOf(a))[0];
 const TRAITS={injured:{icon:"🩹",name:"Injured",text:"+15 power, starts at half health",bonus:15},loner:{icon:"🐺",name:"Loner",text:"+12 power, no team-ups",bonus:12},volatile:{icon:"💣",name:"Volatile",text:"Special hits 50% harder but hurts them",bonus:0}};
 const BOOSTS={might:["💪","Might","All damage +12%"],armor:["🧱","Thick Skin","Take 12% less damage"],eye:["👁️","Sharp Eyes","Critical chance +15%"],wind:["🔁","Second Wind","Specials can be used twice per boss"]};
-const TIERS=[[88,"LEGENDARY","#ffd36b",7],[75,"EPIC","#c38bff",24],[60,"RARE","#61ddec",39],[0,"COMMON","#9aa9c2",30]],tierOf=h=>TIERS.find(t=>h[4]>=t[0]);
+const TIERS=[[88,"LEGENDARY","#ffd36b",7],[75,"EPIC","#c38bff",30],[60,"RARE","#61ddec",42],[0,"COMMON","#9aa9c2",21]],tierOf=h=>TIERS.find(t=>h[4]>=t[0]);
 const short=n=>n.replace(/ \(.*/,""),pickOne=a=>a[Math.floor(rand()*a.length)],mixUp=a=>seededShuffle(a,rand()*4294967296);
 const alliesOf=(a,b)=>Object.keys(alliances).find(k=>alliances[k].includes(a)&&alliances[k].includes(b)),areRivals=(a,b)=>rivalries.some(r=>r.includes(a)&&r.includes(b));
 function freshRun(level=0,daily="",code=""){let old=rand;if(daily||code)rand=seedRand(seedOf({daily,code})+"|bosses");let r={v:1,level,daily,code,tries:0,target:null,turns:0,cut:1,seen:[],event:null,fell:false,secret:"",stage:0,phase:"door",bosses:[...mixUp(BOSSES.slice(0,7)).slice(0,4).map(b=>b.id),"star"],squad:[null,null,null,null,null],doors:[],cards:[],held:null,redeals:level>=4?0:2,boosts:{},fight:null,beaten:0,note:""};rand=old;makeDoors(r);return r}
