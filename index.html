@@ -1190,6 +1190,20 @@ case"planet":ci(col,0,0,17);x.lineWidth=4;x.strokeStyle="#ffe9b0";x.beginPath();
 case"teeth":pg("#fff",-15,-14,15,-14,10,0,5,-9,0,3,-5,-9,-10,0);pg("#fff",-15,15,15,15,10,4,5,12,0,1,-5,12,-10,4);break;
 case"snow":x.strokeStyle="#fff";x.lineWidth=4;for(let i=0;i<3;i++){let a=i*Math.PI/3;x.beginPath();x.moveTo(-Math.cos(a)*16,-Math.sin(a)*16);x.lineTo(Math.cos(a)*16,Math.sin(a)*16);x.stroke()}break;
 case"blob":ci(col,0,0,15,.85);ci(col,-14,4,6);ci("#ffffff80",5,-5,4);break;
+case"baton":re("#2c3448",-26,-4,18,8);re(STEEL,-8,-3.5,34,7);re(col,18,-3.5,8,7);break;
+case"sai":re("#2c3448",-26,-3.5,18,7);pg(STEEL,-8,-3,30,0,-8,3);x.lineWidth=7;x.beginPath();x.moveTo(8,-13);x.quadraticCurveTo(-8,-13,-8,0);x.quadraticCurveTo(-8,13,8,13);x.stroke();x.lineWidth=3;x.strokeStyle=STEEL;x.stroke();break;
+case"mace":re(WOOD,-28,-3.5,34,7);x.translate(12,0);starP("#d9a441",9,18,12);break;
+case"flail":x.lineWidth=5;x.setLineDash([5,4]);x.beginPath();x.moveTo(-32,0);x.lineTo(4,0);x.stroke();x.setLineDash([]);x.lineWidth=3;ci("#7c89a3",14,0,16);ci("#ffffff50",9,-5,5);break;
+case"glaive":re("#3a4054",-36,-2.5,44,5);x.beginPath();x.moveTo(4,-4);x.quadraticCurveTo(14,-22,38,-14);x.quadraticCurveTo(24,-6,26,4);x.quadraticCurveTo(16,14,4,4);x.closePath();x.fillStyle=STEEL;x.fill();x.stroke();break;
+case"crescent":x.beginPath();x.arc(0,0,18,.9,TAU-.9);x.quadraticCurveTo(-9,0,Math.cos(.9)*18,Math.sin(.9)*18);x.closePath();x.fillStyle="#f4f7ff";x.fill();x.stroke();break;
+case"boomerang":pg(col,-16,-18,-4,-18,8,0,-4,18,-16,18,-7,0);break;
+case"ball":ci(col,0,0,14);ci("#ffffff80",-4,-5,4);break;
+case"board":x.beginPath();x.ellipse(0,0,36,7,0,0,TAU);x.fillStyle="#dfe6f2";x.fill();x.stroke();break;
+case"glider":pg("#6a4fa0",34,0,8,-6,-14,-20,-10,-4,-30,0,-10,4,-14,20,8,6);ci("#ffd36b",10,0,3);break;
+case"gun":pg("#3a465e",-12,-7,18,-7,18,1,0,1,-3,14,-12,14);re("#8b95ab",-8,-10,22,4);break;
+case"scales":re("#d9a441",-2.5,-18,5,34);re("#d9a441",-20,-16,40,5);ci("#ffd36b",-18,4,9,.5);ci("#ffd36b",18,4,9,.5);re("#d9a441",-10,14,20,5);break;
+case"flask":pg("#e8f6ff",-5,-20,5,-20,5,-6,16,16,-16,16,-5,-6);pg(col,-8,2,8,2,14,14,-14,14);break;
+case"moloid":ci("#d9c25a",0,0,14);ci("#fff",-5,-3,6);ci("#fff",6,-3,6);ci(INKY,-4,-3,2);ci(INKY,7,-3,2);x.beginPath();x.arc(0,4,6,.3,2.8);x.stroke();break;
 default:ci(col,0,0,14)}x.restore()}
 // Each move gets the time since it began. It lands at .42 seconds and is over by 1.05.
 const MOVES_ART={
@@ -1205,6 +1219,12 @@ combo(g){let n=g.n||5;for(let k=0;k<n;k++){let s=.3+k*.13,h=(g.t-s)/.24;if(h<0||
 bite(g){let q=clamp01((g.t-.12)/.3),op=q<1?1-q*q:0,al=clamp01(g.t*6)*(1-clamp01((g.t-.6)/.35)),x=g.x;for(const d of[-1,1]){x.save();x.translate(g.bx,g.by+d*(8+op*150));x.scale(1,d);x.globalAlpha=al;x.fillStyle=g.col;x.strokeStyle=INKY;x.lineWidth=6;x.beginPath();x.moveTo(-135,10);x.quadraticCurveTo(0,150,135,10);for(let k=0;k<=10;k++)x.lineTo(125-k*25,k%2?-34:14);x.closePath();x.fill();x.stroke();x.fillStyle="#fff";for(let k=0;k<5;k++){x.beginPath();x.moveTo(-122+k*50,16);x.lineTo(-100+k*50,-34);x.lineTo(-78+k*50,16);x.closePath();x.fill();x.stroke()}x.restore()}g.pow(0,0,.8)},
 claw(g){let n=g.n||3,sets=g.big?2:1,x=g.x;for(let s=0;s<sets;s++)for(let k=0;k<n;k++){let q=clamp01((g.t-.3-k*.025-s*.22)/.13),al=1-clamp01((g.t-.55-s*.22)/.4),d=s?-1:1;if(q<=0||al<=0)continue;x.save();x.translate(g.bx,g.by);x.scale(d,1);x.rotate(.55);x.globalAlpha=al;let X0=(k-(n-1)/2)*36,L=260*q;for(const[w,c]of[[17,INKY],[12,g.col],[5,"#fff"]]){x.fillStyle=c;x.beginPath();x.moveTo(X0,-130);x.quadraticCurveTo(X0+w+14,-130+L*.5,X0,-130+L);x.quadraticCurveTo(X0-w+14,-130+L*.5,X0,-130);x.fill()}x.restore()}},
 slash(g){let n=g.n||1,x=g.x;for(let k=0;k<n;k++){let q=clamp01((g.t-.32-k*.15)/.16),al=1-clamp01((g.t-.55-k*.15)/.35);if(q<=0||al<=0)continue;x.save();x.translate(g.bx,g.by);x.rotate([-.6,.7,0,1.5,-1.2][k%5]);x.globalAlpha=al;for(const[w,c]of[[34,g.col],[14,"#fff"]]){x.fillStyle=c;x.beginPath();x.moveTo(-170,0);x.quadraticCurveTo(-170+170*q*2,-95-w,-170+340*q,0);x.quadraticCurveTo(-170+170*q*2,-95+w,-170,0);x.fill()}x.restore()}},
+stretch(g){let x=g.x,q=g.t<.42?ease(clamp01((g.t-.08)/.34)):1-ease(clamp01((g.t-.55)/.4)),ex=g.X+(g.bx-45-g.X)*q,ey=g.Y+(g.by-g.Y)*q;if(q>.02){for(const[w,c]of[[34,INKY],[26,g.col],[7,"#ffffff40"]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(g.X+14,g.Y);x.bezierCurveTo(g.X+(ex-g.X)*.35,g.Y-55*Math.sin(q*Math.PI*.8),g.X+(ex-g.X)*.65,ey+45*Math.sin(q*Math.PI*.8),ex-30,ey);x.stroke()}drawProp(x,g.prop==="orb"?"fist":g.prop,g.col,1.2+q*2.1,0,ex,ey)}g.pow(20,0,1.15)},
+eyes(g){let x=g.x,wide=g.n>1,on=clamp01((g.t-.2)/.12),al=1-clamp01((g.t-.74)/.22),ox=g.X+7,oy=g.Y-20,a=Math.atan2(g.by-oy,g.bx-ox),L=Math.hypot(g.bx-ox,g.by-oy)*on,W=(wide?46:15)*(1+.14*Math.sin(g.amb*55));g.puff(ox,oy,6+clamp01(g.t/.2)*9,g.col,al*.8);g.puff(ox,oy,4+clamp01(g.t/.2)*4,"#fff",al);if(on>0){x.save();x.translate(ox,oy);x.rotate(a);for(const[w,c]of[[1.5,g.col+"55"],[1,g.col],[.42,"#fff"]]){x.globalAlpha=al;x.fillStyle=c;x.beginPath();x.moveTo(0,-4*w);x.lineTo(L,-W*w);x.lineTo(L,W*w);x.lineTo(0,4*w);x.fill()}x.restore()}if(g.h>0)g.splash()},
+drain(g){let x=g.x,al=1-clamp01((g.t-.85)/.2),q=clamp01((g.t-.1)/.3),hx=g.X+(g.bx-g.X)*.62,hy=g.Y+(g.by-g.Y)*.62;drawProp(x,g.prop==="orb"?"palm":g.prop,g.col,2.2,0,g.bx-140+q*62,g.by,al);if(g.t>.34)for(let k=0;k<22;k++){let u=((g.t-.34)*1.9+rnd(k))%1,a=k*2.4,r=(1-u)*95;g.puff(g.bx+Math.cos(a)*r*(1-u)+(hx-g.bx)*u,g.by+Math.sin(a)*r+(hy-g.by)*u,9*(1-u*.5),k%3?g.col:"#fff",al*Math.sin(u*Math.PI)*1.3)}g.ringAt(g.bx,g.by,120*(1-g.h)+20,7*g.f,g.col)},
+swoop(g){let pos=u=>[g.X+(g.bx+230-g.X)*u,g.Y+(g.by-g.Y)*u-Math.sin(u*Math.PI*1.35+.5)*120+55],q=clamp01(g.t/.68),board=g.prop==="glider"||g.prop==="board",x=g.x;for(let k=6;k>0;k--){let[a,b]=pos(Math.max(0,q-k*.035));g.puff(a,b,24-k*2.6,g.col,.36-k*.045)}let[a,b]=pos(q),[c,d]=pos(q+.03),w=Math.atan2(d-b,c-a),al=1-clamp01((g.t-.62)/.15);if(g.prop==="feather"||g.prop==="bird"){x.save();x.globalAlpha=al;x.translate(a,b);x.rotate(w);let f=Math.sin(g.amb*16)*14;for(const s of[-1,1])for(const[z,cl]of[[1.08,INKY],[1,g.col],[.62,g.shade]]){x.fillStyle=cl;x.beginPath();x.moveTo(16*z,0);x.quadraticCurveTo(6,s*(60+f)*z,-52*z,s*(98+f)*z);x.lineTo(-40*z,s*(66+f)*z);x.lineTo(-58*z,s*58*z);x.lineTo(-42*z,s*36*z);x.lineTo(-52*z,s*24*z);x.lineTo(-16*z,0);x.fill()}x.restore()}if(board)drawProp(x,g.prop,g.col,2.3,w,a,b+42,al);g.ghost(a,b,50,al,.45,false);if(g.h>0)for(let k=0;k<7;k++)if(g.prop==="feather"||g.prop==="bird")drawProp(x,"feather",g.col,.8,g.t*6+k,g.bx-90+rnd(k)*180,g.by-70+g.h*140*rnd(k+3),g.f);g.pow(0,0,1.1)},
+sting(g){let x=g.x,q=g.t<.42?clamp01(g.t/.42):1,z=q*q*q,al=1-clamp01((g.t-.74)/.28),tx=g.X+30+(g.bx-g.X-40)*(.35*Math.sin(q*1.57)+.65*z),ty=g.by-215+z*200,B=u=>[(1-u)*(1-u)*g.X+2*u*(1-u)*(g.X+(tx-g.X)*.35)+u*u*tx,(1-u)*(1-u)*g.Y+2*u*(1-u)*(g.by-330)+u*u*ty];for(let k=0;k<13;k++){let[a,b]=B(k/13);g.puff(a,b,19-k*.5,INKY,al);g.puff(a,b,15-k*.5,k%2?g.col:g.shade,al)}drawProp(x,"horn",g.col,2.3,.35+z*.75,tx,ty,al);if(g.h>0)for(let k=0;k<9;k++)g.puff(g.bx-20+(rnd(k)-.5)*130,g.by-10+(rnd(k+5)-.6)*90+g.h*g.h*110,9-g.h*4,k%2?"#b8ff6a":"#5fae2e",g.f);g.pow(-8,-4)},
+snap(g){let x=g.x,C=["#a45bff","#4f8dff","#ff4a4a","#ffb02e","#4fdf7a","#ffe14d"],q=ease(clamp01(g.t/.22)),al=1-clamp01((g.t-.5)/.2),cx=g.X+78,cy=g.Y-28;if(al>0){x.save();x.globalAlpha=al;x.translate(cx,cy);x.rotate(-1.57);drawProp(x,"palm","#d9a441",2.5*q,0,0,0);for(let k=0;k<6;k++){let a=k<4?[2,-24+k*13]:[-20,k===4?-12:12];g.puff(a[0]*1.6*q,a[1]*1.25*q,8*q,INKY,al);g.puff(a[0]*1.6*q,a[1]*1.25*q,5.5*q,C[k],al)}x.restore()}if(g.t>.24&&g.t<.46){let k=clamp01((g.t-.24)/.18);C.forEach((c,i)=>g.ringAt(cx,cy,k*(150+i*55),9*(1-k)+2,c,1,1-k))}if(g.h>0){if(g.h<.18)g.puff(g.bx,g.by,190,"#fff",.75-g.h*4);for(let k=0;k<70;k++){let d=rnd(k)*.35,u=clamp01((g.h-d)/.65);if(u<=0||u>=1)continue;x.save();x.globalAlpha=(1-u)*.95;x.fillStyle=["#8a6a4f","#b59a78","#5c4636",C[k%6]][k%4];x.translate(g.bx-85+rnd(k+3)*170+u*u*120,g.by-105+rnd(k+9)*210-u*95+Math.sin(u*9+k)*9);x.rotate(k+u*5);let s=9+rnd(k+1)*13;x.fillRect(-s/2,-s/2,s*(1-u*.6),s*.7*(1-u*.6));x.restore()}}},
 web(g){let x=g.x,q=clamp01((g.t-.3)/.2),R=125*ease(q);x.strokeStyle=INKY;if(g.t<.42)for(const o of[-22,0,22]){let[a,b]=g.at(g.go);x.strokeStyle="#fff";x.lineWidth=5;x.beginPath();x.moveTo(g.X,g.Y);for(let k=1;k<=8;k++){let[c,d]=g.at(g.go*k/8);x.lineTo(c,d+o*g.go*(k/8)+Math.sin(k*1.8+g.amb*30)*7)}x.stroke();drawProp(x,"blob","#fff",.9,0,a,b+o*g.go)}if(q>0){x.save();x.globalAlpha=g.f*1.6>1?1:g.f*1.6;x.translate(g.bx,g.by);for(const[w,c]of[[8,g.col],[3.5,"#fff"]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();for(let k=0;k<10;k++){let a=k/10*TAU;x.moveTo(0,0);x.lineTo(Math.cos(a)*R*1.12,Math.sin(a)*R*1.12)}for(let j=1;j<=4;j++)for(let k=0;k<=10;k++){let a=k/10*TAU,r=R*j/4,m=a-Math.PI/10;if(!k)x.moveTo(r,0);else x.quadraticCurveTo(Math.cos(m)*r*.82,Math.sin(m)*r*.82,Math.cos(a)*r,Math.sin(a)*r)}x.stroke()}x.restore()}},
 tentacle(g){let n=g.n||4,x=g.x;for(let k=0;k<n;k++){let q=ease(clamp01((g.t-.05-k*.05)/.36)),al=1-clamp01((g.t-.72)/.3),o=(k-(n-1)/2),tx=g.X+(g.bx+(k%2?20:-20)-g.X)*q,ty=g.Y+(g.by+o*42-g.Y)*q,mx=(g.X+tx)/2,my=(g.Y+ty)/2+o*85+Math.sin(g.amb*13+k)*18;x.globalAlpha=al;for(const[w,c]of[[25,INKY],[18,g.col],[5,"#ffffff66"]])for(let j=0;j<14;j++){let u=j/14,v=(j+1.3)/14,B=u=>[(1-u)*(1-u)*g.X+2*u*(1-u)*mx+u*u*tx,(1-u)*(1-u)*g.Y+2*u*(1-u)*my+u*u*ty];x.strokeStyle=c;x.lineWidth=w*(1-u*.62);x.beginPath();x.moveTo(...B(u));x.lineTo(...B(Math.min(1,v)));x.stroke()}}g.pow(0,0,.8)},
 vines(g){let x=g.x,n=g.n||6;for(let k=0;k<n;k++){let q=ease(clamp01((g.t-.08-k*.04)/.4)),al=1-clamp01((g.t-.75)/.3),x0=g.bx-125+k*250/(n-1),H=(150+rnd(k)*90)*q;x.globalAlpha=al;let P=u=>[x0+(g.bx-x0)*u*.9+Math.sin(u*7+k*2+g.amb*3)*17,g.by+130-H*u*1.1];for(const[w,c]of[[21,INKY],[14,g.col]])for(let j=0;j<10;j++){x.strokeStyle=c;x.lineWidth=w*(1-j/13);x.beginPath();x.moveTo(...P(j/10));x.lineTo(...P((j+1.2)/10));x.stroke()}if(q>.5)for(const u of[.35,.62,.9]){let[a,b]=P(u);drawProp(x,g.prop==="orb"?"leaf":g.prop,g.prop==="orb"?"#6fd36a":g.col,.75,u*9+k,a,b)}}},
@@ -1223,7 +1243,7 @@ swarm(g){let n=g.n||18;for(let k=0;k<n;k++){let q=clamp01((g.t-k*.016)/.42),out=
 clones(g){let n=g.n||5;for(let k=0;k<n;k++){let a=k/n*TAU-1.9,s=.04+k*.05,q=ease(clamp01((g.t-s)/.16)),hh=clamp01((g.t-.34-k*.09)/.16),al=1-clamp01((g.t-.74)/.28),r=170-70*Math.sin(hh*Math.PI);if(q<=0)continue;let px=g.bx+Math.cos(a)*r,py=g.by+Math.sin(a)*r*.78;g.ghost(px,py,46*q,al*.92,hh>0&&hh<1?hh:0,px>g.bx);if(hh>0&&hh<1)g.star(g.bx+Math.cos(a)*48,g.by+Math.sin(a)*42,44*(.6+hh*.7),1-hh)}},
 blink(g){let S=[[-150,-70],[95,-110],[130,50],[-120,60]],n=Math.min(4,g.n||3);for(let k=0;k<n;k++){let s=.1+Math.max(0,3-n)*.09+k*.19,q=(g.t-s)/.27;if(q<0||q>1)continue;let[a,b]=S[k];g.x.globalAlpha=1;for(let j=0;j<6;j++){let w=j/6*TAU;g.puff(g.bx+a+Math.cos(w)*(18+q*46),g.by+b+Math.sin(w)*(18+q*46),17*(1-q)+3,j%2?g.col:g.shade,1-q)}g.ghost(g.bx+a-a*.35*q,g.by+b-b*.35*q,50,Math.sin(q*Math.PI)*1.5,q,a>0);if(q>.45)g.star(g.bx+a*.3,g.by+b*.3,60*q,1.3-q)}},
 dash(g){let P=[[g.X,g.Y],[g.bx-110,g.by-70],[g.bx+115,g.by+45],[g.bx-105,g.by+80],[g.bx+120,g.by-75],[g.X+70,g.Y]],T=clamp01(g.t/.98)*(P.length-1),pos=u=>{u=Math.max(0,Math.min(P.length-1.001,u));let i=Math.floor(u),f=ease(u-i);return[P[i][0]+(P[i+1][0]-P[i][0])*f,P[i][1]+(P[i+1][1]-P[i][1])*f]};for(let k=7;k>=0;k--){let[a,b]=pos(T-k*.16);k?g.puff(a,b,30-k*3,g.col,.5-k*.055):g.ghost(a,b,44,1,.5,false)}for(let k=1;k<4;k++){let h=(T-k-.45)/.7;if(h>0&&h<1)g.star(g.bx,g.by-10+(k-2)*42,60*(.6+h*.6),1-h)}},
-charge(g){let q=clamp01((g.t-.1)/.32),u=q*q,a=g.X+(g.bx-85-g.X)*u,b=g.Y+(g.by-g.Y)*u,al=1-clamp01((g.t-.55)/.3),x=g.x;x.save();x.globalAlpha=al*.75;x.fillStyle=g.col;x.beginPath();x.moveTo(a+82,b);x.quadraticCurveTo(a+38,b-78,a-140*q,b-54);x.lineTo(a-70*q,b);x.lineTo(a-140*q,b+54);x.quadraticCurveTo(a+38,b+78,a+82,b);x.fill();x.restore();for(let k=0;k<5;k++)g.puff(a-60-k*32*q,g.by+112-rnd(k)*16,17-k*2,"#cdbfa8",al*q*.8);g.ghost(a,b,62,al,.45,false);g.pow(0,0,1.25);if(g.h>0)g.crack()},
+charge(g){let q=clamp01((g.t-.1)/.32),u=q*q,a=g.X+(g.bx-85-g.X)*u,b=g.Y+(g.by-g.Y)*u,al=1-clamp01((g.t-.55)/.3),x=g.x;x.save();x.globalAlpha=al*.75;x.fillStyle=g.col;x.beginPath();x.moveTo(a+82,b);x.quadraticCurveTo(a+38,b-78,a-140*q,b-54);x.lineTo(a-70*q,b);x.lineTo(a-140*q,b+54);x.quadraticCurveTo(a+38,b+78,a+82,b);x.fill();x.restore();for(let k=0;k<5;k++)g.puff(a-60-k*32*q,g.by+112-rnd(k)*16,17-k*2,"#cdbfa8",al*q*.8);if(g.prop==="board")drawProp(x,"board",g.col,2.4,0,a,b+56,al);g.ghost(a,b,62,al,.45,false);g.pow(0,0,1.25);if(g.h>0)g.crack()},
 grow(g){let q=ease(clamp01(g.t/.3)),al=1-clamp01((g.t-.72)/.3),z=clamp01((g.t-.3)/.12),R=48+82*q;g.ghost(g.bx-205+z*72,g.by-8,R,al,z>0?.3+z*.2:0,false);if(z>0)drawProp(g.x,g.prop==="boot"?"boot":g.prop==="orb"?"fist":g.prop,g.col,3.2,0,g.bx-95+z*42,g.by,al*z);g.pow(0,0,1.3);if(g.h>0)g.crack()},
 sonic(g){let x=g.x,al=1-clamp01((g.t-.75)/.3),a=Math.atan2(g.by-g.Y,g.bx-g.X),D=Math.hypot(g.bx-g.X,g.by-g.Y);x.save();x.translate(g.X,g.Y);x.rotate(a);for(let k=0;k<7;k++){let q=(g.t*1.9-k*.13);if(q<=0||q>1.15)continue;x.globalAlpha=al*(1.15-q);x.fillStyle=k%2?g.col:"#ffffffd0";let d=D*q,w=16+q*95;x.beginPath();x.ellipse(d,0,w*.34,w,0,-1.57,1.57);x.ellipse(d-13,0,w*.3,w*.92,0,1.57,-1.57,true);x.fill()}x.restore();for(let k=0;k<5&&g.prop!=="orb";k++){let q=clamp01(g.t*1.7-k*.15),[c,d]=g.at(q);if(q>0&&q<1)drawProp(x,g.prop,k%2?"#fff":g.col,1.2,Math.sin(g.amb*9+k)*.4,c,d-35*Math.sin(q*9+k))}},
 gas(g){let n=16,al=1-clamp01((g.t-.75)/.3);for(let k=0;k<n;k++){let q=clamp01((g.t-k*.018)/.45),[a,b]=g.at(q),r=(16+rnd(k)*32)*(.5+q);g.cloud(a+(rnd(k+2)-.5)*190*q,b+(rnd(k+5)-.5)*180*q+Math.sin(g.amb*3+k)*8,r,k%3?g.col:g.shade,q*al*.72)}if(g.prop!=="orb")for(let k=0;k<4;k++)drawProp(g.x,g.prop,g.col,1.2,Math.sin(g.amb*3+k)*.4,g.bx-70+k*48,g.by-34+Math.sin(g.amb*4+k*2)*36,g.h>0?al:0)},
@@ -1231,7 +1251,7 @@ magnet(g){let q=clamp01(g.t/.42),out=clamp01((g.t-.6)/.4);for(let k=0;k<14;k++){
 meteor(g){let n=g.n||1;for(let k=0;k<n;k++){let q=clamp01((g.t-k*.15)/.42),h=clamp01((g.t-.42-k*.15)/.5),o=(k-(n-1)/2)*70,a=g.bx+o-270*(1-q),b=g.by-330*(1-q*q);if(q<1){for(let j=6;j>0;j--)g.puff(a-j*21,b-j*25,(n>1?25:43)-j*3,["#ff4a1a","#ff9a2e","#ffe48a"][j%3],.8-j*.09);drawProp(g.x,g.prop==="orb"?"rock":g.prop,g.col,n>1?1.7:2.9,g.t*5,a,b)}else g.boom(g.bx+o,g.by+20,h,n>1?.8:1.4)}if(g.h>0&&n===1)g.crack()},
 hole(g){let x=g.x,q=ease(clamp01(g.t/.36)),al=1-clamp01((g.t-.78)/.27),R=82*q*(1-clamp01((g.t-.7)/.3)*.8);x.save();x.translate(g.bx,g.by);for(let k=0;k<26;k++){let u=1-((g.t*1.6+rnd(k))%1),a=k*2.4+(1-u)*7,r=R*.8+u*180;drawProp(x,k%5?"none":g.prop==="orb"?"star":g.prop,k%2?g.col:"#fff",k%5?.24+u*.3:.7,a,Math.cos(a)*r,Math.sin(a)*r*.62,al*Math.sin(u*Math.PI))}x.globalAlpha=al;x.rotate(-.25);for(const[w,c]of[[25,g.col+"88"],[10,"#fff"]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.ellipse(0,0,R*1.55,R*.46,0,0,TAU);x.stroke()}x.fillStyle="#03020a";x.beginPath();x.arc(0,0,R,0,TAU);x.fill();x.strokeStyle=g.col;x.lineWidth=5;x.stroke();x.restore()},
 missiles(g){let n=g.n||5;for(let k=0;k<n;k++){let s=k*.05,q=clamp01((g.t-s)/.42),h=clamp01((g.t-.42-s)/.5),o=(k-(n-1)/2)*34;const pt=u=>g.arc(u,(k%2?-1:1)*(80+k*18),o*.6,o);if(q<1){for(let j=1;j<7;j++){let[a,b]=pt(Math.max(0,q-j*.055));g.puff(a,b,4+j*2,"#d8dfec",.6-j*.08)}let[a,b]=pt(q),[c,d]=pt(Math.min(1,q+.03));drawProp(g.x,g.prop==="orb"?"missile":g.prop,g.col,1.15,Math.atan2(d-b,c-a),a,b)}else g.boom(g.bx+o*.6,g.by+o,h,.65)}},
-guns(g){let x=g.x,n=g.n||8;for(let k=0;k<n;k++){let s=.12+k*(.62/n),q=(g.t-s)/.12;if(q>0&&q<1){x.save();x.translate(g.X+48,g.Y+(k%2?-9:9));x.rotate(Math.atan2(g.by-g.Y,g.bx-g.X));x.globalAlpha=1-q;x.fillStyle="#fff3b0";x.beginPath();for(let j=0;j<8;j++){let a=j/8*TAU,r=j%2?9:29;x.lineTo(Math.cos(a)*r+8,Math.sin(a)*r)}x.fill();x.restore();let[a,b]=g.at(.2+q*.8);drawProp(x,"bullet",g.col,1.15,Math.atan2(g.by-g.Y,g.bx-g.X),a,b+(k%3-1)*22*q)}let u=(g.t-s)/.5;if(u>0&&u<1)drawProp(x,"bullet","#d9a441",.55,g.amb*20+k,g.X+18-u*46,g.Y-14-Math.sin(u*3)*52+u*75,1-u);let h=(g.t-s-.12)/.42;if(h>0&&h<1){let a=g.bx-55+rnd(k+3)*110,b=g.by-65+rnd(k+9)*130;x.globalAlpha=1-h;x.fillStyle=INKY;x.beginPath();x.arc(a,b,8,0,TAU);x.fill();g.star(a,b,34*h+8,(1-h)*.8)}}},
+guns(g){let x=g.x,n=g.n||8,E=g.prop!=="bullet";if(g.prop!=="orb"){let k=Math.abs(Math.sin(g.t*n*4.9))*7*(g.t<.8?1:0);drawProp(x,"gun",g.col,1.25,0,g.X+36-k,g.Y,1-clamp01((g.t-.85)/.2))}for(let k=0;k<n;k++){let s=.12+k*(.62/n),q=(g.t-s)/.12;if(q>0&&q<1){x.save();x.translate(g.X+48,g.Y+(k%2?-9:9));x.rotate(Math.atan2(g.by-g.Y,g.bx-g.X));x.globalAlpha=1-q;x.fillStyle="#fff3b0";x.beginPath();for(let j=0;j<8;j++){let a=j/8*TAU,r=j%2?9:29;x.lineTo(Math.cos(a)*r+8,Math.sin(a)*r)}x.fill();x.restore();let[a,b]=g.at(.2+q*.8);let c=b+(k%3-1)*22*q;if(E){g.puff(a-14,c,7,g.col,.5);g.puff(a,c,11,g.col,1);g.puff(a,c,5,"#fff",1)}else drawProp(x,"bullet",g.col,1.15,Math.atan2(g.by-g.Y,g.bx-g.X),a,c)}let u=(g.t-s)/.5;if(u>0&&u<1&&!E)drawProp(x,"bullet","#d9a441",.55,g.amb*20+k,g.X+18-u*46,g.Y-14-Math.sin(u*3)*52+u*75,1-u);let h=(g.t-s-.12)/.42;if(h>0&&h<1){let a=g.bx-55+rnd(k+3)*110,b=g.by-65+rnd(k+9)*130;x.globalAlpha=1-h;x.fillStyle=INKY;x.beginPath();x.arc(a,b,8,0,TAU);x.fill();g.star(a,b,34*h+8,(1-h)*.8)}}},
 snipe(g){let x=g.x,r=230-160*ease(g.go),al=1-clamp01((g.t-.55)/.25);x.save();x.translate(g.bx+Math.sin(g.t*17)*22*(1-g.go),g.by+Math.cos(g.t*13)*18*(1-g.go));x.globalAlpha=al;x.fillStyle="#05070f66";x.beginPath();x.arc(0,0,r+60,0,TAU);x.arc(0,0,r,0,TAU,true);x.fill();x.strokeStyle=g.col;x.lineWidth=7;x.beginPath();x.arc(0,0,r,0,TAU);x.stroke();x.lineWidth=4;x.beginPath();for(let k=0;k<4;k++){let a=k*Math.PI/2;x.moveTo(Math.cos(a)*r*1.15,Math.sin(a)*r*1.15);x.lineTo(Math.cos(a)*r*.35,Math.sin(a)*r*.35)}x.stroke();x.restore();let q=clamp01((g.t-.3)/.12),[a,b]=g.at(q);if(q>0&&q<1)drawProp(x,g.prop==="orb"?"bullet":g.prop,g.col,1.6,Math.atan2(g.by-g.Y,g.bx-g.X),a,b);if(g.h>0){g.star(g.bx,g.by,110*(.5+g.h*.6),g.f);g.shards(9)}},
 whip(g){let x=g.x,q=ease(clamp01((g.t-.06)/.36)),al=1-clamp01((g.t-.72)/.3),N=26,pt=u=>{let r=u*(g.bx-g.X+15)*q;return[g.X+20+r,g.Y+(g.by-g.Y)*u*q+Math.sin(u*9-g.amb*17)*(48*(1-q)+10)*Math.sin(u*Math.PI)]};x.globalAlpha=al;if(g.prop==="orb"){for(const[w,c]of[[15,INKY],[10,g.col],[3,"#fff"]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();for(let k=0;k<=N;k++)x.lineTo(...pt(k/N));x.stroke()}}else for(let k=0;k<=N;k++){let[a,b]=pt(k/N);drawProp(x,g.prop,g.col,.42,k%2?.5:-.5,a,b,al)}if(g.h>0)for(let k=0;k<4;k++){let y=g.by-62+k*40,c=ease(clamp01(g.h*3-k*.3));for(const[w,cl]of[[15,INKY],[9,g.col]]){x.globalAlpha=al;x.strokeStyle=cl;x.lineWidth=w;x.beginPath();x.ellipse(g.bx,y,104,17,.12*(k%2?1:-1),0,TAU*c);x.stroke()}}},
 rings(g){let n=g.n||5;for(let k=0;k<n;k++){let s=.16+k*.055,q=clamp01((g.t-s)/.24),a0=g.amb*9+k/n*TAU;if(g.t<s)drawProp(g.x,g.prop==="orb"?"ring":g.prop,g.col,1.05,0,g.X+Math.cos(a0)*56,g.Y+Math.sin(a0)*30);else if(q<1){let[a,b]=g.arc(q,(k-(n-1)/2)*50);for(let j=2;j>=0;j--)drawProp(g.x,g.prop==="orb"?"ring":g.prop,g.col,1.4,0,a-j*18,b,j?.3:1)}else{let h=clamp01((g.t-s-.24)/.4);if(h<1){g.ringAt(g.bx,g.by+(k-(n-1)/2)*26,25+h*115,10*(1-h),g.col,1,1-h);}}}},
@@ -1272,9 +1292,11 @@ splash(){for(let k=0;k<12;k++){let a=k/12*TAU+amb*4,r=26+((amb*3+rnd(k))%1)*72;g
 ghost(a,b,R,al,act,flip){if(al<=0||R<4)return;let big=R>75?130:56,k=ghostOf(name,big,act,amb);x.save();x.globalAlpha=clamp01(al);x.translate(a,b);x.scale(R/big*(flip?-1:1),R/big);x.drawImage(k,-big*2,-big*2,big*4,big*4);x.restore()}};
 (MOVES_ART[m]||MOVES_ART.punch)(g);x.restore()}
 // Moves where the hero runs in and does it by hand. For the others they stay in place.
-const UP_CLOSE=["combo","claw","slash","swing","thrust","punch","bite"],moveSpec=(n,special)=>(MOVE_OF[n]||["punch","combo"])[special?1:0],upClose=(n,special)=>UP_CLOSE.includes(moveSpec(n,special).split(":")[0]);
+const UP_CLOSE=["combo","claw","slash","swing","thrust","punch","bite","drain"],moveSpec=(n,special)=>(MOVE_OF[n]||["punch","combo"])[special?1:0],upClose=(n,special)=>UP_CLOSE.includes(moveSpec(n,special).split(":")[0]);
+// When a move carries the hero across the screen, the one standing in line is hidden until they are back.
+const hereAt=(spec,t)=>["dash","charge","swoop","grow","blink"].includes(spec.split(":")[0])?Math.max(clamp01(1-t/.09),clamp01((t-.84)/.14)):1;
 const drawAttack=(x,n,col,X,Y,ex,ey,p,fade,amb,scale=1)=>drawMove(x,moveSpec(n),n,col,X,Y,ex,ey,p<1?p*.42:.42+(1-fade)*.6,amb,false,scale);
-const MOVE_SOUND={beam:"beam",orb:"beam",snipe:"beam",screen:"beam",bolt:"zap",drones:"beam",magnet:"zap",guns:"shots",volley:"shots",rain:"shots",missiles:"fire",pillar:"fire",phoenix:"fire",meteor:"fire",lob:"whoosh",fireworks:"shots",freeze:"ice",seal:"magic",mind:"magic",portal:"magic",light:"magic",charm:"magic",spirit:"magic",clock:"magic",hole:"magic",bubble:"magic",luck:"magic",rings:"magic",blink:"magic",shadow:"magic"},moveSound=(n,special)=>MOVE_SOUND[moveSpec(n,special).split(":")[0]]||"whoosh";
+const MOVE_SOUND={eyes:"beam",snap:"magic",drain:"magic",beam:"beam",orb:"beam",snipe:"beam",screen:"beam",bolt:"zap",drones:"beam",magnet:"zap",guns:"shots",volley:"shots",rain:"shots",missiles:"fire",pillar:"fire",phoenix:"fire",meteor:"fire",lob:"whoosh",fireworks:"shots",freeze:"ice",seal:"magic",mind:"magic",portal:"magic",light:"magic",charm:"magic",spirit:"magic",clock:"magic",hole:"magic",bubble:"magic",luck:"magic",rings:"magic",blink:"magic",shadow:"magic"},moveSound=(n,special)=>MOVE_SOUND[moveSpec(n,special).split(":")[0]]||"whoosh";
 // Name | attack | special. A move is "move:prop:how many:#color".
 const MOVE_OF=Object.fromEntries(`Thor|throwback:hammer:0:#8fd4ff|bolt:orb:3:#8fd4ff
 Captain Marvel|orb:orb|charge:star
@@ -1282,10 +1304,10 @@ Iron Man|beam:ring|beam:orb:3
 Human Torch|pillar:fire|phoenix
 Surtur|swing:sword:1:#ff7a2e|pillar:fire
 Beyonder|light:star|portal:planet:3
-Silver Surfer|charge:orb|hole:star
+Silver Surfer|charge:board|hole:star
 Nova|charge:star|orb:star
 Genis-Vell|orb:star|sonic:star
-Ikaris|beam:orb:2|beam:ring:2
+Ikaris|eyes:orb:0:#ffc53a|eyes:orb:3:#ffc53a
 Ego the Living Planet|meteor:planet|slam:planet
 Galactus|slam:fist:0:#8a55d0|hole:planet:0:#8a55d0
 Dormammu|spirit:skull|pillar:orb
@@ -1293,7 +1315,7 @@ Sentinel|slam:boot:0:#8f6fc0|beam:ring:3:#8f6fc0
 Sunfire|orb:orb|meteor:orb:1:#ff7a2e
 Darkhawk|volley:feather|beam:crystal
 Photon|dash|light:orb
-Doctor Strange|seal:star|portal:fist:3
+Doctor Strange|seal:star|wrap:orb:0:#d8263a
 Mandarin|rings:ring:10|seal:ring
 Brother Voodoo|spirit:skull|shadow:skull
 Baron Mordo|swing:staff|seal:dagger
@@ -1302,12 +1324,12 @@ Shuma-Gorath|tentacle:orb:4|tentacle:eye:7
 Morgan le Fay|volley:crystal|seal:sword
 Jennifer Kale|orb:book|seal:book
 Polaris|magnet:gear|bubble:gear
-Tracker|snipe:dagger|punch:palm
+Tracker|snipe:dagger|stretch:palm
 Wiccan|bolt:orb:1:#7fb4ff|seal:star:1:#7fb4ff
 Spider-Man|web|splat:blob:6:#ffffff
 War Machine|guns:bullet:10|missiles:missile:7
 Punisher|guns:bullet:7:#e8ecf5|guns:bullet:16:#e8ecf5
-Mole Man|quake:orb:0:#8f7a5a|swarm:rock:16:#8f7a5a
+Mole Man|swing:staff:0:#c9a24c|swarm:moloid:14
 Quicksilver|dash|clones:fist:8
 Makkari|combo:fist:5|dash:fist
 Squirrel Girl|punch:paw:2|swarm:squirrel:20
@@ -1323,10 +1345,10 @@ Deathbird|swing:spear|rain:spear:9
 Red Dagger|thrust:dagger:2|volley:dagger:9
 Jane Foster|throwback:hammer:0:#8fd4ff|bolt:hammer:4:#8fd4ff
 Xialing|whip:dagger|combo:dagger:6
-Vision|beam:crystal|blink:orb:2
+Vision|eyes:orb:0:#ffd36b|dash
 Klaw|sonic|hole:note
 Ghost|blink:fist:2|blink:dagger:4
-Destroyer|swing:sword|beam:ring:4
+Destroyer|punch:fist:0:#9aa3ad|eyes:orb:0:#ffb25a
 Havok|rings:ring:3|beam:ring
 Banshee|sonic|sonic:note
 Terrax|swing:axe:0:#c9a24c|quake:rock:0:#c9a24c
@@ -1346,15 +1368,15 @@ America Chavez|charge:star|portal:boot
 Aneka|thrust:dagger|charge:dagger
 Hulk|punch:fist:2:#58b84a|quake:fist:0:#58b84a
 Rhino|charge:horn:0:#9aa3ad|thrust:horn:0:#9aa3ad
-Hammerhead|punch:fist|charge:rock
+Hammerhead|guns:bullet:12|charge:hammer
 Cull Obsidian|swing:hammer|slam:hammer
-Titania|punch:fist:3|slam:fist
+Titania|punch:fist:3|punch:palm:0:#c77be0
 Wrecker|swing:crowbar|throwback:crowbar
-Hercules|punch:fist:0:#d99b6c|combo:fist:7:#d99b6c
-She-Hulk|punch:palm:2:#6cc55a|lob:car:0:#6cc55a
-Abomination|claw:orb:3:#7f9a4a|slam:car:0:#7f9a4a
+Hercules|swing:mace|punch:fist:0:#d99b6c
+She-Hulk|punch:fist:2:#6cc55a|lob:car:0:#6cc55a
+Abomination|punch:fist:2:#7f9a4a|slam:car:0:#7f9a4a
 A-Bomb|punch:fist:4:#5b8dff|meteor:orb:1:#5b8dff
-Juggernaut|charge:fist:0:#b0382e|charge:rock:0:#b0382e
+Juggernaut|punch:fist:0:#b0382e|charge:rock:0:#b0382e
 Cannonball|charge:orb|meteor:star
 The Thing|punch:rock:0:#e07b2e|slam:rock:0:#e07b2e
 Gorgon|punch:boot:0:#7a5236|quake:boot:0:#7a5236
@@ -1369,15 +1391,15 @@ Captain Carter|throwback:shield|charge:shield
 Namora|punch:fist:2:#4fb8e6|water:orb:0:#4fb8e6
 Captain America|throwback:shield|rings:shield:3
 Kingpin|punch:palm:0:#eec3a2|swarm:fist:9:#eec3a2
-Baron Strucker|punch:palm:1:#ff5570|guns:skull:9
-Mister Fantastic|punch:fist:3:#3f78d8|wrap:orb:0:#3f78d8
+Baron Strucker|claw:orb:4:#ff5570|guns:skull:9
+Mister Fantastic|stretch:fist:0:#3f78d8|wrap:orb:0:#3f78d8
 Sentry|orb:star|light:star
-Ms. Marvel (Kamala Khan)|punch:palm:0:#c98f62|grow:fist:0:#c98f62
-Miles Morales|punch:orb:1:#ffd36b|web:star
-Spider-Gwen|web|dash:note
+Ms. Marvel (Kamala Khan)|stretch:palm:0:#c98f62|grow:fist:0:#c98f62
+Miles Morales|punch:orb:1:#ffd36b|swoop:orb:0:#ff3a4a
+Spider-Gwen|web|sonic:note
 Ironheart|beam:heart|drones:drone:6
 Ultron|beam:orb:2|swarm:drone:16
-Falcon|swing:feather|drones:bird:4
+Falcon|swoop:feather:0:#c23a3a|drones:bird:4
 Dum Dum Dugan|punch:fist|guns:bullet:12
 Cassie Lang|grow:boot:0:#8a5fd0|grow:fist:0:#8a5fd0
 Black Panther|claw|claw:orb:5
@@ -1386,41 +1408,41 @@ Lady Deathstrike|thrust:dagger:5|claw:orb:5
 Phyla-Vell|slash:orb:1|slash:star:3
 Ares|swing:axe|rain:axe:10
 Tigra|claw:orb:4|charge:paw
-Beast|combo:boot:4:#4f7fe0|clones:boot:6:#4f7fe0
-Miek|swarm:bug:8|thrust:dagger:4
-Elektra|thrust:trident|combo:trident:6
+Beast|combo:boot:4:#4f7fe0|dash:boot
+Miek|slash:orb:2|thrust:dagger:4
+Elektra|thrust:sai:2|combo:sai:6
 White Tiger|claw|spirit:paw
 Shang-Chi|punch:palm|rings:ring:10
 Colleen Wing|swing:sword:0:#ffffff|slash:orb:3:#ffffff
 X-23|claw:orb:2|claw:boot:3
 Doctor Octopus|tentacle:orb:4:#9aa6ba|tentacle:gear:8:#9aa6ba
-Mockingbird|swing:staff:2|combo:staff:7
-Yelena Belova|combo:boot:3|guns:bullet:10
+Mockingbird|swing:baton:2:#8fa0ff|combo:baton:7:#8fa0ff
+Yelena Belova|guns:bullet:5|combo:baton:7
 Daken|claw:orb:3|slash:claw:3
 Lady Bullseye|volley:shuriken:5|rain:shuriken:14
 Reptil|bite:orb:0:#5fae4a|grow:teeth:0:#5fae4a
 Batroc the Leaper|punch:boot|combo:boot:7
 Speed|dash|clones:fist:10
-Yondu|snipe:arrow|swarm:arrow:7
-Daredevil|throwback:staff|sonic:heart
+Yondu|snipe:arrow:0:#ff4a3a|swarm:arrow:7:#ff4a3a
+Daredevil|throwback:baton:0:#d8293f|sonic:heart
 Doctor Doom|orb:orb|spirit:mask
-High Evolutionary|beam:ring|screen:crystal
+High Evolutionary|magnet:rock|screen:crystal
 The Collector|bubble|portal:crystal:3
-Emma Frost|charge:crystal|mind:crystal
+Emma Frost|punch:fist:0:#dff3ff|mind:crystal
 Jessica Jones|punch:fist:0:#e8b892|screen:file:0:#e8b892
 Uatu the Watcher|light:eye|spirit:eye
 Karnak|punch:palm|snipe:palm
 Madame Masque|guns:bullet:5|luck:mask
 Stick|thrust:staff|combo:staff:5
-Arthur Harrow|swing:staff|spirit:skull:1:#9d6bff
+Arthur Harrow|swing:staff|spirit:scales:0:#9d6bff
 Iceman|volley:crystal:6|freeze
-Scarlet Witch|orb:star|hole:heart
+Scarlet Witch|orb:orb:0:#ff3a5a|hole:star:0:#ff3a5a
 Mystique|combo:boot:3|clones:mask:4
 Toad|whip:orb:0:#a4d84a|splat:blob:4:#a4d84a
 Purple Man|gas|mind:heart
 Enchantress|orb:heart|charm:heart
 The Hood|guns:bullet:5|shadow:bullet
-Mister Hyde|punch:fist|gas:mug
+Mister Hyde|punch:fist|gas:flask
 Spider-Woman (Jessica Drew)|punch:orb:2:#c8ff5a|gas:heart
 Silk|web|wrap:orb:1:#ffffff
 Kraven the Hunter|thrust:spear|vines:dagger
@@ -1433,16 +1455,16 @@ Star-Lord|guns:star:6|sonic:note
 Cable|guns:bullet:9|snipe:star
 Heimdall|swing:sword|light:eye
 Black Cat|claw:orb:4|luck:paw
-Misty Knight|punch:gear|snipe:eye
+Misty Knight|punch:fist:0:#d8b04a|snipe:eye
 Taskmaster|throwback:shield|screen:sword
 Phil Coulson|guns:bullet:3|orb:gear
 Sharon Carter|combo:fist:3|screen:file
-Oddball|lob:orb:3|rings:orb:7
-Kraglin|punch:fist|snipe:arrow
+Oddball|lob:ball:3|rings:ball:7
+Kraglin|punch:fist|snipe:arrow:0:#ff4a3a
 Ant-Man|swarm:bug:20:#c22f36|grow:boot:0:#c22f36
-Black Widow|combo:boot:4:#3a4054|bolt:orb:2:#3a4054
+Black Widow|combo:boot:4:#3a4054|combo:baton:6:#4fb8ff
 Wasp|drones:bug:2|swarm:bug:14
-Angel|charge:feather|rain:feather:14
+Angel|volley:feather:5|swoop:feather
 Kang the Conqueror|orb:ring|clock
 Magik|swing:sword:1:#ffd36b|portal:sword
 Werewolf by Night|claw|bite
@@ -1452,22 +1474,22 @@ Valkyrie|thrust:sword|charge:spear
 Spider-Man 2099|claw:orb:3|dash:star
 Prowler|claw:orb:4|blink:claw:3
 Nightcrawler|blink:sword:2|blink:boot:4
-Vulture|swing:feather|charge:feather
+Vulture|claw:orb:3|swoop:feather
 Spymaster|guns:bullet:4|blink:bomb:2
 Attuma|thrust:trident:0:#4fb8e6|water:trident:0:#4fb8e6
-Falcon (Joaquin Torres)|charge:bird|missiles:bird:5
+Falcon (Joaquin Torres)|swoop:bird|missiles:bird:5
 Namor|thrust:trident:0:#4fb8e6|water:orb:0:#4fb8e6
 Apocalypse|punch:hammer|grow:fist
 Tombstone|punch:fist:2|charge:fist
-Deadpool|slash:orb:2|guns:sword:13
+Deadpool|guns:bullet:7|combo:sword:7
 Wonder Man|punch:orb:1:#d06bff|clones:fist:4
 Thena|thrust:spear|slash:spear:4
 Skaar|swing:sword:0:#58b84a|quake:fist:0:#58b84a
-Nebula|thrust:staff|combo:gear:6
+Nebula|swing:baton:2:#4fb8ff|combo:gear:6
 Bishop|guns:orb:6|beam:ring:2
 Whiplash|whip:orb:1:#8fd3ff|whip:star
 Rockslide|punch:rock:0:#b98a5a|magnet:rock:0:#b98a5a
-Moon Knight|volley:shuriken:3|luck:coin
+Moon Knight|volley:crescent:4|luck:coin
 Loki|thrust:dagger|clones:dagger:5
 The Grandmaster|orb:die|luck:die
 Howard the Duck|punch:boot|combo:palm:5
@@ -1478,7 +1500,7 @@ Blackheart|claw:orb:4|luck:skull
 Hobgoblin|lob:pumpkin:1|rain:pumpkin:9
 Mysterio|gas|gas:eye
 Typhoid Mary|slash:orb:1:#ff7a2e|pillar:mask
-Boomerang|throwback:horn|rings:horn:4
+Boomerang|throwback:boomerang|rings:boomerang:4
 Franklin Richards|orb:planet|fireworks:star:7
 Justin Hammer|missiles:missile:2|drones:missile:3
 Rocket|guns:star:9|lob:bomb:3
@@ -1502,39 +1524,39 @@ U.S. Agent|swing:shield|throwback:shield
 Medusa|tentacle:orb:5:#d8432e|wrap:orb:0:#d8432e
 Armor|punch:orb:1:#ff6b8a|grow:palm
 Red Guardian|throwback:disc|charge:disc
-Songbird|sonic:note|charge:note
+Songbird|sonic:orb:0:#ff7ad0|spirit:bird:0:#ff7ad0
 Gilgamesh|punch:fist|slam:palm
-Thanos|punch:fist|hole:crystal
-Hela|rain:dagger:8|spirit:skull:1:#3fcf8e
+Thanos|punch:fist|snap
+Hela|volley:sword:6|shadow:palm:0:#3fcf8e
 Killmonger|thrust:spear|claw:orb:4
 Proxima Midnight|thrust:spear|meteor:spear:3
 Executioner|swing:axe|slam:axe
 Jigsaw|guns:bullet:6|slash:gear:4
 Angela|slash:orb:1|whip:orb
-Ronan the Accuser|swing:hammer|slam:hammer
+Ronan the Accuser|swing:hammer:0:#b98bff|orb:hammer:0:#a98bff
 Gorr the God Butcher|shadow|slash:orb:3:#5b3bd0
 Sabretooth|claw:orb:4|bite:paw
-Scarlet Spider (Kaine)|web:dagger|punch:palm:1:#ff4a4a
-Crossbones|punch:gear|punch:fist:4
+Scarlet Spider (Kaine)|thrust:dagger:2|punch:palm:1:#ff4a4a
+Crossbones|punch:fist:0:#7c89a3|thrust:dagger
 Sylvie|thrust:sword|portal:clock
-Hogun|swing:hammer:2|combo:hammer:4
+Hogun|swing:mace:2|combo:mace:4
 Venom|tentacle:orb:3:#39415a|bite:orb:0:#39415a
 Carnage|swing:axe:2:#d8263a|tentacle:dagger:7:#d8263a
-Morbius|swarm:bat:8|bite:bat
-Omega Red|whip:gear|gas:skull
-Sebastian Shaw|punch:fist|orb:fist
-Absorbing Man|swing:hammer:1:#9aa3ad|punch:rock:3
-Annihilus|charge:bug|swarm:bug:26
+Morbius|claw:orb:4|bite:bat
+Omega Red|tentacle:orb:2:#b8c0cc|gas:skull
+Sebastian Shaw|punch:fist|charge:fist
+Absorbing Man|swing:flail|punch:rock:3
+Annihilus|beam:orb|swarm:bug:26
 Blade|swing:sword|slash:orb:3
 Satana|orb:heart:1:#ff3a6a|spirit:skull:1:#ff3a6a
 Sunspot|punch:orb|meteor:orb
 Iron Fist|punch:fist:1:#ffd34d|orb:fist
-Rio Vidal|spirit:skull|vines:skull
-Lizard|bite:orb:0:#5fae4a|swing:horn:0:#5fae4a
-Scorpion|whip:horn|thrust:horn:2
+Rio Vidal|vines:flower:0:#3fae5a|spirit:skull
+Lizard|claw:orb:3:#5fae4a|bite:orb:0:#5fae4a
+Scorpion|whip:horn|sting
 Mister Sinister|beam:card|screen:skull
 Cassandra Nova|mind|spirit:mask
-The Maker|orb:gear|tentacle:gear:5
+The Maker|stretch:fist:0:#5a6684|tentacle:gear:5
 Chthon|tentacle:orb:4|seal:book
 Pixie|swarm:star:10|gas:star
 Sandman|sand:fist:0:#d9b878|slam:fist:0:#d9b878
@@ -1542,8 +1564,8 @@ Red Skull|guns:bullet:4|gas:skull:1:#7a9a3a
 Viper|whip|bite:orb:1:#5fd36a
 Dust|sand:orb:0:#d9b878|tornado:orb:0:#d9b878
 Yellowjacket|volley:orb:5|swarm:bug:16
-Corvus Glaive|swing:axe|slash:orb:2
-Cyclops|beam:orb:2|snipe:orb:1:#ff3a4a
+Corvus Glaive|swing:glaive|slash:orb:2
+Cyclops|eyes:orb:0:#ff3a4a|eyes:orb:3:#ff3a4a
 Sif|swing:sword|slash:orb:2
 Kingo|guns:orb:5:#ffb84d|orb:star
 Elsa Bloodstone|guns:bullet:4|snipe:crystal
@@ -1552,7 +1574,7 @@ Domino|guns:bullet:6|luck:die
 Longshot|volley:dagger:4|snipe:dagger
 Spider-Man Noir|guns:bullet:4|shadow:fist
 Shocker|sonic:ring|punch:orb:2:#ffd34d
-Winter Soldier|punch:gear:0:#aab4c6|snipe:bullet:0:#aab4c6
+Winter Soldier|punch:fist:0:#aab4c6|snipe:bullet:0:#aab4c6
 Okoye|swing:spear|snipe:spear
 Silver Sable|throwback:shuriken|snipe:star
 Paladin|guns:bullet:5|snipe:coin
@@ -1565,22 +1587,22 @@ Malekith|orb:orb:1:#c8203a|shadow:mask
 Moondragon|punch:palm|mind:eye
 Sersi|sand:leaf|charm:flower
 Druig|mind|mind:mask
-The Living Tribunal|light:orb|slam:palm
+The Living Tribunal|light:scales|slam:palm
 Nightmare|gas:eye|spirit:skull:1:#7bdc8f
 Mantis|combo:palm:4|mind:flower
 White Fox|claw:orb:4|charm:paw
 ForgetMeNot|combo:fist:3|blink:mask:3
 He Who Remains|orb:ring|clock:book
 Iron Monger|punch:fist:0:#9aa3ad|missiles:missile:9:#9aa3ad
-Dark Phoenix|pillar:fire|phoenix
-Gladiator|punch:fist|charge:fist
+Dark Phoenix|mind:star:0:#ff5a2e|phoenix
+Gladiator|eyes:orb:0:#ff4a4a|charge:fist
 Blue Marvel|punch:orb|hole:orb
-Hyperion|beam:orb:2|punch:orb:3
+Hyperion|eyes:orb:0:#ff5a3a|punch:orb:3
 Captain Universe|orb:star|hole:planet
 Korvac|beam:star:0:#ffb0e0|light:planet:0:#ffb0e0
 Amadeus Cho|punch:fist:2:#58b84a|slam:car:0:#58b84a
 Deathlok|guns:bullet:7|drones:bullet:4
-Crimson Dynamo|beam:orb|bolt:gear:3
+Crimson Dynamo|bolt:orb:2:#ff6b5a|beam:ring:0:#ff4a3a
 Agent Venom|guns:bullet:6:#39415a|tentacle:fist:6:#39415a
 Negasonic Teenage Warhead|orb:orb|lob:orb:3
 Jean Grey|mind:star|phoenix
@@ -1590,7 +1612,7 @@ Rick Jones|punch:fist|sonic:note
 Ariel|portal:boot|blink:heart:3
 Frigga|thrust:dagger|light:feather
 Odin|thrust:spear:0:#ffe08a|bolt:spear:3:#ffe08a
-Cosmo|bite|mind:paw
+Cosmo|magnet:rock:0:#9aa3ad|mind:paw
 Wong|seal:star|portal:book:2
 Dagger|volley:dagger:5|rain:dagger:14
 Talisman|orb:star|seal:feather
@@ -1601,7 +1623,7 @@ Nakia|rings:ring:2|whip:ring
 Nature Girl|vines:leaf:6:#6fbf4a|swarm:bird:14:#6fbf4a
 Volstagg|swing:axe|rain:food:14
 Adam Warlock|orb:crystal|spirit:crystal
-Moon Girl|drones:gear:2|grow:teeth
+Moon Girl|bite:orb:0:#d8402e|screen:gear
 M|punch:fist|mind:star
 The Leader|mind|screen:gear
 Everett Ross|guns:bullet:3|rain:file:10
@@ -1610,9 +1632,9 @@ Baron Zemo|swing:sword|screen:mask
 Hydro-Man|splat:blob:3:#4fb8e6|water:orb:0:#4fb8e6
 Phastos|rings:gear:3|screen:wrench
 Melina Vostokoff|guns:bullet:5|drones:drone:3
-Super-Skrull|punch:rock|pillar:fire
-Rogue|punch:fist|clones:palm:5
-Echo|throwback:disc|clones:staff:4
+Super-Skrull|stretch:rock:0:#e07b2e|pillar:fire
+Rogue|punch:fist|drain:palm
+Echo|punch:boot|clones:baton:4
 Chameleon|guns:bullet:4|luck:mask
 Talos|combo:palm:4|clones:mask:6
 Clea|orb:orb|pillar:star
@@ -1622,7 +1644,7 @@ Man-Thing|vines:orb:0:#5f8f3a|pillar:leaf:0:#5f8f3a
 Hellstrom|thrust:trident|rain:trident:9
 Red Hulk|punch:fist:2:#d63a2e|meteor:rock:1:#ff4a2e
 Spider-Man (Pavitr Prabhakar)|rings:ring:4|web:ring
-Green Goblin|lob:pumpkin:2|charge:pumpkin
+Green Goblin|swoop:glider|lob:pumpkin:4
 Pyro|pillar:fire|spirit:bird:1:#ff8a2e
 Molten Man|punch:fist:2:#ffb02e|splat:blob:5:#ff9a2e
 Magma|quake:rock:1:#ff6a2e|water:rock:1:#ff6a2e
@@ -1632,11 +1654,11 @@ Aldrich Killian|punch:orb:1:#ff8a2e|pillar:fire
 Namorita|charge:fist|splat:blob:5:#b6e84d
 Dazzler|beam:star:2|fireworks:note:8
 Peni Parker|missiles:missile:3|slam:gear
-Machine Man|punch:gear:2|wrap:gear
-M.O.D.O.K.|beam:gear|mind:gear
+Machine Man|stretch:fist:0:#9aa3ad|wrap:gear
+M.O.D.O.K.|eyes:orb:0:#ffb84d|mind:gear
 Arnim Zola|beam:orb|screen:eye
 Electro|bolt:orb:2|orb:star:1:#ffe14d
-A.I.M. Scientist Supreme|guns:orb:5|gas:gear
+A.I.M. Scientist Supreme|guns:orb:5|gas:flask
 G'iah|punch:fist:3|bolt:fist:2`.split("\n").map(l=>{let[n,a,b]=l.split("|");return[n,[a,b]]}));
 
 // ---- Sound: everything is synthesized, so there are no audio files ----
@@ -19539,7 +19561,7 @@ function renderStage(st,now){measure(st);if(!st.W)return;let f=st.fight,t=st.t,k
 if(f.over){drawWear(x,st.pos[f.win][0],st.pos[f.win][1],st.R,hpAt(f,f.win,99)/100,st.ambient,f.win*40+3);return}
 f.turns.forEach(h=>{if(!h.began&&t>=h.at){h.began=true;play(moveSound(f.names[h.by]))}if(!h.landed&&t>=h.at+WINDUP){h.landed=true;onImpact(st,f,h,now)}});
 let pose=[0,1].map(()=>({x:0,y:0,r:0,s:1,o:1})),shake=0;
-f.turns.forEach(h=>{let a=(t-h.at)/(WINDUP/.45),dir=h.by?-1:1,since=t-h.at-WINDUP,v=pose[1-h.by];if(a>0&&a<1){let fam=getAnim(f.names[h.by]).family,run=CONTACT.includes(fam),near=upClose(f.names[h.by]),p=attackPose(near===run?fam:near?"melee":"ranged",a,dir,st.gap),q=pose[h.by];q.x+=p.x;q.y+=p.y;q.r+=p.r;q.s*=p.s;q.o*=p.o}
+f.turns.forEach(h=>{let a=(t-h.at)/(WINDUP/.45),dir=h.by?-1:1,since=t-h.at-WINDUP,v=pose[1-h.by];if(a>0&&since<.4)pose[h.by].o*=hereAt(moveSpec(f.names[h.by]),since<0?.42+since/WINDUP*.42:.42+since*1.5);if(a>0&&a<1){let fam=getAnim(f.names[h.by]).family,run=CONTACT.includes(fam),near=upClose(f.names[h.by]),p=attackPose(near===run?fam:near?"melee":"ranged",a,dir,st.gap),q=pose[h.by];q.x+=p.x;q.y+=p.y;q.r+=p.r;q.s*=p.s;q.o*=p.o}
 if(h.kind==="dodge"){let u=clamp01((since+.16)/.42),bell=Math.sin(u*Math.PI);v.y-=46*bell;v.x+=dir*12*bell;v.r+=dir*24*bell}
 else if(since>0&&h.kind==="final"){let u=ease(since/.5);v.x+=dir*26*u;v.y+=10*u-34*Math.sin(clamp01(since/.4)*Math.PI);v.r+=dir*75*u;v.s*=1-.14*u;v.o*=1-.45*u}
 else if(since>0&&since<.36){let j=(1-since/.36)*({block:4,hit:13,crit:26}[h.kind]);v.x+=dir*j;v.r+=dir*j*.8}
@@ -19837,7 +19859,7 @@ if(b.won&&over>0)for(let i=0;i<36;i++){let a=i*2.4,d=over*(90+i%7*32);x.globalAl
 b.links.forEach(l=>{let k=clamp01((t-T_CHEM)/.4);if(!k||over)return;let [ax,ay]=pos[l.a],[bx,by]=pos[l.b];x.strokeStyle=l.ally?"#6dffb0":"#ff5570";x.lineWidth=7;x.globalAlpha=.55+.45*Math.sin(t*14);x.beginPath();x.moveTo(ax,ay);for(let s=1;s<=8;s++){let f=s/8*k,j=l.ally||s===8?0:(s%2?16:-16);x.lineTo(ax+(bx-ax)*f+j,ay+(by-ay)*f)}x.stroke();x.globalAlpha=1});
 b.team.forEach((h,i)=>{let [X,Y]=pos[i],conf=getAnim(h[1]),col=conf.color,a=t-(T_HIT+i*T_EACH),p=clamp01(a/.45),fade=clamp01((.95-a)/.5);
 if(a>0&&a<.95)drawAttack(x,h[1],col,X,Y,ex-10,ey,p,fade,t,.8);drawSparks(x,col,ex-50,ey,hitAge[i]/.5);
-x.save();x.translate(X,Y);x.shadowColor=col;x.shadowBlur=a>0&&a<1?34:14;x.beginPath();for(let k=0;k<6;k++)x.lineTo(Math.cos(k/6*TAU+Math.PI/6)*40,Math.sin(k/6*TAU+Math.PI/6)*40);x.closePath();x.fillStyle="#111c2f";x.fill();x.lineWidth=6;x.strokeStyle=col;x.stroke();x.restore();drawFighter(x,h[1],X,Y,38,t,a>0&&a<1,{a,hurt:slam>0&&slam<.35,ko:over>0&&!b.won});if(slam>0)drawWear(x,X,Y,38,b.won?.5:.2,t,i*40+3);x.lineWidth=5;x.strokeStyle="#080d18";x.font="900 25px system-ui, sans-serif";x.strokeText(h[1].replace(/ \(.*/,""),X,Y+64,170);text(h[1].replace(/ \(.*/,""),X,Y+64,25,col,170);
+x.save();x.translate(X,Y);x.shadowColor=col;x.shadowBlur=a>0&&a<1?34:14;x.beginPath();for(let k=0;k<6;k++)x.lineTo(Math.cos(k/6*TAU+Math.PI/6)*40,Math.sin(k/6*TAU+Math.PI/6)*40);x.closePath();x.fillStyle="#111c2f";x.fill();x.lineWidth=6;x.strokeStyle=col;x.stroke();x.restore();if(a>0&&a<.95)x.globalAlpha=hereAt(moveSpec(h[1]),a<.45?a/.45*.42:.42+(a-.45)*1.2);drawFighter(x,h[1],X,Y,38,t,a>0&&a<1,{a,hurt:slam>0&&slam<.35,ko:over>0&&!b.won});x.globalAlpha=1;if(slam>0)drawWear(x,X,Y,38,b.won?.5:.2,t,i*40+3);x.lineWidth=5;x.strokeStyle="#080d18";x.font="900 25px system-ui, sans-serif";x.strokeText(h[1].replace(/ \(.*/,""),X,Y+64,170);text(h[1].replace(/ \(.*/,""),X,Y+64,25,col,170);
 let f=hitAge[i];if(f>0&&f<.8){x.globalAlpha=1-f/.8;x.lineWidth=9;x.strokeStyle="#080d18";x.font=`900 ${h[4]>=85?36:44}px system-ui, sans-serif`;x.strokeText((b.fits?.[i]>0?"WEAK SPOT +":h[4]>=85?"BIG HIT +":"+")+(h[4]+(b.fits?.[i]||0)),ex-10,ey-88-f*30,250);text((b.fits?.[i]>0?"WEAK SPOT +":h[4]>=85?"BIG HIT +":"+")+(h[4]+(b.fits?.[i]||0)),ex-10,ey-88-f*30,h[4]>=85?36:44,h[4]>=85?"#ffd36b":"#fff",250);x.globalAlpha=1}});
 // strength meter: fills towards the threat line
 let sum=0;b.team.forEach((h,i)=>sum+=(h[4]+(b.fits?.[i]||0))*clamp01(hitAge[i]/.35));sum+=b.bonus*clamp01((t-T_CHEM-.2)/.5)+b.luck*clamp01((t-T_LUCK-.2)/.4);let shown=Math.round(sum),top=Math.max(b.total,b.threat)*1.12,mw=W-60;x.fillStyle="#ffffff1c";x.fillRect(30,392,mw,20);x.fillStyle=shown>=b.threat?"#43d98a":"#ffd36b";x.fillRect(30,392,mw*clamp01(sum/top),20);x.fillStyle="#ff5570";x.fillRect(30+mw*b.threat/top-3,384,6,36);x.textAlign="left";text("SQUAD "+shown,30,447,25,"#fff");x.textAlign="right";text(foe.name.toUpperCase()+" "+b.threat,W-30,447,25,"#ff8a9c");x.textAlign="center";
@@ -20748,7 +20770,7 @@ e.hits.forEach((h,i)=>{let s=t-.42-(e.kind==="team"?0:i*hitGap(e));if(s>0&&s<.75
 v.squad.forEach((n,i)=>{if(!n)return;let h=hero(n),conf=styled(n,amb),[X,Y]=spot[i],hp=v.hps[i]||0,acting=e?.type==="hero"&&e.who.includes(n);if(acting){let a=still?t/.95:pace(h[2],t/.95),near=upClose(n,e.kind==="special"),q=attackPose(near?CONTACT.includes(conf.family)?conf.family:"melee":CONTACT.includes(conf.family)?"ranged":conf.family,a>1?1:a,1,near?BX-X-110:0);X+=q.x+(near?0:Math.sin(clamp01(a)*Math.PI)*22);Y+=q.y+(near?(BY-Y)*Math.sin(clamp01(a)*Math.PI):0)}
 let hit=e?.type==="boss"&&e.hits.find(k=>k.n===n),s=t-.45;if(hit&&s>0){if(s<.35)X-=(1-s/.35)*24;if(s<.8)lines.push(["−"+hit.dmg,spot[i][0],spot[i][1]-42-s*24,30,"#ff8a9c",1-s/.8]);if(hit.down&&s<1)lines.push(["DOWN!",spot[i][0],spot[i][1]+8,22,"#fff",1])}
 if(acting&&!still){let a=t/.95,b0=Math.sin(clamp01(a)*Math.PI);if(h[2]==="Agility"&&a<.45){Y-=26*b0;x.save();x.strokeStyle=conf.color;x.lineCap="round";for(let k=0;k<4;k++){x.globalAlpha=.55*b0;x.lineWidth=4-k*.6;x.beginPath();x.moveTo(X-44-k*5,Y-18+k*13);x.lineTo(X-44-k*5-60*b0,Y-14+k*13);x.stroke()}x.restore()}if(h[2]==="Mystic")Y-=16*b0;if((h[2]==="Tech"||h[2]==="Precision")&&a>.42)X-=16*Math.exp(-7*(a-.42))}
-x.save();x.globalAlpha=hp>0?1:.3;x.translate(X,Y);x.shadowColor=conf.color;x.shadowBlur=acting?34:12;x.beginPath();for(let k=0;k<6;k++)x.lineTo(Math.cos(k/6*TAU+Math.PI/6)*36,Math.sin(k/6*TAU+Math.PI/6)*36);x.closePath();x.fillStyle="#111c2f";x.fill();x.lineWidth=5;x.strokeStyle=typeof runPick==="number"&&runPick===i?"#ffd36b":conf.color;x.stroke();x.shadowBlur=0;let rk=rankOf(n);if(rk){x.lineWidth=3;x.strokeStyle=rk[2];x.beginPath();for(let k=0;k<6;k++)x.lineTo(Math.cos(k/6*TAU+Math.PI/6)*43,Math.sin(k/6*TAU+Math.PI/6)*43);x.closePath();x.stroke()}drawFighter(x,n,0,0,34,amb,acting,{a:acting?still?t/.95:pace(h[2],t/.95):0,hurt:!!hit&&s>0&&s<.35,ko:hp<=0,hp});x.restore();if(hp>0)drawWear(x,X,Y,34,hp,amb,i*40+3);x.fillStyle="#080d18";x.fillRect(X-33,Y+40,66,9);x.fillStyle=hp>.5?"#43d98a":hp>.22?"#ffd36b":"#ff5570";x.fillRect(X-32,Y+41,64*hp,7);
+x.save();x.globalAlpha=hp>0?1:.3;x.translate(X,Y);x.shadowColor=conf.color;x.shadowBlur=acting?34:12;x.beginPath();for(let k=0;k<6;k++)x.lineTo(Math.cos(k/6*TAU+Math.PI/6)*36,Math.sin(k/6*TAU+Math.PI/6)*36);x.closePath();x.fillStyle="#111c2f";x.fill();x.lineWidth=5;x.strokeStyle=typeof runPick==="number"&&runPick===i?"#ffd36b":conf.color;x.stroke();x.shadowBlur=0;let rk=rankOf(n);if(rk){x.lineWidth=3;x.strokeStyle=rk[2];x.beginPath();for(let k=0;k<6;k++)x.lineTo(Math.cos(k/6*TAU+Math.PI/6)*43,Math.sin(k/6*TAU+Math.PI/6)*43);x.closePath();x.stroke()}x.globalAlpha*=acting&&!still?hereAt(moveSpec(n,e.kind==="special"),t):1;drawFighter(x,n,0,0,34,amb,acting,{a:acting?still?t/.95:pace(h[2],t/.95):0,hurt:!!hit&&s>0&&s<.35,ko:hp<=0,hp});x.restore();if(hp>0)drawWear(x,X,Y,34,hp,amb,i*40+3);x.fillStyle="#080d18";x.fillRect(X-33,Y+40,66,9);x.fillStyle=hp>.5?"#43d98a":hp>.22?"#ffd36b":"#ff5570";x.fillRect(X-32,Y+41,64*hp,7);
 if(e?.type==="heal"&&e.who.includes(n)){lines.push(["+HEALTH",X,Y-44-t*30,24,"#6dffb0",1-t/.6])}});
 lines.forEach(([s,X,Y,size,color,a])=>{x.globalAlpha=clamp01(a*1.6);text(s,X,Y,size,color);x.globalAlpha=1});
 drawMoves(x,v,e,t,amb,b,bossX,bossY,spot);drawSignature(x,v,e,t,amb,b,bossX,bossY,spot);if(e?.type==="phase")drawChange(x,e,t,b,W,H,text);if(e?.type==="win")drawVictory(x,v,W,H,t,amb);
@@ -20759,7 +20781,7 @@ document.querySelectorAll(".modeStart").forEach(b=>b.onclick=()=>{fromHub=["toda
 // ---- Character profiles, opened from the roster ----
 let bioList=[],bioNow="",bioFrame=0,bioFx="",bioHit=-9,bioT=0;
 function drawBio(){let c=$("bioArt"),w=c.clientWidth,d=Math.min(2,devicePixelRatio||1);if(!w)return;if(c.width!==Math.round(w*d)){c.width=Math.round(w*d);c.height=Math.round(w*d*5/8)}let x=c.getContext("2d"),k=c.width/640,h=hero(bioNow),conf=styled(bioNow,bioT),a=(bioT-bioHit)/1.1,on=a>0&&a<1;x.setTransform(k,0,0,k,0,0);drawBackdrop(x,ARENAS[heroes.indexOf(h)%ARENAS.length],640,400,bioT+4);let g=x.createRadialGradient(on?190:320,200,10,on?190:320,200,210);g.addColorStop(0,"#e8f0ff66");g.addColorStop(1,"#e8f0ff00");x.fillStyle=g;x.fillRect(0,0,640,400);
-let slide=on?Math.sin(clamp01(a*4)*Math.PI/2)*(a>.8?(1-a)*5:1):0;if(on){x.save();drawMove(x,moveSpec(bioNow,!!bioFx),bioNow,conf.color,320-130*slide,200,500,200,a*1.08,bioT,!!bioFx,.9);x.restore();if(KEEP_FX.includes(bioFx))drawSpecial(x,bioFx,conf.color,320-130*slide,200,525,200,a*1.1,bioT,[[320-130*slide,200]])}drawFighter(x,bioNow,320-130*slide,190,112,bioT,on,{a:on?a:0})}
+let slide=on?Math.sin(clamp01(a*4)*Math.PI/2)*(a>.8?(1-a)*5:1):0;if(on){x.save();drawMove(x,moveSpec(bioNow,!!bioFx),bioNow,conf.color,320-130*slide,200,500,200,a*1.08,bioT,!!bioFx,.9);x.restore();if(KEEP_FX.includes(bioFx))drawSpecial(x,bioFx,conf.color,320-130*slide,200,525,200,a*1.1,bioT,[[320-130*slide,200]])}if(on)x.globalAlpha=hereAt(moveSpec(bioNow,!!bioFx),a*1.08);drawFighter(x,bioNow,320-130*slide,190,112,bioT,on,{a:on?a:0});x.globalAlpha=1}
 function openBio(name){let h=hero(name);if(!h)return;bioNow=name;bioHit=-9;let el=$("bio"),c=getAnim(name),card=cardOf(name),m=save.mastery[name]||0,rank=rankOf(name),next=RANKS.slice().reverse().find(x=>x[0]>m),teams=Object.keys(alliances).filter(k=>alliances[k].includes(name)),foes=rivalries.filter(p=>p.includes(name)).map(p=>p[0]===name?p[1]:p[0]),tier=tierOf(h),i=bioList.indexOf(name),chip=(n,foe)=>`<button type="button" data-bio="${n}"${foe?' class="foe"':""}>${foe?"⚔️ ":""}${n.replace(/ \(.*/,"")}</button>`;
 el.style.setProperty("--c",c.color);el.innerHTML=`<div class="bionav"><button class="iconbtn" id="bioPrev" aria-label="Previous character" ${i<1?"disabled":""}>‹</button><span class="chip">${VILLAINS.has(name)?"😈 VILLAIN":"🦸 HERO"}</span><button class="iconbtn" id="bioNext" aria-label="Next character" ${i<0||i===bioList.length-1?"disabled":""}>›</button><button class="iconbtn" id="bioClose" aria-label="Close profile">✕</button></div><canvas id="bioArt" role="img" aria-label="Picture of ${name}"></canvas><h2 id="bioName">${name}</h2><div class="role">${h[2].toUpperCase()} · <span style="color:${tier[2]}">${tier[1]}</span> · POWER ${h[4]}</div><div class="powerbar"><i style="width:${h[4]}%"></i></div><p>${h[3].replace(/\.$/,"")}.</p><button class="btn secondary" id="bioAttack" style="width:100%">💥 SEE THEIR ATTACK</button>
 <h3>SPECIAL ATTACK</h3><p><b>${specialOf(name).icon} ${specialOf(name).name}:</b> ${specialOf(name).text}.</p><button class="btn secondary" id="bioSpecial" style="width:100%">${specialOf(name).icon} SEE THEIR SPECIAL</button>${teams.map(t=>`<h3>TEAM: ${t.toUpperCase()} · ${setHave(t)}/${alliances[t].length} CARDS</h3><div class="biochips">${alliances[t].filter(n=>n!==name).slice(0,8).map(n=>chip(n)).join("")}${alliances[t].length>9?`<span class="muted" style="align-self:center;font-size:12px">+${alliances[t].length-9} more</span>`:""}</div>`).join("")}${foes.length?`<h3>RIVALS</h3><div class="biochips">${foes.map(n=>chip(n,true)).join("")}</div>`:""}
