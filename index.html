@@ -2533,7 +2533,7 @@ function drawAxe(x) {
 // ==== The rig: shared arms, legs, bodies, faces and attack moves for every character ====
 // RIG is set at the start of each character's drawing. Colours always come from the character.
 const EDGE_LINE = "rgba(255,255,255,0.45)";
-let RIG = null, FACE = "", BUILD = "fit";
+let RIG = null, FACE = "", BUILD = "fit", OWN_BROW = false;
 function darker(c, f = 0.76) { const m = /^#(..)(..)(..)$/.exec(c); return m ? "#" + m.slice(1).map(v => Math.round(parseInt(v, 16) * f).toString(16).padStart(2, "0")).join("") : c; }
 function blend(c, to, f) { const p = v => [1, 3, 5].map(i => parseInt(v.slice(i, i + 2), 16)), q = p(to); return "#" + p(c).map((v, i) => Math.round(v + (q[i] - v) * f).toString(16).padStart(2, "0")).join(""); }
 // Every flat colour becomes a soft fade from a lighter shade to a darker one
@@ -2550,13 +2550,14 @@ let REST = "smile";
 function buildOf(name, bulk) { const role = hero(name)?.[2]; return bulk >= 1.2 ? role === "Power" || bulk >= 1.35 ? "hulk" : "stocky" : ["Agility", "Stealth", "Senses", "Mystic"].includes(role) ? "slim" : role === "Power" ? "stocky" : "fit"; }
 const MOVE_OF = { gun: "shoot", guns: "shoot", sonic: "shoot", bow: "bow", spear: "thrust", glaive: "thrust", staff: "raise", rod: "raise", gauntlet: "raise", claws: "claw", gauntlets: "claw", arm: "claw", rings: "cast", repulsors: "blast", shield: "throw", crescent: "throw", boomerang: "throw", cards: "throw", flamers: "shoot", sidearm: "shoot", mandalas: "cast", tenrings: "blast", darkshield: "throw", ukshield: "throw", starshield: "throw", bands: "blast", sandfist: "claw" };
 const SWUNG = ["sword", "blade", "swords", "blades", "knives", "daggers", "sais", "axe", "hammer", "mjolnir", "mace", "crowbar", "batons", "billyclub", "chain", "lightdaggers", "ballchain", "stormbreaker", "shockbatons", "whips", "ringblades", "trident", "firesword", "soulsword", "psiblade", "necrosword", "katana", "bo", "bo2"], WORN = ["tenrings", "bands", "sandfist", "claws", "gauntlets", "arm", "rings", "repulsors"];
+const SEATED = new Set(["Professor X", "Peni Parker"]); // legs stay put
 function setRig(name, outfit, conf, swing, amb, pose) {
   const bulk = outfit.bulk || 1, gear = outfit.gear || [], g = gear.find(k => MOVE_OF[k] || SWUNG.includes(k)), hx = bulk >= 1.2 ? 17.5 : 14.5, a = pose.a > 0 && pose.a < 1 ? pose.a : 0;
   const mix = (p, q, u) => p + (q - p) * ease(clamp01(u));
   // rest -> wind up -> strike (lands at .45) -> back to rest
   const go = (rest, back, hit) => !a ? rest : a < 0.27 ? mix(rest, back, a / 0.27) : a < 0.45 ? mix(back, hit, (a - 0.27) / 0.18) : a < 0.62 ? hit : mix(hit, rest, (a - 0.62) / 0.38);
   const move = SWUNG.includes(g) ? "swing" : MOVE_OF[g] || (CONTACT.includes(conf.family) ? "punch" : "cast"), r = -0.08 - swing * 0.5, l = 0.08 - swing * 0.5;
-  RIG = { a, move, amb, mark: LIMB_MARKS[lookOf(name)], color: conf.color, hr: [hx, 5], hl: [-hx, 5], R: r, L: l, wr: 0, wl: 0, dx: 0, reach: 1, pull: 0, fire: a > 0.4 && a < 0.66 ? 1 - (a - 0.4) / 0.26 : 0 };
+  RIG = { a, move, amb, mark: LIMB_MARKS[lookOf(name)], color: conf.color, hr: [hx, 5], hl: [-hx, 5], R: r, L: l, wr: 0, wl: 0, dx: 0, reach: 1, pull: 0, legR: 0, legL: 0, lift: 0, fire: a > 0.4 && a < 0.66 ? 1 - (a - 0.4) / 0.26 : 0 };
   if (pose.hurt) { RIG.R = -0.9; RIG.L = 0.9; }
   if (pose.ko) { RIG.R = -0.35; RIG.L = 0.35; }
   if (a) {
@@ -2569,6 +2570,16 @@ function setRig(name, outfit, conf, swing, amb, pose) {
     if (move === "blast") { RIG.R = go(r, -0.7, -1.5); RIG.L = go(l, 0.7, 1.5); }
     if (move === "throw") { RIG.R = go(r, 0.8, -1.7); RIG.L = go(l, 0.8, 0.5); }
     if (move === "cast") { RIG.R = go(r, -0.6, -1.95); RIG.L = go(l, 0.6, 1.95); }
+  }
+  // Legs: negative swings a foot towards the opponent. lift raises the front knee.
+  if (!SEATED.has(name)) {
+    if (a) {
+      const heavy = bulk >= 1.2;
+      if (["swing", "thrust", "claw", "punch"].includes(move)) { RIG.legR = go(0, heavy ? -0.2 : 0.3, heavy ? -0.42 : -0.62); RIG.legL = go(0, 0.12, heavy ? 0.4 : 0.55); RIG.lift = go(0, heavy ? 9 : 3, 0); }
+      else if (move === "throw") { RIG.legR = go(0, 0.22, -0.55); RIG.legL = go(0, 0.3, 0.42); RIG.lift = go(0, 5, 0); }
+      else { const w = move === "blast" || move === "raise" ? 0.34 : 0.26; RIG.legR = go(0, -w * 0.6, -w); RIG.legL = go(0, w * 0.6, w * 1.3); }
+    } else if (pose.hurt) { RIG.legR = -0.5; RIG.legL = 0.14; RIG.lift = 4; }
+    else if (pose.ko) { RIG.legR = -0.3; RIG.legL = 0.3; }
   }
   if (WORN.includes(g)) { RIG.wr = RIG.R; RIG.wl = -RIG.L; }
   FACE = pose.ko ? "ko" : pose.hurt ? "hurt" : a > 0.12 && a < 0.8 ? "fierce" : !pose.still && amb > 1 && (amb * 0.8 + (name.charCodeAt(2) || 0) * 0.37) % 3.4 < 0.1 ? "blink" : "";
@@ -2685,13 +2696,15 @@ function rigArms(x, l, y, w, h, r) {
 function rigLegs(x, l, y, w, h, r, swing) {
   const c = x.fillStyle, W = w * (BUILD === "slim" ? 0.88 : BUILD === "stocky" ? 1.06 : 1);
   [[l + (w - W), Math.max(0, swing), -1], [r, Math.max(0, -swing), 1]].forEach(([a, up, m]) => {
-    const b = y - up * 28; x.fillStyle = tone(x, c, 4, 26); x.beginPath(); x.roundRect(a, b, W, h - 2, 1.5); x.fill(); limbLine(x, c);
+    const turn = m > 0 ? RIG.legR : RIG.legL, b = y - up * (turn ? 0 : 28) - (m > 0 ? RIG.lift : 0), hip = a + W / 2;
+    x.save(); x.translate(hip, y); x.rotate(turn); x.translate(-hip, -y); x.fillStyle = tone(x, c, 4, 26); x.beginPath(); x.roundRect(a, b, W, h - 2, 1.5); x.fill(); limbLine(x, c);
     x.fillStyle = darker(c, 0.68); x.beginPath(); x.roundRect(m < 0 ? a - 2.2 : a - 0.4, b + h - 6, W + 2.6, 6, [2.6, 2.6, 1.4, 1.4]); x.fill(); limbLine(x, c); limbMark(x, "legs", m, a, b + 2, W, h - 8);
     if (LIMB_TRIM) { // boot shaft, trim along the top and a sole
       const g = blend(c, "#000000", 0.45), e = b + h; x.fillStyle = g; x.beginPath(); x.moveTo(a - 0.8, e - 11); x.lineTo(a + W + 0.8, e - 11); x.lineTo(a + W + 0.3, e - 4.6); x.lineTo(a - 0.3, e - 4.6); x.closePath(); x.fill(); limbLine(x, c);
       x.fillStyle = gearTrim(c, g); x.fillRect(a - 0.6, e - 10.8, W + 1.2, 1.7);
       x.fillStyle = "rgba(0,0,0,0.45)"; x.fillRect((m < 0 ? a - 2.2 : a - 0.4) + 0.5, e - 1.5, W + 1.6, 1.2);
     }
+    x.restore();
   });
   x.fillStyle = c; x.strokeStyle = EDGE_LINE; x.lineWidth = 1;
 }
@@ -2710,8 +2723,8 @@ function rigEye(x, a, b, r, ry = r, turn = 0) {
   const pupil = r < 0.8, m = a < 0 ? -1 : 1;
   if (!FACE || FACE === "fierce" || r > 3.3 && !["ko", "hurt"].includes(FACE)) {
     x.beginPath(); x.ellipse(a, b, r, ry, turn, 0, TAU); x.fill();
-    if (!FACE && !pupil && r < 3.3 && ry === r && x.fillStyle === "#1a1a1a" && (REST === "scowl" || REST === "firm")) { x.save(); x.strokeStyle = x.fillStyle; x.lineWidth = 1.1; x.lineCap = "round"; x.beginPath(); x.moveTo(m * 1.4, b - ry - (REST === "scowl" ? 0.5 : 1.3)); x.lineTo(m * 5.6, b - ry - (REST === "scowl" ? 2.4 : 1.7)); x.stroke(); x.restore(); }
-    if (FACE === "fierce" && !pupil && r < 3.3) { x.save(); x.strokeStyle = x.fillStyle; x.lineWidth = 1.3; x.lineCap = "round"; x.beginPath(); x.moveTo(m * 1.5, b - ry - 0.7); x.lineTo(m * 6, b - ry - 2.9); x.stroke(); x.restore(); }
+    if (!OWN_BROW && !FACE && !pupil && r < 3.3 && ry === r && x.fillStyle === "#1a1a1a" && (REST === "scowl" || REST === "firm")) { x.save(); x.strokeStyle = x.fillStyle; x.lineWidth = 1.1; x.lineCap = "round"; x.beginPath(); x.moveTo(m * 1.4, b - ry - (REST === "scowl" ? 0.5 : 1.3)); x.lineTo(m * 5.6, b - ry - (REST === "scowl" ? 2.4 : 1.7)); x.stroke(); x.restore(); }
+    if (!OWN_BROW && FACE === "fierce" && !pupil && r < 3.3) { x.save(); x.strokeStyle = x.fillStyle; x.lineWidth = 1.3; x.lineCap = "round"; x.beginPath(); x.moveTo(m * 1.5, b - ry - 0.7); x.lineTo(m * 6, b - ry - 2.9); x.stroke(); x.restore(); }
     return;
   }
   if (pupil) return;
@@ -2955,6 +2968,321 @@ const addStyles = (d, raw) => {
     d.line2(DARK, 0.8, "M-8.8 -32.2L-9.4 -27.4M-11.6 -32.8L-13 -29.4M-13.6 -34.6L-15.4 -32.4"); d.line2("rgba(255,255,255,0.45)", 0.8, "M-7 -31.4Q-14 -31 -14.7 -39");
   };
 };
+// ---- Expressions ----
+// "Name": "brows, eyes, mouth, extras". Words with * are only for the MCU look. Masked characters are left out.
+// Brows: flat angry arch raised sad soft (+ thick or thin). Eyes: narrow wide lash tired. Mouth: smile grin smirk firm frown sneer pout.
+// Extras: lips old stubble freckles blush cheeks, scar left, scar right
+const FACES = {
+  "Captain America": "flat,firm",
+  "Thor": "flat thick,smirk",
+  "Hulk": "angry thick,sneer",
+  "Black Widow": "arch,lash,smirk,lips",
+  "Hawkeye": "flat,tired,smirk,*stubble",
+  "Scarlet Witch": "arch,lash,firm,lips",
+  "Captain Marvel": "arch,lash,smirk,lips",
+  "Falcon": "flat,grin",
+  "Vision": "flat thin,smile",
+  "Quicksilver": "raised,smirk",
+  "Winter Soldier": "angry,narrow,firm,*stubble",
+  "Doctor Strange": "raised,narrow,firm,cheeks",
+  "Loki": "arch,narrow,smirk,cheeks",
+  "Nick Fury": "angry thick,firm,*scar left,old",
+  "Wasp": "arch,lash,smile,lips",
+  "Wong": "flat thick,narrow,firm",
+  "Valkyrie": "raised,lash,smirk,lips",
+  "Heimdall": "flat,firm",
+  "Korg": "soft,smile",
+  "Sif": "angry,lash,firm,lips",
+  "Sharon Carter": "flat,lash,firm,lips",
+  "Ancient One": "soft thin,narrow,smile",
+  "Everett Ross": "raised,smile,old",
+  "Phil Coulson": "soft,smile,old",
+  "Maria Hill": "angry,lash,firm,lips",
+  "Odin": "angry thick,firm,old",
+  "Ms. Marvel (Kamala Khan)": "soft,wide,lash,grin,blush",
+  "She-Hulk": "raised,lash,smirk,lips",
+  "Kate Bishop": "raised,lash,grin,lips",
+  "Ironheart": "soft,lash,smile",
+  "Shang-Chi": "flat thick,smile",
+  "Yelena Belova": "flat,lash,smirk,lips",
+  "Red Guardian": "raised thick,grin,old",
+  "Ghost": "sad,tired,frown",
+  "U.S. Agent": "angry,narrow,frown",
+  "Sentry": "sad,wide,smile",
+  "Contessa Valentina": "raised,lash,smirk,lips",
+  "Star-Lord": "raised,grin",
+  "Gamora": "angry,lash,firm,lips",
+  "Nebula": "angry thin,narrow,frown",
+  "Groot": "soft,smile",
+  "Drax": "flat thick,firm",
+  "Mantis": "soft,wide,lash,smile,lips",
+  "Adam Warlock": "flat thick,wide,firm",
+  "Daredevil": "firm",
+  "Punisher": "angry thick,tired,frown",
+  "Echo": "flat,lash,firm,lips",
+  "Jessica Jones": "flat,lash,tired,frown,lips",
+  "Luke Cage": "flat thick,firm",
+  "Agatha Harkness": "arch,lash,grin,lips",
+  "Wonder Man": "raised,grin",
+  "Sersi": "soft,lash,smile,lips",
+  "Ikaris": "angry,firm",
+  "Thena": "arch thin,lash,firm,lips",
+  "Kingo": "arch thick,grin",
+  "Druig": "flat thick,narrow,smirk",
+  "Makkari": "raised,lash,grin,lips",
+  "Ajak": "soft,lash,smile,lips",
+  "Jean Grey": "soft,lash,firm,lips,*freckles",
+  "Wolverine": "angry thick,narrow,sneer,*cheeks",
+  "Professor X": "soft,smile,old",
+  "Beast": "angry thick,smirk",
+  "Gambit": "raised,narrow,smirk",
+  "Magneto": "angry thick,narrow,frown,old",
+  "Cyclops": "firm",
+  "Nightcrawler": "soft,grin",
+  "Mystique": "arch,smirk",
+  "Storm": "arch,firm,lips",
+  "Colossus": "flat thick,firm",
+  "Mister Fantastic": "raised,tired,smile",
+  "Invisible Woman": "soft,lash,smile,lips",
+  "Human Torch": "raised,grin",
+  "The Thing": "smile",
+  "Silver Surfer": "firm",
+  "Black Bolt": "flat thick,narrow,firm",
+  "Blade": "firm",
+  "Elektra": "arch,lash,narrow,smirk,lips",
+  "X-23": "angry,firm",
+  "Thanos": "angry thick,frown",
+  "Galactus": "frown",
+  "Kang the Conqueror": "angry,narrow,firm",
+  "Hela": "arch,lash,smirk",
+  "Killmonger": "raised,narrow,smirk",
+  "Baron Zemo": "firm",
+  "Kingpin": "angry thick,narrow,frown,cheeks",
+  "Sabretooth": "angry thick,narrow",
+  "Pyro": "raised,wide,grin",
+  "Juggernaut": "angry thick,sneer",
+  "Ego the Living Planet": "raised thick,smirk,*old",
+  "Red Hulk": "angry thick",
+  "Baron Mordo": "angry,firm",
+  "Vulture": "angry thick,frown,old",
+  "Green Goblin": "arch thick,wide",
+  "Doctor Octopus": "angry,frown,old",
+  "Sandman": "sad thick,firm",
+  "Electro": "raised,smirk",
+  "Mandarin": "flat,narrow,firm,old",
+  "The Leader": "angry,narrow,smirk",
+  "Ronan the Accuser": "firm",
+  "The Collector": "raised,smirk,lash,old",
+  "The Grandmaster": "raised,wide,grin,old",
+  "Gorr the God Butcher": "frown",
+  "High Evolutionary": "angry,wide,sneer",
+  "Cassandra Nova": "arch thin,narrow,smirk",
+  "Namor": "angry thick,firm",
+  "Scorpion": "angry thick,narrow,sneer,*scar right",
+  "Proxima Midnight": "angry,sneer",
+  "Ebony Maw": "firm",
+  "Klaw": "raised,wide,grin,*cheeks",
+  "Titania": "arch,lash,pout",
+  "Baron Strucker": "angry,narrow,frown,old",
+  "Malekith": "angry thin,frown",
+  "Executioner": "flat thick,firm",
+  "Wrecker": "angry thick,sneer",
+  "Phyla-Vell": "soft,wide,firm",
+  "Mar-Vell": "soft,lash,smile,lips,*old",
+  "Hercules": "raised thick,grin",
+  "Eros (Starfox)": "raised,grin",
+  "Uatu the Watcher": "firm",
+  "Clea": "arch,lash,smirk,lips",
+  "Elsa Bloodstone": "raised,lash,smirk",
+  "Mephisto": "arch thick,smirk",
+  "The Hood": "flat,tired,smirk",
+  "Skaar": "angry thick,firm",
+  "White Tiger": "soft,lash,firm,lips",
+  "Shuri": "soft,lash,smirk,lips",
+  "Whiplash": "angry thick,narrow,smirk,*scar right",
+  "Shocker": "raised,sneer",
+  "Tinkerer": "raised,smile",
+  "Dum Dum Dugan": "raised thick,smirk",
+  "Okoye": "arch,lash,firm,lips",
+  "M'Baku": "raised thick,grin",
+  "Nakia": "soft,lash,smile,lips",
+  "Red Dagger": "raised thick,smile",
+  "Swordsman": "raised thick,grin,*old",
+  "Batroc the Leaper": "angry thick,smirk,*stubble",
+  "Bullseye": "angry,wide,smirk",
+  "Purple Man": "arch,narrow,smirk",
+  "Jigsaw": "angry thick,sneer",
+  "Iron Fist": "soft,firm",
+  "Misty Knight": "raised,lash,smirk,lips",
+  "Colleen Wing": "flat,lash,smile,lips",
+  "Typhoid Mary": "flat,lash,wide,smirk",
+  "Stick": "angry thick,frown,old",
+  "Quake": "angry,lash,smirk,lips",
+  "Mack (Alphonso Mackenzie)": "soft thick,smile",
+  "Mockingbird": "raised,lash,smirk,lips",
+  "Deathlok": "sad thick,firm",
+  "Absorbing Man": "angry thick,sneer",
+  "Mister Hyde": "raised thick,wide,grin",
+  "Cloak": "sad,wide,firm",
+  "Dagger": "soft,lash,smile,lips",
+  "Nico Minoru": "arch,lash,firm",
+  "Medusa": "arch,lash,firm,lips",
+  "Crystal": "soft,lash,smile,lips",
+  "Gorgon": "angry thick,firm",
+  "Karnak": "angry,narrow,firm",
+  "Toad": "smirk",
+  "Lady Deathstrike": "angry thin,lash,narrow,firm,lips",
+  "Psylocke": "arch,lash,firm,lips",
+  "Jane Foster": "arch,lash,smile,lips",
+  "Captain Carter": "arch,lash,smirk,lips",
+  "Photon": "arch,smile",
+  "America Chavez": "raised,lash,smirk,lips",
+  "Wiccan": "soft thick,firm",
+  "Speed": "raised,grin",
+  "Sylvie": "angry,lash,sneer,lips",
+  "He Who Remains": "raised,wide,grin",
+  "Franklin Richards": "soft,wide,grin,blush",
+  "Yondu": "angry thick,sneer",
+  "Attuma": "angry thick,frown",
+  "Namora": "arch,lash,firm,lips",
+  "Falcon (Joaquin Torres)": "grin",
+  "Cassie Lang": "soft,lash,smile,lips",
+  "Negasonic Teenage Warhead": "flat,lash,tired,frown",
+  "Gilgamesh": "soft thick,smile",
+  "Ayo": "angry thin,lash,firm,lips",
+  "Aneka": "raised thin,lash,smirk,lips",
+  "Classic Loki": "sad,tired,smirk,old",
+  "Kraglin": "raised,smile",
+  "Phastos": "sad thick,smile",
+  "Sprite": "raised,wide,smirk,*freckles",
+  "Talos": "smirk",
+  "G'iah": "flat,lash,firm",
+  "Volstagg": "raised thick,grin",
+  "Fandral": "raised,smirk",
+  "Hogun": "angry thick,narrow,firm",
+  "Frigga": "soft,lash,smile,lips",
+  "Rio Vidal": "arch",
+  "Justin Hammer": "raised,grin",
+  "Aldrich Killian": "arch,smirk",
+  "Arthur Harrow": "soft,narrow,smile,*old",
+  "Melina Vostokoff": "flat,lash,firm,lips",
+  "Xialing": "flat,lash,smirk",
+  "Tombstone": "angry thick",
+  "Boomerang": "smirk",
+  "Mole Man": "sad thick,frown",
+  "Molten Man": "angry",
+  "Hydro-Man": "angry,smirk",
+  "Paladin": "smirk",
+  "Jennifer Kale": "arch,lash,smirk,lips",
+  "Morgan le Fay": "arch,lash,smirk",
+  "Blizzard": "flat thick,tired,firm",
+  "Iceman": "smile",
+  "Apocalypse": "frown",
+  "Rhino": "angry thick,sneer",
+  "Morbius": "angry,tired,frown,cheeks",
+  "Hammerhead": "angry thick,sneer",
+  "Mister Sinister": "arch,smirk",
+  "Omega Red": "angry,sneer",
+  "Sebastian Shaw": "raised thick,smirk",
+  "Beyonder": "raised,smile",
+  "Dark Phoenix": "angry,lash,smirk,lips",
+  "Emma Frost": "arch,lash,smirk,lips",
+  "Cable": "angry thick,firm,old",
+  "Angel": "soft,smile",
+  "Havok": "angry,firm",
+  "Banshee": "raised thick,grin",
+  "Nova": "smile",
+  "Quasar": "soft,smile",
+  "Gladiator": "angry,firm",
+  "Blue Marvel": "flat thick,firm",
+  "Hyperion": "flat thick,firm",
+  "Angela": "angry,lash,firm,lips",
+  "Moondragon": "arch,lash,firm,lips",
+  "Genis-Vell": "raised,wide,grin",
+  "Ares": "angry thick,sneer",
+  "Jack of Hearts": "firm",
+  "The Living Tribunal": "firm",
+  "Terrax": "angry thick,frown",
+  "Super-Skrull": "smirk",
+  "Korvac": "firm",
+  "Knull": "smirk",
+  "Brother Voodoo": "firm",
+  "Magik": "arch,lash,smirk,lips",
+  "Moon Girl": "raised,wide,grin",
+  "Satana": "arch,lash,smirk,lips",
+  "Enchantress": "arch,lash,smirk,lips",
+  "Nightmare": "smirk",
+  "Talisman": "soft,lash,firm,lips",
+  "Tigra": "lash,smirk",
+  "Hellstrom": "angry thick,smirk",
+  "Amadeus Cho": "raised thick,grin",
+  "Strong Guy": "raised thick,grin",
+  "Rogue": "raised,lash,smirk,lips",
+  "Cannonball": "soft,grin",
+  "Sunspot": "smirk",
+  "Namorita": "soft,lash,smile,lips",
+  "Molecule Man": "sad,tired,frown",
+  "Squirrel Girl": "soft,wide,lash,grin,freckles",
+  "Spider-Woman (Jessica Drew)": "smirk,lips",
+  "Silk": "firm",
+  "Black Cat": "arch,lash,smirk,lips",
+  "Kitty Pryde": "soft,lash,smile,lips",
+  "Jubilee": "raised,lash,grin,lips",
+  "Domino": "raised,lash,smirk,lips",
+  "Longshot": "raised,grin",
+  "Dazzler": "arch,lash,grin,lips",
+  "Boom-Boom": "raised,lash,grin,lips",
+  "Multiple Man": "raised,smirk",
+  "M": "arch,lash,firm,lips",
+  "Armor": "soft,lash,firm,lips",
+  "Pixie": "soft,wide,lash,grin",
+  "Blink": "soft,lash,smile",
+  "Bishop": "angry thick,firm",
+  "Forge": "flat thick,firm",
+  "Peni Parker": "soft,wide,lash,smile",
+  "Machine Man": "smile",
+  "Kraven the Hunter": "angry thick,narrow,smirk",
+  "A.I.M. Scientist Supreme": "arch,lash,firm,lips",
+  "Silver Sable": "arch,lash,firm,lips",
+  "Rick Jones": "raised,grin",
+  "Daken": "angry,narrow,smirk",
+  "Viper": "arch,lash,narrow,smirk,lips",
+  "Polaris": "arch,lash,firm,lips",
+  "Sunfire": "firm",
+  "Avalanche": "angry,sneer",
+  "Living Lightning": "smile",
+  "Magma": "lash,firm",
+  "Firestar": "soft,lash,smile,lips",
+  "Surge": "raised,lash,smirk,lips",
+  "Rictor": "flat thick,firm",
+  "Dust": "lash,firm",
+  "Rockslide": "smile",
+  "Nature Girl": "soft,wide,lash,smile",
+  "Lava-Man": "firm",
+  "Oddball": "raised,grin",
+  "Silver Samurai": "angry,frown",
+  "Lady Bullseye": "arch,lash,smirk,lips",
+  "Maverick": "angry,firm",
+  "Reptil": "raised thick,grin",
+  "Deathbird": "angry,lash,sneer,lips",
+  "Songbird": "arch,lash,smile,lips",
+  "Aero": "soft,lash,firm,lips",
+  "White Fox": "arch,lash,smirk,lips",
+  "Blindspot": "firm",
+  "Frenzy": "angry,lash,sneer,lips",
+  "Tracker": "angry thick,firm",
+  "Ariel": "soft,lash,smile,lips",
+  "ForgetMeNot": "sad,wide,smile"
+};
+const FACE_READ = new Map();
+function faceOf(who, mcu) {
+  const id = who + mcu; if (FACE_READ.has(id)) return FACE_READ.get(id);
+  const raw = Object.hasOwn(FACES, who) ? FACES[who] : "", w = raw.split(",").filter(q => mcu || q[0] !== "*").join(" ").replace(/\*/g, "").split(" "), has = q => w.includes(q), pick = l => l.find(has) || "";
+  const f = raw && { brow: pick(["flat", "angry", "arch", "raised", "sad", "soft"]), weight: has("thick") ? 2.1 : has("thin") ? 0.9 : 1.4, mouth: pick(["smile", "grin", "smirk", "firm", "frown", "sneer", "pout"]), side: has("left") ? -1 : 1, has };
+  FACE_READ.set(id, f); return f;
+}
+const BROWS = { flat: [[1.6, -27.1], [3.6, -27.5], [6, -27.2]], angry: [[1.4, -26.3], [3.6, -27.4], [6.1, -28.3]], arch: [[1.7, -27], [4.2, -29], [6.4, -27.2]], sad: [[1.6, -28.4], [3.6, -28], [6, -26.8]], soft: [[1.7, -27.4], [3.8, -28.3], [6, -27.3]], high: [[1.6, -28.2], [4, -30], [6.3, -28.4]] };
+const MOUTHS = { smile: "M-2.3 -19.5Q0 -17.3 2.3 -19.5", smirk: "M-1.9 -18.7Q1 -17.9 2.9 -20", firm: "M-2.3 -18.8Q0 -18.6 2.3 -18.8", frown: "M-2.4 -18Q0 -20 2.4 -18", sneer: "M-2.7 -19.6Q-0.6 -19.5 0.4 -18.8T2.7 -18", pout: "M-1.7 -18.6Q-0.8 -19.6 0 -19Q0.8 -19.6 1.7 -18.6" };
 // ---- Character kit: each character is a short list of shapes ----
 const ART = {};
 const HAIR_LOOK = {};
@@ -3046,6 +3374,50 @@ function makeKit(x, name, swing) {
   d.hair = (c, k) => { if (top) { styled(c); return; } hair(recolor(c), k); if (edge && HAIR[k]) d.line(edge, 0.9, HAIR[k]); };
   d.longHair = (c, n) => { if (!top) longHair(recolor(c), n); };
   d.beard = (c, k) => beard(own && c === hairC ? own[0] : recolor(c), k);
+  // Expressions: replaces the plain dot eyes and mouth for everyone listed in FACES
+  const mood = faceOf(who, name !== who);
+  if (mood) {
+    const ink = "#1a1a1a", skin = HEX.test(look.head || "") ? look.head : "#f0cba4", dim = lightness(skin) < 125, crease = darker(skin, dim ? 0.6 : 0.72), calm = () => !["ko", "hurt"].includes(FACE), { eyes, mouth, line2, lenses } = d;
+    let browC = "", browDone = false, masked = false, noted = false;
+    const isBrow = (w, p) => zone === "head" && w >= 1.1 && mood.brow && /^M-[4-7](\.\d)? -2[5-9](\.\d)?L-(1\.\d|2) -2[4-7](\.\d)?$/.test(p);
+    d.line2 = (c, w, p) => { if (isBrow(w, p)) { browC = c; return; } line2(c, w, p); };
+    d.lenses = (...a) => { masked = true; lenses(...a); };
+    const extras = () => { if (noted) return; noted = true; late.push(() => {
+      const has = mood.has, two = (c, w, p) => both(() => line(c, w, p));
+      if (has("stubble")) shape("rgba(40,26,20,0.2)", "M-9.8 -21.6Q-9.6 -14.2 0 -14Q9.6 -14.2 9.8 -21.6Q7.6 -18.4 4.6 -20.4Q0 -22 -4.6 -20.4Q-7.6 -18.4 -9.8 -21.6Z");
+      if (has("old")) two(crease, 0.8, "M-3.9 -21.4Q-5 -20 -4.6 -18.2M-6.6 -23.4L-8 -24.2M-6.6 -22.6L-8 -22.4");
+      if (has("cheeks")) two(crease, 0.9, "M-7.8 -20.8Q-6 -19.6 -5.4 -17.4");
+      if (has("tired")) two(crease, 0.8, "M-4.9 -21.4Q-3.4 -20.6 -1.9 -21.4");
+      if (has("blush")) both(() => oval("rgba(235,100,90,0.32)", -6, -20.6, 1.9, 1.2));
+      if (has("freckles")) both(() => line(crease, 0.9, "M-6.6 -21.2h.01M-5 -20.6h.01M-5.8 -19.6h.01M-3.8 -21.2h.01"));
+      if (has("scar")) { const m = mood.side; line(dim ? blend(skin, "#ffffff", 0.35) : "#a8544a", 1, `M${m * 4.6} -29L${m * 3.9} -26.6M${m * 3.4} -21.6L${m * 2.8} -19.8`); }
+    }); };
+    const brows = () => { if (browDone || masked || maskC || !mood.brow) return; browDone = true; late.push(() => {
+      if (FACE === "ko") return;
+      const fur = styleOf(name)[2] || look.hair || look.longHair || look.beard, c = browC || (fur && HEX.test(fur) ? near(darker(fur, 0.62), skin) < 110 ? darker(fur, 0.35) : darker(fur, 0.62) : darker(skin, 0.42));
+      x.strokeStyle = near(c, skin) < 80 ? darker(skin, 0.35) : c; x.lineWidth = mood.weight; x.lineCap = x.lineJoin = "round";
+      [-1, 1].forEach(m => { const k = FACE === "fierce" ? "angry" : FACE === "hurt" ? "sad" : mood.brow === "raised" ? (m > 0 ? "high" : "flat") : mood.brow, [p, q, z] = BROWS[k]; x.beginPath(); x.moveTo(m * p[0], p[1]); x.quadraticCurveTo(m * q[0], q[1], m * z[0], z[1]); x.stroke(); });
+    }); };
+    const looks = () => late.push(() => {
+      OWN_BROW = !!mood.brow;
+      if (["ko", "hurt", "blink"].includes(FACE)) { x.fillStyle = dim ? "#f3e6da" : ink; rigEye(x, -3.3, -24, 1.6); rigEye(x, 3.3, -24, 1.6); }
+      else [-1, 1].forEach(m => {
+        const h = FACE === "fierce" ? 1.35 : mood.has("narrow") ? 1.2 : mood.has("wide") ? 2.15 : 1.75, a = m * 3.4;
+        oval("#ffffff", a, -24, 2.3, h); oval(ink, a - m * 0.25, -24, 1.35, Math.min(1.4, h)); oval("#ffffff", a - m * 0.25 - 0.45, -24.5, 0.42);
+        const lash = mood.has("lash"); x.strokeStyle = lash ? ink : crease; x.lineWidth = lash ? 1.1 : 0.9; x.lineCap = x.lineJoin = "round";
+        x.beginPath(); x.moveTo(a - m * 2.3, -24.1); x.quadraticCurveTo(a, -24.2 - h * 1.9, a + m * 2.3, -24.2); if (lash) x.lineTo(a + m * 3.3, -25.4); x.stroke();
+      });
+      OWN_BROW = false;
+    });
+    d.eyes = (c, z) => { extras(); if (c === ink) looks(); else late.push(() => { OWN_BROW = !!mood.brow; }); if (c !== ink) { eyes(c, z); late.push(() => { OWN_BROW = false; }); } if (name !== who || browC) brows(); };
+    d.mouth = c => { extras(); late.push(() => {
+      if (!calm() || FACE === "fierce" || !mood.mouth) { x.strokeStyle = c === "#ffffff" ? "#1a1a1a" : c; x.lineWidth = 1.2; rigMouth(x, who, -20.2, 2.2); return; }
+      const own = HEX.test(c) && c !== ink && c !== "#ffffff", dark = own ? c : darker(skin, dim ? 0.38 : 0.36);
+      if (mood.mouth === "grin") { shape("#ffffff", "M-3.1 -20H3.1Q2.6 -17 0 -17Q-2.6 -17 -3.1 -20Z"); line(mood.has("lips") ? (dim ? "#8e3a40" : "#b5434c") : dark, 1, "M-3.1 -20H3.1Q2.6 -17 0 -17Q-2.6 -17 -3.1 -20Z"); return; }
+      const lips = mood.has("lips"); line(lips ? (own ? c : dim ? "#a04a4c" : "#b5434c") : dark, lips ? 1.7 : 1.3, MOUTHS[mood.mouth]);
+    }); };
+    d.face = c => { extras(); looks(); brows(); d.mouth(c); };
+  }
   d.back = () => { const b = S.b; if (b) ({ drawWings, drawTail, drawTentacles, drawGlider, drawStingers, drawTanks, drawWebs, drawAura, drawSwirl, drawClock })[b[0]](x, ...b.slice(1)); };
   d.finish = () => { free(); x.save(); if (!d.own) onHead(); late.forEach(f => f()); if (d.over) d.over(); x.restore();
     if (d.fade) { const g = x.createLinearGradient(-1, 0, 17, 0); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0.78)"); x.save(); x.globalCompositeOperation = "destination-out"; x.fillStyle = g; x.fillRect(-1, -60, 60, 120); x.restore(); } };
@@ -7980,7 +8352,7 @@ ART["Thor~mcu"] = d => {
   d.line("#4b5563", 1, "M0 -12V4");
   d.belt("#4b5563", "#c3ccd6");
   d.arms("#3b414d");
-  d.head("#f0cba4");
+  d.head("#ecbd98");
   d.hair("#b98a3a", "buzz");
   d.beard("#a87a35");
   d.face("#1a1a1a");
@@ -8011,7 +8383,7 @@ ART["Black Widow~mcu"] = d => {
   d.shape("#c9252f", "M-2.4 2.6H2.4L.6 5L2.4 7.4H-2.4L-.6 5Z");
   d.arms("#23262e");
   d.pads("#3a404d");
-  d.head("#f0cba4");
+  d.head("#f6d8bc");
   d.hair("#c41e3a", "short");
   d.face("#1a1a1a");
 };
@@ -8085,7 +8457,7 @@ ART["Falcon~mcu"] = d => {
   d.oval("#c3ccd6", 0, -6, 2);
   d.belt("#2b2f38", "#a3242f");
   d.arms("#3a3f4a");
-  d.head("#6b4423");
+  d.head("#7a4b2b");
   d.hair("#1a1a1a", "buzz");
   d.beard("#1a1a1a", "goatee");
   d.line2("#1a1a1a", 1.3, "M-.4 -19Q-3 -19.8 -4.6 -16.8");
@@ -8220,7 +8592,7 @@ ART["Loki~mcu"] = d => {
   d.arms("#1c2420");
   d.pads("#c9a24a");
   d.collar("#2f6b45", true);
-  d.head("#f4dcc4");
+  d.head("#f8e0cb");
   d.hair("#1a1a1a", "short");
   d.face("#1a1a1a");
 };
@@ -8324,6 +8696,7 @@ ART["Sharon Carter~mcu"] = d => {
   d.suit("#23262e", "vest");
   d.line2("#6b7682", 0.9, "M-8 -8H-5M-8 -4H-5");
   d.line("#4b5563", 1, "M0 -13V7");
+  d.shape("#f1f3f5", "M-4 -13.4H4L0 -5Z");
   d.belt("#1a1a1a", "#6b7682");
   d.arms("#23262e");
   d.shape2("#23262e", "M-3 -14Q-9 -17 -12 -13L-9 -9L-3 -10Z");
@@ -8452,7 +8825,7 @@ ART["Kate Bishop~mcu"] = d => {
   d.belt("#1a1424", "#8f5fd0");
   d.arms("#5a2f8f");
   d.collar("#2b1f42");
-  d.head("#f0cba4");
+  d.head("#f4d2b2");
   d.hair("#3a2412", "short");
   d.face("#1a1a1a");
 };
@@ -8511,7 +8884,7 @@ ART["Red Guardian~mcu"] = d => {
   d.belt("#3a3f4a", "#c3ccd6");
   d.arms("#9a1f2a");
   d.pads("#c3ccd6");
-  d.head("#f0cba4");
+  d.head("#ecbd98");
   d.hair("#5a4030", "slick");
   d.shape("#5a4030", "M-10.4 -23Q-12 -11 -5 -8L0 -5L5 -8Q12 -11 10.4 -23Q8 -19 4.6 -18.6Q0 -21.4 -4.6 -18.6Q-8 -19 -10.4 -23Z");
   d.line2("#9a8a78", 1, "M-5 -15L-3.6 -10");
@@ -8542,7 +8915,7 @@ ART["U.S. Agent~mcu"] = d => {
   d.belt("#3b414d", "#c3ccd6");
   d.arms("#23262e");
   d.pads("#3b414d");
-  d.head("#f0cba4");
+  d.head("#ecbd98");
   d.beard("#a8582a");
   d.shape("#23304a", "M-11 -28Q-13 -37 -2 -37.6Q12 -37.6 13.6 -31Q13 -27.6 10 -28Q0 -31.6 -11 -28Z");
   d.oval("#c3ccd6", -6, -31.6, 1.4);
@@ -8672,7 +9045,7 @@ ART["Nick Fury~mcu"] = d => {
   d.line2("rgba(255, 255, 255, 0.25)", 0.9, "M-4 -12L-6 6");
   d.belt("#0f1115", "#868e96");
   d.arms("#1c1e25");
-  d.head("#6b4423");
+  d.head("#6e452a");
   d.beard("#1a1a1a", "goatee");
   d.collar("#16181d", true);
   d.line("#4a2c18", 0.9, "M2 -28L5 -20");
@@ -8716,7 +9089,7 @@ ART["Mantis~mcu"] = d => {
   d.line2("#8fae6a", 1, "M-4 -12L-3 6");
   d.belt("#1a1d1c", "#8fae6a");
   d.arms("#24362e");
-  d.head("#f0cba4");
+  d.head("#f3d3b0");
   d.hair("#1a1a1a", "short");
   d.line2("#8a7a58", 1.5, "M-3 -33Q-4 -41 -7 -44");
   d.oval2("#d8ffb0", -7.2, -44.6, 2);
@@ -8768,7 +9141,7 @@ ART["Punisher~mcu"] = d => {
   d.line2("#14161a", 1.6, "M-7.4 -13V-10");
   d.belt("#14161a", "#5b6672");
   d.arms("#1c1e24");
-  d.head("#f0cba4");
+  d.head("#e0b48c");
   d.hair("#1a1a1a", "short");
   d.beard("#5a4638");
   d.line("#8a3a34", 0.9, "M4 -28L7 -25");
@@ -8814,7 +9187,7 @@ ART["Jessica Jones~mcu"] = d => {
   d.line2("#8d98a5", 0.9, "M-4 -12L-4 8");
   d.arms("#16181d");
   d.collar("#6d737d", true);
-  d.head("#f0cba4");
+  d.head("#f7dcc4");
   d.hair("#1a1a1a", "parted");
   d.face("#1a1a1a");
 };
@@ -8828,7 +9201,7 @@ ART["Luke Cage~mcu"] = d => {
   d.line2("#3f4550", 1, "M-4.4 -12L-4 8");
   d.arms("#2b2f38");
   d.collar("#2b2f38", true);
-  d.head("#6b4423");
+  d.head("#7d4f2e");
   d.beard("#1a1a1a", "goatee");
   d.line2("#1a1a1a", 1.2, "M-3 -17Q-5 -19 -4.4 -20.4");
   d.face("#ffffff");
@@ -8844,7 +9217,7 @@ ART["Agatha Harkness~mcu"] = d => {
   d.oval("#c9a0ff", 0, -7, 1.8);
   d.belt("#1f1830", "#b08cff");
   d.arms("#4a2a78");
-  d.head("#f0cba4");
+  d.head("#f5d6ba");
   d.hair("#1f1a1c", "short");
   d.line2("#6f3fb8", 1.3, "M-5 -26.8Q-3 -27.8 -1.6 -26.8");
   d.eyes("#7a3fd0");
@@ -8859,7 +9232,7 @@ ART["Wonder Man~mcu"] = d => {
   d.belt("#23262e", "#c9a24a");
   d.arms("#a81c28");
   d.pads("#7a1420");
-  d.head("#6b4423");
+  d.head("#5f3b22");
   d.hair("#1a1a1a", "short");
   d.beard("#1a1a1a", "goatee");
   d.mouth("#ffffff");
@@ -8876,7 +9249,7 @@ ART["Sersi~mcu"] = d => {
   d.belt("#14402c", "#d9b860");
   d.arms("#1f5a40");
   d.pads("#1f7a50");
-  d.head("#f0cba4");
+  d.head("#f0cfa8");
   d.hair("#1a1a1a", "middle");
   d.face("#1a1a1a");
 };
@@ -8919,7 +9292,7 @@ ART["Kingo~mcu"] = d => {
   d.belt("#2a1e50", "#e0b850");
   d.arms("#4f3a94");
   d.pads("#33245f");
-  d.head("#8d5a35");
+  d.head("#b07a4c");
   d.hair("#1a1a1a", "swept");
   d.face("#ffffff");
 };
@@ -8934,7 +9307,7 @@ ART["Druig~mcu"] = d => {
   d.arms("#3a141c");
   d.pads("#1f1216");
   d.collar("#1f1216", true);
-  d.head("#f0cba4");
+  d.head("#f5d8bc");
   d.hair("#3a261c", "buzz");
   d.eyes("#ffd43b", 1.6);
   d.mouth("#1a1a1a");
@@ -8948,7 +9321,7 @@ ART["Makkari~mcu"] = d => {
   d.belt("#5a1018", "#e0b850");
   d.arms("#a82430");
   d.pads("#6a141e");
-  d.head("#8d5a35");
+  d.head("#9a6540");
   d.hair("#1a1a1a", "buzz");
   d.face("#ffffff");
 };
@@ -9145,7 +9518,7 @@ ART["Storm~mcu"] = d => {
   d.belt("#e0b850", "#1c1e26");
   d.arms("#1c1e26");
   d.pads("#2b2f3a");
-  d.head("#6b4423");
+  d.head("#a56f45");
   d.hair("#f4f6fa", "middle");
   d.shape("#e0b850", "M-9.6 -30L0 -27L9.6 -30L9.4 -28.4L0 -25L-9.4 -28.4Z");
   d.eyes("#ffffff", 1.8);
@@ -9257,7 +9630,7 @@ ART["Black Bolt~mcu"] = d => {
   d.skirt("#1a1c22");
   d.torso("#1c1f27");
   d.suit("#2b303a", "sides");
-  d.line("#8d98a5", 1.4, "M0 -8L-5 -12M0 -8L5 -12M0 -8V2L-4 7M0 2L4 7");
+  d.line("#dfe6ee", 2, "M0 -8L-5 -12M0 -8L5 -12M0 -8V2L-4 7M0 2L4 7");
   d.belt("#101217", "#8d98a5");
   d.arms("#1c1f27");
   d.collar("#14161b", true);
@@ -9382,7 +9755,7 @@ ART["Kang the Conqueror~mcu"] = d => {
   d.arms("#2f5a48");
   d.pads("#4a3a80");
   d.collar("#4a3a80", true);
-  d.head("#6b4423");
+  d.head("#70462a");
   d.hair("#1a1a1a", "buzz");
   d.shape2("#4a3a80", "M-11.6 -30L-8.8 -31L-9 -15L-12 -17Z");
   d.line("#5fb8ff", 1.3, "M-8.6 -30Q0 -36 8.6 -30M-8.4 -17Q0 -10 8.4 -17");
@@ -9432,7 +9805,7 @@ ART["Hela~mcu"] = d => {
   d.suit("#0f1114", "sides");
   d.belt("#0f1114", "#2fa866");
   d.arms("#1a1d22");
-  d.head("#f0cba4");
+  d.head("#f8e4d4");
   d.hair("#101214", "slick");
   d.shape("#101214", "M-10.8 -21Q-12 -36 0 -36Q12 -36 10.8 -21L8 -28L0 -24L-8 -28Z");
   d.line2("#101214", 2.6, "M-5 -33Q-8 -40 -4 -46M-8 -31Q-15 -36 -13 -46M-9 -29Q-20 -31 -22 -42M-14 -37L-18 -44");
@@ -9449,9 +9822,9 @@ ART["Killmonger~mcu"] = d => {
   d.line2("#8d98a5", 1.6, "M-7 -13L-5 6");
   d.shape("#c3ccd6", "M-3 -8H3V-4H-3Z");
   d.belt("#14161a", "#c9a24a");
-  d.arms("#6b4423");
+  d.arms("#7c4e2e");
   d.line2("#3a2010", 1.4, "M-14 -4h.01M-14 -1h.01M-15.6 -2.6h.01");
-  d.head("#6b4423");
+  d.head("#7c4e2e");
   d.hair("#1a1410", "messy");
   d.beard("#1a1410", "goatee");
   d.face("#ffffff");
@@ -9480,7 +9853,7 @@ ART["Kingpin~mcu"] = d => {
   d.suit("#efebe3", "lapels");
   d.oval("#c41e2a", 7.6, -7, 1.7);
   d.arms("#efebe3");
-  d.head("#f0cba4");
+  d.head("#f2c9a8");
   d.line("#c99a78", 0.8, "M-4 -30Q0 -29 4 -30M-3 -32Q0 -31.2 3 -32");
   d.line2("#6b4a34", 1.6, "M-6 -27.4L-1.6 -26");
   d.line("#c99a78", 1, "M-5 -16.4Q0 -14.6 5 -16.4");
@@ -9601,7 +9974,7 @@ ART["Baron Mordo~mcu"] = d => {
   d.belt("#5a3a24", "#b08a4a");
   d.arms("#3a5a40");
   d.collar("#23382a", true);
-  d.head("#6b4423");
+  d.head("#5c3820");
   d.hair("#1a1a1a", "buzz");
   d.beard("#1a1a1a", "goatee");
   d.face("#ffffff");
@@ -9650,7 +10023,7 @@ ART["Doctor Octopus~mcu"] = d => {
   d.line("#4b5563", 1, "M-6 1V7M-2 1V7M2 1V7M6 1V7");
   d.arms("#4a4632");
   d.collar("#4a4632", true);
-  d.head("#f0cba4");
+  d.head("#dcae84");
   d.hair("#3a2a20", "bangs");
   d.face("#1a1a1a");
   d.glasses("#1a1a1a");
@@ -9681,7 +10054,7 @@ ART["Electro~mcu"] = d => {
   d.belt("#16181d", "#f0c020");
   d.arms("#2f343d");
   d.pads("#3f4550");
-  d.head("#6b4423");
+  d.head("#7a4a2c");
   d.hair("#1a1a1a", "fauxhawk");
   d.beard("#1a1a1a", "goatee");
   d.line2("#ffe066", 1.1, "M-9 -28L-6.6 -26.6L-8 -24L-5.8 -21");
@@ -9714,7 +10087,7 @@ ART["Mandarin~mcu"] = d => {
   d.belt("#14161e", "#c9a24a");
   d.arms("#23304a");
   d.collar("#1c2840", true);
-  d.head("#f0cba4");
+  d.head("#e6bd92");
   d.hair("#1a1a1a", "slick");
   d.line2("#1a1a1a", 0.9, "M-2.4 -21Q-1 -21.6 0 -21.4");
   d.face("#1a1a1a");
@@ -9802,7 +10175,7 @@ ART["The Grandmaster~mcu"] = d => {
   d.belt("#a83a24", "#ffe066");
   d.arms("#d9a030");
   d.collar("#c41e2a", true);
-  d.head("#f0cba4");
+  d.head("#ddaf86");
   d.hair("#d3d6dc", "swept");
   d.line2("#2b5ab8", 1.2, "M-6 -26.2H-1.6");
   d.shape("#2b62d0", "M-1.4 -17.6H1.4L1 -13.8H-1Z");
@@ -9859,18 +10232,18 @@ ART["Cassandra Nova~mcu"] = d => {
 };
 // Namor (MCU): winged ankles, gold and jade collar, bare chest, green shorts, black hair.
 ART["Namor~mcu"] = d => {
-  d.legs("#8d5a35");
-  d.torso("#8d5a35");
+  d.legs("#b57b4e");
+  d.torso("#b57b4e");
   d.suit("#5a3418", "muscles");
   d.shape("#1f6a50", "M-13 1Q0 4 13 1V9H-13Z");
   d.shape("#d9a63a", "M-13 -13H13Q11 -4 0 -3Q-11 -4 -13 -13Z");
   d.shape("#2fa080", "M-9 -13H9Q7 -7.4 0 -6.6Q-7 -7.4 -9 -13Z");
   d.line("#a07018", 0.9, "M-10 -8L-8 -5M-5 -6L-4 -3.6M10 -8L8 -5M5 -6L4 -3.6M0 -6V-3.4");
   d.belt("#d9a63a", "#2fa080");
-  d.arms("#8d5a35");
+  d.arms("#b57b4e");
   d.line2("#d9a63a", 2, "M-17.6 3.4H-11.4");
-  d.head("#8d5a35");
-  d.ears("#8d5a35");
+  d.head("#b57b4e");
+  d.ears("#b57b4e");
   d.hair("#1a1a1a", "swept");
   d.beard("#1a1a1a", "goatee");
   d.oval2("#2fa080", -10.6, -18.6, 1.4);
@@ -9887,7 +10260,7 @@ ART["Scorpion~mcu"] = d => {
   d.arms("#8a5f3a");
   d.pads("#a87848");
   d.collar("#5a3c24", true);
-  d.head("#f0cba4");
+  d.head("#d3a074");
   d.beard("#3a2a20", "goatee");
   d.shape("#c41e2a", "M4 -31L6 -27L5 -26.6Z");
   d.line2("#3a2a20", 1.5, "M-6 -27.4L-1.8 -26.2");
@@ -10005,6 +10378,7 @@ ART["Baron Strucker~mcu"] = d => {
   d.suit("#1c1f24", "vest");
   d.oval("#c41e2a", -7, -7, 1.6);
   d.line("#8d98a5", 1, "M0 -12V4");
+  d.shape("#8a1c24", "M-3 -13H3L1.4 5H-1.4Z");
   d.belt("#14161a", "#8d98a5");
   d.arms("#23272e");
   d.collar("#1c1f24", true);
@@ -10180,9 +10554,9 @@ ART["Mar-Vell~mcu"] = d => {
 };
 // Hercules (MCU): gold headband, bare chest with leather straps, gold and red kilt, beard.
 ART["Hercules~mcu"] = d => {
-  d.legs("#d4a574");
+  d.legs("#dcae84");
   d.shape("#b0342a", "M-13 2H13V9H-13Z");
-  d.torso("#d4a574");
+  d.torso("#dcae84");
   d.suit("#9a6a40", "muscles");
   d.line2("#5a3a24", 3, "M-10 -13L3 3");
   d.oval("#d9b050", 0, -3, 3);
@@ -10190,9 +10564,9 @@ ART["Hercules~mcu"] = d => {
   d.shape("#b0342a", "M-13 3H13V9H-13Z");
   d.line2("#d9b050", 1.6, "M-9 6V9M-4 6V9");
   d.belt("#d9b050", "#b0342a");
-  d.arms("#d4a574");
+  d.arms("#dcae84");
   d.line2("#d9b050", 2.2, "M-17.4 3H-11.6");
-  d.head("#d4a574");
+  d.head("#dcae84");
   d.hair("#4a3020", "curly");
   d.beard("#4a3020");
   d.helmet("#d9b050", "band");
@@ -10274,7 +10648,7 @@ ART["Mephisto~mcu"] = d => {
   d.belt("#1a1416", "#c9a24a");
   d.arms("#2a1c1e");
   d.collar("#2a1c1e", true);
-  d.head("#f0cba4");
+  d.head("#dcae86");
   d.hair("#1f1614", "slick");
   d.beard("#1f1614");
   d.line2("#1f1614", 1.6, "M-6.6 -28.6L-1.6 -26.4");
@@ -10407,7 +10781,7 @@ ART["Shuri~mcu"] = d => {
   d.arms("#1a1d23");
   d.pads("#2b2f38");
   d.collar("#1a1d23", true);
-  d.head("#8d5a35");
+  d.head("#6a4227");
   d.hair("#1a1a1a", "curly");
   d.line2("#e0b850", 0.9, "M-9 -20L-6.6 -18");
   d.face("#ffffff");
@@ -10474,7 +10848,7 @@ ART["Whiplash~mcu"] = d => {
   d.belt("#2b3038", "#8d98a5");
   d.arms("#4b5563");
   d.pads("#6b7480");
-  d.head("#d4a574");
+  d.head("#d9a27a");
   d.hair("#3a2a20", "slick");
   d.beard("#3a2a20", "goatee");
   d.beard("#3a2a20", "mustache");
@@ -10488,10 +10862,11 @@ ART["Shocker~mcu"] = d => {
   d.suit("#2f3f58", "vest");
   d.line2("#8d98a5", 0.9, "M-4.6 -12L-4 7");
   d.shape2("#2f3f58", "M-10 -4H-5V0H-10Z");
+  d.line("#e8b53a", 1.6, "M-8 -9L-4 -5L0 -9L4 -5L8 -9");
   d.belt("#23262e", "#8d98a5");
   d.arms("#c9952f");
   d.collar("#2f3f58", true);
-  d.head("#6b4423");
+  d.head("#5a3620");
   d.beard("#1a1a1a", "goatee");
   d.line2("#1a1a1a", 1.3, "M-5.4 -27L-1.8 -26.4");
   d.face("#ffffff");
@@ -10547,7 +10922,7 @@ ART["Okoye~mcu"] = d => {
   d.pads("#4a9ac0");
   d.shape("#e0b850", "M-6 -16H6L7.4 -9.6H-7.4Z");
   d.line("#8a6010", 0.8, "M-6.4 -14H6.4M-6.8 -12H6.8");
-  d.head("#6b4423");
+  d.head("#6b4226");
   d.line2("#2a160a", 1.2, "M-8 -29Q-5 -31 -6 -27M-4.6 -33Q-3 -30 -5.4 -29");
   d.oval2("#e0b850", -10, -19, 1.2);
   d.face("#ffffff");
@@ -10559,10 +10934,10 @@ ART["M'Baku~mcu"] = d => {
   d.suit("#7a8a9a", "plates");
   d.shape2("#a8b4c0", "M-3 -9L-8 -10L-7 -6Z");
   d.belt("#3a2a1c", "#8d98a5");
-  d.arms("#6b4423");
+  d.arms("#4e2f1c");
   d.shape2("#9a958c", "M-1 -10L-5 -15L-12 -16Q-20 -14 -21 -5L-18.6 -7L-17 -3L-15 -7L-12.6 -4L-10 -8L-7 -5Z");
   d.line2("#5f5b54", 1, "M-14 -13L-16 -8M-10 -13.6L-11 -8M-6 -13L-6 -8");
-  d.head("#6b4423");
+  d.head("#4e2f1c");
   d.hair("#1a1a1a", "buzz");
   d.beard("#1a1a1a");
   d.line2("#e9ecf1", 1.2, "M-5 -30.6L-2 -30");
@@ -10576,10 +10951,10 @@ ART["Nakia~mcu"] = d => {
   d.line2("#d9b050", 1.3, "M-10 -11L-4 -6L-6 0");
   d.line2("#7fd0a0", 0.9, "M-11 -7L-6 -5M-11 -4L-6 -2M-10 -1L-6 1");
   d.belt("#5a4420", "#d9b050");
-  d.arms("#8d5a35");
+  d.arms("#5a3822");
   d.pads("#3f8a60");
   d.shape("#d9b050", "M-5 -15H5L6 -11H-6Z");
-  d.head("#8d5a35");
+  d.head("#5a3822");
   d.hair("#1a1a1a", "afro");
   d.shape2("#2f6a48", "M-9.6 -28L0 -31L0 -29L-9.6 -26Z");
   d.face("#ffffff");
@@ -10639,14 +11014,14 @@ ART["Swordsman~mcu"] = d => {
 ART["Batroc the Leaper~mcu"] = d => {
   d.legs("#4a4438");
   d.shape2("#5f5848", "M-9 11H-3V15H-9Z");
-  d.torso("#6b2430");
-  d.suit("#8a7448", "plates");
-  d.suit("#6b2430", "sides");
-  d.line("#3a1218", 1.1, "M0 -12V4");
+  d.torso("#8a2a6a");
+  d.suit("#e0a52e", "plates");
+  d.suit("#8a2a6a", "sides");
+  d.line("#4a1238", 1.1, "M0 -12V4");
   d.belt("#23201c", "#8d98a5");
-  d.arms("#6b2430");
-  d.collar("#5a1c28", true);
-  d.head("#f0cba4");
+  d.arms("#8a2a6a");
+  d.collar("#5e1c4a", true);
+  d.head("#e2b48e");
   d.hair("#2a2220", "buzz");
   d.beard("#4a3a30", "goatee");
   d.line("#c98a6a", 1, "M5 -29L6.6 -26");
@@ -10661,6 +11036,8 @@ ART["Bullseye~mcu"] = d => {
   d.oval("#1c1f26", 0, -5, 3.4);
   d.oval("#c3ccd6", 0, -5, 2);
   d.oval("#1c1f26", 0, -5, 1);
+  d.line("#c3ccd6", 1.4, "M0 -11.6V-9.8M0 -0.2V1.6M-6.6 -5H-4.8M4.8 -5H6.6");
+  d.line2("#c3ccd6", 1.4, "M-13 -11L-9 -7V2");
   d.belt("#14161a", "#8d98a5");
   d.arms("#1c1f26");
   d.collar("#23272e", true);
@@ -10688,6 +11065,8 @@ ART["Jigsaw~mcu"] = d => {
   d.torso("#33373f");
   d.suit("#16181d", "vest");
   d.line2("#8d98a5", 1, "M-4.6 -12L-4 7");
+  d.line("#a8323a", 1.6, "M-8 -10L8 3M-6 2L6 -11");
+  d.line("#c3ccd6", 1, "M-5.6 -10.4L-7.4 -7.4M-1.6 -7L-3.4 -4M2.4 -3.6L0.6 -0.6M6 0L4.4 2.4");
   d.belt("#101216", "#8d98a5");
   d.arms("#16181d");
   d.collar("#16181d", true);
@@ -10721,7 +11100,7 @@ ART["Misty Knight~mcu"] = d => {
   d.oval("#e0b850", -8, -6, 1.7);
   d.belt("#16181d", "#e0b850");
   d.arms("#1c1e24", "#3a3f4a");
-  d.head("#6b4423");
+  d.head("#8a5834");
   d.hair("#1f1614", "afro");
   d.oval2("#e0b850", -10.4, -17.6, 1.3);
   d.face("#ffffff");
@@ -10746,6 +11125,7 @@ ART["Typhoid Mary~mcu"] = d => {
   d.suit("#2b2f36", "vest");
   d.line("#8d98a5", 1, "M0 -12V-2");
   d.line2("#4a5a48", 2.2, "M-8 -13L-5 6");
+  d.shape("#c9252f", "M0 -13H9V7H0Z");
   d.belt("#14161a", "#8d98a5");
   d.arms("#1c1e22");
   d.head("#f0cba4");
@@ -10775,12 +11155,13 @@ ART["Quake~mcu"] = d => {
   d.legs("#1a1c22");
   d.torso("#23262e");
   d.suit("#14161a", "sides");
-  d.line2("#9b6fd0", 1.2, "M-9 -12L-4 -5L-5 3");
+  d.line2("#9b6fd0", 2.2, "M-9 -12L-4 -5L-5 3");
   d.line("#4b5563", 1, "M0 -12V4");
   d.belt("#14161a", "#8d98a5");
   d.arms("#23262e");
   d.shape2("#3f4650", "M-18 0H-11V4H-18Z");
-  d.head("#f0cba4");
+  d.shape2("#9b6fd0", "M-18.4 -1H-10.8V1.4H-18.4Z");
+  d.head("#ecc49c");
   d.hair("#6b4028", "parted");
   d.face("#1a1a1a");
 };
@@ -10790,11 +11171,12 @@ ART["Mack (Alphonso Mackenzie)~mcu"] = d => {
   d.torso("#3a4a60");
   d.suit("#14161a", "vest");
   d.line2("#8d98a5", 1, "M-4.6 -12L-4 7");
+  d.shape("#c98a2e", "M-9 -3H9V-0.4H-9Z");
   d.belt("#101216", "#8d98a5");
   d.arms("#14161a");
   d.pads("#23262e");
   d.collar("#14161a", true);
-  d.head("#6b4423");
+  d.head("#6a4226");
   d.beard("#1a1a1a");
   d.line2("#1a1a1a", 1.4, "M-5.6 -27.2L-1.8 -26.6");
   d.face("#ffffff");
@@ -10802,10 +11184,10 @@ ART["Mack (Alphonso Mackenzie)~mcu"] = d => {
 // Mockingbird (MCU): blonde waves, fitted navy and gray tactical suit, twin batons.
 ART["Mockingbird~mcu"] = d => {
   d.legs("#1c1f28");
-  d.torso("#5a6a88");
+  d.torso("#e8ecf2");
   d.suit("#23304a", "sides");
   d.line("#23304a", 1.1, "M0 -12V4");
-  d.line2("#c3ccd6", 1, "M-7 -13L-5 -4");
+  d.line2("#23304a", 1.6, "M-7 -13L-5 -4");
   d.belt("#16181d", "#8d98a5");
   d.arms("#23304a");
   d.head("#f0cba4");
@@ -10818,12 +11200,12 @@ ART["Deathlok~mcu"] = d => {
   d.torso("#2f343d");
   d.suit("#4b5563", "plates");
   d.line2("#5b6672", 1, "M-10 -2L-5 0");
-  d.oval("#ff3b30", 5, -8, 1.3);
+  d.oval("#ff3b30", 0, -5, 2.8);
   d.belt("#14161a", "#8d98a5");
   d.arms("#2f343d", "#6b7480");
   d.pads("#4b5563");
   d.collar("#23262e", true);
-  d.head("#6b4423");
+  d.head("#6f4629");
   d.shape("#8d98a5", "M3 -33.4Q10 -31 9.8 -24L6 -25.6L4 -29Z");
   d.shape("#8d98a5", "M9.8 -22L6 -20L5 -15L8 -17.6Z");
   d.line("#4b5563", 0.9, "M5 -31L7 -26.6M7.4 -20L6.6 -17");
@@ -10834,11 +11216,11 @@ ART["Deathlok~mcu"] = d => {
 ART["Absorbing Man~mcu"] = d => {
   d.legs("#3a4458");
   d.torso("#1c1e24");
-  d.shape2("#f0cba4", "M-13 -13H-8L-10 -4L-13 -2Z");
+  d.shape2("#ecbd98", "M-13 -13H-8L-10 -4L-13 -2Z");
   d.line("#4b5563", 0.9, "M-5 -12Q0 -7 5 -12");
   d.belt("#23201c", "#8d98a5");
-  d.arms("#f0cba4", "#9aa5b1");
-  d.head("#f0cba4");
+  d.arms("#ecbd98", "#9aa5b1");
+  d.head("#ecbd98");
   d.beard("#8a6a50");
   d.line2("#6b4a34", 1.6, "M-6 -27.4L-1.6 -26");
   d.line("#c99a78", 0.8, "M-3 -31Q0 -30.2 3 -31");
@@ -10850,7 +11232,7 @@ ART["Mister Hyde~mcu"] = d => {
   d.tux("#5a5e68", "#e9e6de", "#5a2430");
   d.suit("#5a5e68", "lapels");
   d.arms("#5a5e68");
-  d.head("#f0cba4");
+  d.head("#f5d6ba");
   d.hair("#3a2a22", "messy");
   d.beard("#a88a74");
   d.line2("#5a7a4a", 1, "M-8.8 -29L-6.4 -28L-7.6 -25.6M-9 -21L-6.6 -19");
@@ -10884,7 +11266,7 @@ ART["Cloak~mcu"] = d => {
   d.line2("#5a6a9a", 1, "M-4.6 -12L-4 7");
   d.belt("#101118", "#5a6a9a");
   d.arms("#1a1c25");
-  d.head("#6b4423");
+  d.head("#5a3721");
   d.hair("#1a1a1a", "buzz");
   d.helmet("#1a1c25", "hood");
   d.face("#ffffff");
@@ -10928,7 +11310,7 @@ ART["Medusa~mcu"] = d => {
   d.shape("#d9b050", "M-7 -13H7L4 -9.6Q0 -7.6 -4 -9.6Z");
   d.belt("#d9b050", "#3a2450");
   d.arms("#5a3a7a");
-  d.head("#f0cba4");
+  d.head("#f7dcc4");
   d.hair("#b8321c", "middle");
   d.face("#1a1a1a");
 };
@@ -10954,9 +11336,9 @@ ART["Gorgon~mcu"] = d => {
   d.suit("#6b1c20", "plates");
   d.line("#8d98a5", 1.1, "M0 -12V4");
   d.belt("#14151a", "#8d98a5");
-  d.arms("#6b4423");
+  d.arms("#4f301d");
   d.line2("#23242a", 3, "M-18.6 2.4H-10.4");
-  d.head("#6b4423");
+  d.head("#4f301d");
   d.hair("#1a1a1a", "buzz");
   d.beard("#1a1a1a");
   d.line2("#1a1a1a", 1.7, "M-6.4 -27.8L-1.6 -26");
@@ -11025,6 +11407,7 @@ ART["Lady Deathstrike~mcu"] = d => {
   d.torso("#3a3c44");
   d.suit("#4a4d56", "vest");
   d.line2("#8d98a5", 0.9, "M-10 -9L-5 -7M-10 -5L-5 -3M-4.4 -12L-4 7");
+  d.line2("#c9252f", 2, "M-9 -13L-3 -3L-6 7");
   d.belt("#23242a", "#8d98a5");
   d.arms("#4a4d56");
   d.collar("#4a4d56", true);
@@ -11094,7 +11477,7 @@ ART["Photon~mcu"] = d => {
   d.star("#ffffff", 0, -9.4, 2.4);
   d.belt("#1c1f28", "#8fd4ff");
   d.arms("#f0f2f6");
-  d.head("#8d5a35");
+  d.head("#80502f");
   d.hair("#1f1814", "afro");
   d.line2("#8fd4ff", 0.8, "M-8 -20L-6 -18");
   d.eyes("#d8f4ff", 1.7);
@@ -11127,7 +11510,7 @@ ART["Wiccan~mcu"] = d => {
   d.belt("#14161f", "#7aa8ff");
   d.arms("#23306a");
   d.collar("#1c2448", true);
-  d.head("#f0cba4");
+  d.head("#f7dcc4");
   d.hair("#1a1a1f", "messy");
   d.shape("#23285a", "M-10.4 -28.6L-13 -36L-7.6 -33L-4 -38L0 -33.4L4 -38L7.6 -33L13 -36L10.4 -28.6Q5 -31.4 0 -27.4Q-5 -31.4 -10.4 -28.6Z");
   d.line("#7aa8ff", 0.8, "M-9.6 -30Q-5 -32.6 0 -29Q5 -32.6 9.6 -30");
@@ -11181,7 +11564,7 @@ ART["He Who Remains~mcu"] = d => {
   d.oval("#ffe98a", 0, -5.6, 1.1);
   d.arms("#5a3490");
   d.shape2("#5a3490", "M0 -7L-4 -14L-12 -13.6L-10 -8L-5 -5Z");
-  d.head("#6b4423");
+  d.head("#70462a");
   d.hair("#1f1614", "messy");
   d.beard("#1f1614", "goatee");
   d.face("#ffffff");
@@ -11301,7 +11684,7 @@ ART["Negasonic Teenage Warhead~mcu"] = d => {
   d.belt("#16151a", "#c3ccd6");
   d.arms("#16151a");
   d.collar("#16151a", true);
-  d.head("#f0cba4");
+  d.head("#f8e0cb");
   d.hair("#1a181c", "pixie");
   d.line2("#1a181c", 1.2, "M-5.6 -27L-1.8 -27");
   d.eyes("#1a1a1a");
@@ -11317,7 +11700,7 @@ ART["Gilgamesh~mcu"] = d => {
   d.belt("#6b6240", "#e0b850");
   d.arms("#c9bf94");
   d.pads("#a89c6c");
-  d.head("#f0cba4");
+  d.head("#e0b186");
   d.hair("#1a1a1a", "short");
   d.beard("#8a705a", "goatee");
   d.face("#1a1a1a");
@@ -11331,11 +11714,11 @@ ART["Ayo~mcu"] = d => {
   d.line("#d9a63a", 1, "M0 -8V4");
   d.shape("#d9a63a", "M-3 -9L0 -12L3 -9L0 -5Z");
   d.belt("#5a3a20", "#d9a63a");
-  d.arms("#6b4423");
+  d.arms("#5c3820");
   d.pads("#9aa5b1");
   d.shape("#c3ccd6", "M-6 -16H6L7.4 -9.6H-7.4Z");
   d.line("#5b6672", 0.8, "M-6.4 -14H6.4M-6.8 -12H6.8");
-  d.head("#6b4423");
+  d.head("#5c3820");
   d.line2("#2a160a", 1.1, "M-9 -28Q-6 -30 -7.6 -25M-6 -32Q-4 -30 -6 -28");
   d.oval2("#c3ccd6", -10, -19, 1.1);
   d.face("#ffffff");
@@ -11352,7 +11735,7 @@ ART["Aneka~mcu"] = d => {
   d.pads("#4a90cc");
   d.shape("#c3ccd6", "M-6 -16H6L7.4 -9.6H-7.4Z");
   d.line("#5b6672", 0.8, "M-6.4 -14H6.4M-6.8 -12H6.8");
-  d.head("#8d5a35");
+  d.head("#5a3721");
   d.line2("#3a2010", 1.1, "M-9 -28L-6 -30M-8.6 -25L-6 -27M-5 -32.6L-4 -30");
   d.face("#ffffff");
 };
@@ -11401,7 +11784,7 @@ ART["Kraglin~mcu"] = d => {
   d.belt("#23262e", "#c9a24a");
   d.arms("#9a2028");
   d.collar("#9a2028", true);
-  d.head("#f0cba4");
+  d.head("#ecc0a0");
   d.shape("#6b4a30", "M-8.6 -30Q-6 -35 -2 -35.4H2Q6 -35 8.6 -30Q0 -33.6 -8.6 -30Z");
   d.shape("#d8262a", "M-1.6 -30L-3 -43Q0 -47 3.4 -45L2.4 -30Z");
   d.line("#ff8a7a", 0.9, "M0 -32V-43");
@@ -11420,7 +11803,7 @@ ART["Phastos~mcu"] = d => {
   d.belt("#1c2648", "#e0b850");
   d.arms("#2f4080");
   d.pads("#4a3a88");
-  d.head("#6b4423");
+  d.head("#5f3a22");
   d.hair("#1a1a1a", "buzz");
   d.beard("#1a1a1a");
   d.face("#ffffff");
@@ -11484,7 +11867,7 @@ ART["Volstagg~mcu"] = d => {
   d.belt("#3a2618", "#c9a24a");
   d.arms("#5a4634");
   d.pads("#8a6a3a");
-  d.head("#f0cba4");
+  d.head("#ecb898");
   d.hair("#b8582a", "messy");
   d.beard("#b8582a");
   d.shape("#b8582a", "M-9 -16Q-8 -4 0 -1.4Q8 -4 9 -16Q0 -11 -9 -16Z");
@@ -11610,7 +11993,7 @@ ART["Melina Vostokoff~mcu"] = d => {
   d.legs("#1c1e24");
   d.torso("#2b2e36");
   d.suit("#1c1e24", "plates");
-  d.line2("#b0242c", 1.3, "M-10 -11L-4 -5L-6 2");
+  d.line2("#d42a34", 2.4, "M-10 -11L-4 -5L-6 2");
   d.line2("#8d98a5", 1.4, "M-7 -13L-5 -6");
   d.oval("#b0242c", 0, 0, 1.6);
   d.belt("#14161a", "#b0242c");
@@ -11632,7 +12015,7 @@ ART["Xialing~mcu"] = d => {
   d.arms("#1f4a3c");
   d.pads("#2f7a5e");
   d.collar("#1f4a3c", true);
-  d.head("#f0cba4");
+  d.head("#edc69c");
   d.hair("#14141a", "bangs");
   d.eyes("#1a1a1a");
   d.mouth("#b3202c");
@@ -11643,6 +12026,8 @@ ART["Tombstone~mcu"] = d => {
   d.torso("#2f3138");
   d.suit("#14151a", "vest");
   d.line2("#5b6672", 1, "M-4.6 -12L-4 7");
+  d.line("#d9b04a", 1.5, "M-5 -12Q0 -3 5 -12");
+  d.oval("#d9b04a", 0, -6.4, 1.7);
   d.belt("#101114", "#8d98a5");
   d.arms("#14151a");
   d.shape2("#14151a", "M0 -8L-6 -14L-14 -13L-9 -6Z");
@@ -11684,7 +12069,7 @@ ART["Mole Man~mcu"] = d => {
   d.arms("#6b5a3c");
   d.line2("#c9602a", 1.4, "M-17.6 -2H-11.4");
   d.collar("#5a4a34");
-  d.head("#f0cba4");
+  d.head("#e2b48e");
   d.shape("#3a2f26", "M-10.8 -25.4Q-12 -37 0 -37Q12 -37 10.8 -25.4Q0 -30 -10.8 -25.4Z");
   d.line("#1f1a16", 1.4, "M-10.8 -29.6Q0 -33 10.8 -29.6");
   d.oval2("#8d98a5", -3.9, -31, 3.4, 2.7);
@@ -11748,14 +12133,14 @@ ART["Paladin~mcu"] = d => {
   d.legs("#1c1a22");
   d.torso("#2b2833");
   d.suit("#3f3a4a", "plates");
-  d.line2("#8a4ac0", 1.2, "M-10 -11L-4 -6L-6 1");
+  d.line2("#a45ae6", 2.4, "M-10 -11L-4 -6L-6 1");
   d.belt("#16141c", "#8d98a5");
   d.arms("#2b2833");
-  d.pads("#4b4656");
+  d.pads("#6a3c96");
   d.collar("#1c1a22", true);
   d.head("#f0cba4");
   d.shape("#1c1a20", "M-10 -20Q-11.6 -35.4 0 -35.6Q11.6 -35.4 10 -20L6 -18.6L3 -20.8L0 -18L-3 -20.8L-6 -18.6Z");
-  d.line("#4b4656", 0.9, "M0 -35V-26");
+  d.line("#6a3c96", 0.9, "M0 -35V-26");
   d.line("rgba(255, 255, 255, 0.35)", 1.2, "M-7.6 -29.6Q-6 -33 -2.6 -33.6");
   d.beard("#5a4a40", "goatee");
   d.lenses("#ffd0d8", 2.2, 1, 0.25);
@@ -11772,7 +12157,7 @@ ART["Jennifer Kale~mcu"] = d => {
   d.oval("#e0d8ff", 0, -6.4, 1.7);
   d.belt("#2b1f36", "#c9a24a");
   d.arms("#5a3f78");
-  d.head("#6b4423");
+  d.head("#7d4f2e");
   d.oval2("#c9a24a", -10.2, -18.6, 1.4);
   d.line2("#1a1a1a", 1.1, "M-5.6 -27L-1.8 -27");
   d.face("#ffffff");
@@ -11783,13 +12168,13 @@ ART["Morgan le Fay~mcu"] = d => {
   d.legs("#14121a");
   d.skirt("#1c1624");
   d.torso("#1f1828");
-  d.shape("#f0cba4", "M-4 -13H4L0 -3Z");
+  d.shape("#f8e0cb", "M-4 -13H4L0 -3Z");
   d.line2("#8a5ac0", 1.1, "M-10 -11L-5 -4L-8 3");
   d.line("#c3ccd6", 1, "M-5 -13L0 -9L5 -13");
   d.oval("#c3ccd6", 0, -8.6, 1.2);
   d.shape("#c3ccd6", "M-4 3H4L2 5L0 9L-2 5Z");
   d.arms("#1f1828");
-  d.head("#f0cba4");
+  d.head("#f8e0cb");
   d.hair("#1f1614", "middle");
   d.line2("#1f1614", 1.2, "M-6 -27.4L-1.8 -26.6");
   d.eyes("#1a1a1a");
