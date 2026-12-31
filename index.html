@@ -2352,9 +2352,9 @@ const lightness = c => { const [r, g, b] = rgbOf(c); return 0.3 * r + 0.59 * g +
 function hairShade(c, skin, ...clothes) {
   const worn = clothes.some(q => alike(c, q));
   if (!worn && !alike(c, skin)) return [c, ""];
-  const L = lightness(c), [R, Gr, B] = rgbOf(c), [to, f] = R - B > 80 && Gr < 130 ? ["#ffa02e", 0.45] : L > 225 ? ["#7f92c4", 0.34] : L < 60 ? ["#7d8cb0", 0.42] : ["#ffffff", L > 180 ? 0.55 : 0.36];
+  const L = lightness(c), [R, Gr, B] = rgbOf(c), [to, f] = R - B > 80 && Gr < 130 ? ["#ffa02e", 0.45] : L > 225 ? ["#7f92c4", 0.34] : L < 60 ? ["#7d8cb0", 0.1] : ["#ffffff", L > 180 ? 0.55 : 0.36];
   const out = worn ? "#" + rgbOf(c).map((v, i) => Math.round(v + (rgbOf(to)[i] - v) * f).toString(16).padStart(2, "0")).join("") : c;
-  return [out, L < 60 ? "rgba(255,255,255,0.5)" : "rgba(58,36,30,0.6)"];
+  return [out, L < 60 ? "rgba(255,255,255,0.26)" : "rgba(58,36,30,0.6)"];
 }
 // ==== Hairstyles. "Name": "top length color", e.g. "Name": "parted wavy brown". Length and color can be left out.
 // Add a second color with -streak, -temples, -tips or -half, e.g. "messy long brown white-streak". ====
@@ -2376,7 +2376,7 @@ const HAIR_STYLE = {
   "Quake": "pixie brown",
   "Ms. Marvel (Kamala Khan)": "parted wavy brown",
   "Squirrel Girl": "bangs bob auburn",
-  "Gamora": "middle long black pink-tips",
+  "Gamora": "volume wavy black",
   "Mantis": "bangs bob black",
   "Valkyrie": "middle braids blonde",
   "Spider-Woman (Jessica Drew)": "parted long black",
@@ -2479,7 +2479,7 @@ const HAIR_STYLE = {
   "Cable": "buzz white",
   "Mister Fantastic": "parted brown gray-temples",
   "Invisible Woman": "swept shoulder blonde",
-  "Jessica Jones": "parted shoulder black",
+  "Jessica Jones": "parted wavy brown",
   "Wasp": "pixie brown",
   "Angel": "swept blonde",
   "Havok": "messy blonde",
@@ -2536,7 +2536,7 @@ const HAIR_STYLE = {
   "Quicksilver~mcu": "messy white",
   "Winter Soldier~mcu": "messy shoulder brown",
   "Doctor Strange~mcu": "swept black gray-temples",
-  "Loki~mcu": "slick shoulder black",
+  "Loki~mcu": "slick long black",
   "Wasp~mcu": "parted bob brown",
   "Wong~mcu": "buzz black",
   "Valkyrie~mcu": "cornrows braids black",
@@ -2555,7 +2555,7 @@ const HAIR_STYLE = {
   "Sentry~mcu": "swept darkblonde",
   "Contessa Valentina~mcu": "parted bob brown white-streak",
   "Star-Lord~mcu": "swept brown",
-  "Gamora~mcu": "middle long black pink-tips",
+  "Gamora~mcu": "middle long magenta",
   "Mantis~mcu": "middle long black",
   "Adam Warlock~mcu": "swept blonde",
   "Punisher~mcu": "short black",
@@ -2679,12 +2679,11 @@ const HAIR_STYLE = {
   "Rio Vidal": "middle long black",
   "Frigga": "middle wavy auburn",
   "Xialing": "bangs bob black",
-  "Arthur Harrow": "middle shoulder gray",
+  "Arthur Harrow": "swept orange",
   "G'iah": "middle long black",
   "Sylvie": "parted shoulder blonde",
   "Knull": "middle long white",
   "Photon": "curly black",
-  "He Who Remains": "buzz black",
   "Justin Hammer": "swept brown",
   "Fandral": "swept blonde",
   "Tombstone": "buzz white",
@@ -2699,13 +2698,13 @@ const HAIR_STYLE = {
   "Speed": "spiky white",
   "Franklin Richards": "swept black",
   "Falcon (Joaquin Torres)": "short black",
-  "Negasonic Teenage Warhead": "buzz black",
+  "Negasonic Teenage Warhead": "buzz auburn",
   "Sprite": "messy blonde",
   "Kraglin": "buzz brown",
 };
 const HAIR_TOPS = ["short", "parted", "swept", "slick", "buzz", "bangs", "spiky", "mohawk", "curly", "afro", "bun", "pompadour", "flattop", "messy", "undercut", "peak", "pixie", "sideshave", "puffs", "wings", "horned", "wild", "caesar", "balding", "cornrows", "flame", "beehive", "fauxhawk", "middle", "bowl", "crest", "liberty", "volume"];
 const HAIR_LENGTHS = ["bob", "long", "wavy", "ponytail", "braid", "twintails", "dreads", "curls", "mullet", "braids", "side", "windswept", "shoulder", "floor", "huge", "highpony", "flip", "jagged", "tendrils"];
-const HAIR_COLORS = { black: "#212529", brown: "#8b5a2b", auburn: "#9c3f1e", red: "#d9482b", orange: "#ff922b", blonde: "#ffd43b", white: "#f8f9fa", gray: "#adb5bd", green: "#40c057", darkgreen: "#1c6b34", darkblonde: "#b98a4a", blue: "#4c6ef5", purple: "#8b5cf6", pink: "#f06595" };
+const HAIR_COLORS = { black: "#212529", brown: "#8b5a2b", auburn: "#9c3f1e", red: "#d9482b", orange: "#ff922b", blonde: "#ffd43b", white: "#f8f9fa", gray: "#adb5bd", green: "#40c057", darkgreen: "#1c6b34", darkblonde: "#b98a4a", blue: "#4c6ef5", magenta: "#9b2a5e", purple: "#8b5cf6", pink: "#f06595" };
 function styleOf(name) { const w = (HAIR_STYLE[name] || "").split(" "), find = list => w.find(q => list.includes(q)) || "", top = find(HAIR_TOPS); return top ? [top, find(HAIR_LENGTHS), HAIR_COLORS[find(Object.keys(HAIR_COLORS))] || ""] : ["", "", ""]; }
 function extraOf(name) { const m = /(\w+)-(streak|temples|tips|half)\b/.exec(HAIR_STYLE[name] || ""); return m && HAIR_COLORS[m[1]] ? [HAIR_COLORS[m[1]], m[2]] : null; }
 const hairLine = (c, edge) => edge || (lightness(c) < 60 ? "rgba(255,255,255,0.28)" : "rgba(58,36,30,0.4)");
@@ -2788,6 +2787,7 @@ shield:(x,c)=>{x.fillStyle=c;x.beginPath();x.arc(24,10,13,0,TAU);x.fill();x.stro
 hammer:x=>{stroke(x,"#6b4a34",4,[22,-6],[22,24]);x.fillStyle="#868e96";x.fillRect(12,-15,20,10)},
 gun:x=>{x.fillStyle="#868e96";x.fillRect(16,8,18,5);x.fillRect(17,12,5,7)},
 claws:x=>{for(const s of[-1,1])for(let i=0;i<3;i++)stroke(x,"#e9ecef",2,[s*17,10+i*4],[s*30,5+i*4])}};
+const SHORT_CLAWS = new Set(["Black Panther", "Shuri", "Killmonger", "White Tiger", "White Fox", "Werewolf by Night", "Sabretooth", "Reptil"]);
 function drawWeapon(x, name) {
   // Every weapon is held in the hand; the left hand is a mirror of the right
   const outfit = getOutfit(name, hero(name)?.[2] || ""), gear = outfit.gear || [], rig = RIG;
@@ -2878,7 +2878,7 @@ function drawWeapon(x, name) {
     starshield: () => one(0, () => { [["#f4f5f7", 12.4], ["#c92a2a", 11], ["#f4f5f7", 8.2], ["#c92a2a", 6.8]].forEach(([c, r]) => { x.fillStyle = c; x.beginPath(); x.arc(2, 0, r, 0, TAU); x.fill(); }); x.fillStyle = "#ffffff"; x.beginPath(); for (let i = 0; i < 5; i++) { const q = i * 4 * Math.PI / 5 - Math.PI / 2; x.lineTo(2 + Math.cos(q) * 5.8, Math.sin(q) * 5.8); } x.closePath(); x.fill(); x.strokeStyle = INK; x.lineWidth = 0.9; x.beginPath(); x.arc(2, 0, 12.4, 0, TAU); x.stroke(); }),
     bands: () => two(0, () => { x.fillStyle = "rgba(255,226,110,0.4)"; x.beginPath(); x.arc(0, -5, 8.4 + 6 * rig.fire, 0, TAU); x.fill(); plate("#e0a92a", -5.2, -8.4, 10.4, 6.6, 1.6); stroke("#fff3b8", 1.2, [[-4.4, -7.2], [4.4, -7.2]]); cut("#ffffff", [[0, -8], [1, -6], [3, -5], [1, -4], [0, -2], [-1, -4], [-3, -5], [-1, -6]], 0); }),
     sandfist: () => one(0, () => { const w = Math.sin(rig.amb * 3) * 0.8; cut("#c99a4e", [[-5, -9], [-11, -3, -9, 5], [-7, 12, 1, 11.4], [10, 12, 10, 3], [11, -5, 5, -9]], 0.8); [-6.4, -2, 2.4, 6.6].forEach((q, i) => ball("#e3bd74", q, 7.4 + (i % 2) * 0.8, 3, 0)); x.fillStyle = "#a87a35"; [[-5, -4], [0, -6], [4, -2], [-2, 0], [6, -5], [2, 3], [-7, 2]].forEach(([a, b]) => { x.beginPath(); x.arc(a, b, 0.8, 0, TAU); x.fill(); }); x.fillStyle = "#dcb46a"; [[-6, 15], [-1, 17], [4, 14.4], [8, 18], [1, 21], [-4, 20]].forEach(([a, b], i) => { x.beginPath(); x.arc(a, b + w * (i % 2 ? 1 : -1), 1.1, 0, TAU); x.fill(); }); }),
-    claws: () => two(0, () => { [-3, 0, 3].forEach(q => { const u = q * 1.15, v = q * 1.5 + 4; cut("#a9b4bf", [[u - 1.6, 0.6], [u - 0.4, 9, v, 15.6], [u + 0.6, 8, u - 0.3, 0.6]]); cut("#f6f8fa", [[u - 0.3, 0.6], [u + 0.6, 8, v, 15.6], [u + 3.6, 8, u + 1.6, 0.6]]); }); }),
+    claws: () => SHORT_CLAWS.has(name) ? two(0, () => [-3.4, -1.1, 1.1, 3.4].forEach(q => { cut("#5d6875", [[q - 1.2, 1.4], [q - 0.9, 5, q + 0.7, 7.4], [q + 1.3, 4.6, q + 1.2, 1.4]], 0.4); cut("#eef2f6", [[q - 0.7, 1.6], [q - 0.4, 4.6, q + 0.6, 6.6], [q + 0.7, 4, q + 0.5, 1.6]], 0); })) : two(0, () => { [-3, 0, 3].forEach(q => { const u = q * 1.15, v = q * 1.5 + 4; cut("#a9b4bf", [[u - 1.6, 0.6], [u - 0.4, 9, v, 15.6], [u + 0.6, 8, u - 0.3, 0.6]]); cut("#f6f8fa", [[u - 0.3, 0.6], [u + 0.6, 8, v, 15.6], [u + 3.6, 8, u + 1.6, 0.6]]); }); }),
     batons: () => two(0.5, () => { stroke("#5e1518", 3.5, [[0, 0], [0, -16.4]]); stroke("#c0353a", 2.3, [[0, 0], [0, -16.4]]); stroke("#f0888b", 0.6, [[-0.6, -4], [-0.6, -15]]); plate("#8d98a5", -1.9, -17.8, 3.8, 1.8, 0.7); plate("#8d98a5", -1.9, -2.6, 3.8, 1.4, 0.5); wrap(-1.4, 5, 3.2, "#2b3038"); }),
     chain: () => one(0, () => { for (let i = 0; i < 10; i++) { const t = i / 9, a = 1 + t * 13, b = Math.sin(t * 5.2) * 9 - t * 12; x.save(); x.translate(a, b); x.rotate(i % 2 ? 0.5 : 1.7); [["#48525e", 1.9], [i % 2 ? "#c3ccd6" : "#8d98a5", 1]].forEach(([q, w]) => { x.strokeStyle = q; x.lineWidth = w; x.beginPath(); x.ellipse(0, 0, 2.9, i % 2 ? 1.7 : 1.1, 0, 0, TAU); x.stroke(); }); x.restore(); } }),
     cards: () => one(0, () => [-0.35, 0.1, 0.55].forEach((q, i) => { x.save(); x.rotate(q); x.fillStyle = "rgba(0,0,0,0.28)"; x.beginPath(); x.roundRect(-3.4, -17.6, 8.2, 12.4, 1); x.fill(); x.fillStyle = "#f7f3e8"; x.strokeStyle = "#a79f8c"; x.lineWidth = 0.5; x.beginPath(); x.roundRect(-4, -18, 8.2, 12.4, 1); x.fill(); x.stroke(); const r = i % 2 ? "#2b3038" : "#b3262a"; x.strokeStyle = r; x.lineWidth = 0.4; x.strokeRect(-3, -17, 6.2, 10.4); cut(r, [[0.1, -14.8], [2, -11.8], [0.1, -8.8], [-1.8, -11.8]], 0); x.restore(); })),
@@ -3512,6 +3512,9 @@ const addStyles = (d, raw) => {
 // Brows: flat angry arch raised sad soft (+ thick or thin). Eyes: narrow wide lash tired. Mouth: smile grin smirk firm frown sneer pout.
 // Extras: lips old stubble freckles blush cheeks, scar left, scar right
 const FACES = {
+  "He Who Remains~mcu": "raised,wide,grin",
+  "Arthur Harrow~mcu": "soft,narrow,smile,old",
+  "Classic Loki~mcu": "flat,tired,frown,old",
   "Captain America": "flat,firm",
   "Thor": "flat thick,smirk",
   "Hulk": "angry thick,sneer",
@@ -3679,7 +3682,7 @@ const FACES = {
   "Wiccan": "soft thick,firm",
   "Speed": "raised,grin",
   "Sylvie": "angry,lash,sneer,lips",
-  "He Who Remains": "raised,wide,grin",
+  "He Who Remains": "tired,narrow,frown,old",
   "Franklin Richards": "soft,wide,grin,blush",
   "Yondu": "angry thick,sneer",
   "Attuma": "angry thick,frown",
@@ -3703,7 +3706,7 @@ const FACES = {
   "Rio Vidal": "arch",
   "Justin Hammer": "raised,grin",
   "Aldrich Killian": "arch,smirk",
-  "Arthur Harrow": "soft,narrow,smile,*old",
+  "Arthur Harrow": "angry,narrow,sneer",
   "Melina Vostokoff": "flat,lash,firm,lips",
   "Xialing": "flat,lash,smirk",
   "Tombstone": "angry thick",
@@ -3816,7 +3819,7 @@ const FACES = {
 const FACE_READ = new Map();
 function faceOf(who, mcu) {
   const id = who + mcu; if (FACE_READ.has(id)) return FACE_READ.get(id);
-  const raw = Object.hasOwn(FACES, who) ? FACES[who] : "", w = raw.split(",").filter(q => mcu || q[0] !== "*").join(" ").replace(/\*/g, "").split(" "), has = q => w.includes(q), pick = l => l.find(has) || "";
+  const raw = mcu && FACES[who + "~mcu"] || (Object.hasOwn(FACES, who) ? FACES[who] : ""), w = raw.split(",").filter(q => mcu || q[0] !== "*").join(" ").replace(/\*/g, "").split(" "), has = q => w.includes(q), pick = l => l.find(has) || "";
   const f = raw && { brow: pick(["flat", "angry", "arch", "raised", "sad", "soft"]), weight: has("thick") ? 2.1 : has("thin") ? 0.9 : 1.4, mouth: pick(["smile", "grin", "smirk", "firm", "frown", "sneer", "pout"]), side: has("left") ? -1 : 1, has };
   FACE_READ.set(id, f); return f;
 }
@@ -4028,6 +4031,7 @@ ART["Punisher"] = d => {
   d.torso("#16181d");
   d.shape("#f4f5f7", "M-8 -10Q0 -15 8 -10Q9 -4 5 -1.4L4.4 7L2.6 2L1.4 8L0 2L-1.4 8L-2.6 2L-4.4 7L-5 -1.4Q-9 -4 -8 -10Z");
   d.shape2("#16181d", "M-1.4 -5L-6 -7.6L-5.6 -3.4L-2.4 -2.8Z");
+  d.belt("#f4f5f7", "#f4f5f7");
   d.arms("#16181d");
   d.head("#f0cba4");
   d.hair("#212529", "short");
@@ -4861,15 +4865,14 @@ ART["Invisible Woman"] = d => {
 };
 // Jessica Jones: black leather jacket, gray scarf, jeans.
 ART["Jessica Jones"] = d => {
-  d.legs("#4a6590");
-  d.torso("#8d939e");
-  d.suit("#23262e", "vest");
-  d.line2("#c3ccd6", 0.9, "M-5.4 -6L-4.6 4");
+  d.legs("#6f93c4");
+  d.torso("#f4f5f7");
+  d.suit("#3a2c26", "vest");
   d.belt("#3a2a20", "#c3ccd6");
-  d.arms("#23262e");
-  d.shape("#9aa0aa", "M-8.6 -14Q0 -9 8.6 -14L9 -9.6Q0 -5 -9 -9.6Z");
+  d.arms("#3a2c26");
+  d.shape("#e6ddd0", "M-10.6 -14.6Q0 -9 10.6 -14.6L11 -9.4Q0 -4.6 -11 -9.4Z");
   d.head("#f0cba4");
-  d.hair("#1a1a1a", "short");
+  d.hair("#6b3f22", "short");
   d.face("#1a1a1a");
 };
 
@@ -5202,7 +5205,7 @@ ART["Wolverine"] = d => {
 };
 // Black Panther: sleek black vibranium suit with a silver claw necklace.
 ART["Black Panther"] = d => {
-  d.legs("#1b1e27");
+  d.cape("#3a4152"); d.legs("#1b1e27");
   d.torso("#1b1e27");
   d.line("#c3ccd6", 1.1, "M-9 -13Q0 -3 9 -13");
   d.shape2("#e4e9ee", "M-6.4 -9.6L-6 -5.6L-4.4 -7.8ZM-3.4 -7.4L-2.4 -3.6L-1.4 -6.6Z");
@@ -6430,16 +6433,16 @@ ART["Drax"] = d => {
 };
 // Gamora: green skin, black armor, dark hair with magenta tips, blade.
 ART["Gamora"] = d => {
-  d.legs("#1f2228");
-  d.torso("#23262e");
-  d.line2("#8d98a5", 1.2, "M-9 -13L-2 -2L-6 9");
-  d.shape("#5aa04f", "M-3.4 -13L0 -7L3.4 -13Z");
-  d.belt("#1a1a1a", "#c3ccd6");
-  d.arms("#23262e");
+  d.legs("#23262e");
+  d.torso("#4fa85a");
+  d.shape("#1b1e25", "M-9 -9Q-4.6 -11.4 0 -8Q4.6 -11.4 9 -9V9H-9Z");
+  d.line("#c3ccd6", 1, "M-7 -9.4L-3 -2L0 -7.6L3 -2L7 -9.4");
+  d.shape("#1f7a6c", "M-13 4H13V9H-13Z");
+  d.belt("#8d98a5", "#f4f5f7");
+  d.arms("#4fa85a");
   d.head("#4fa85a");
   d.hair("#1a1a1a", "short");
-  d.line2("#c9d9a0", 1, "M-8.6 -21Q-6 -21.6 -5.4 -18");
-  d.line("#c9d9a0", 0.9, "M0 -32V-28.6");
+  d.shape2("#f0d84a", "M-1.2 -25.4Q-3.4 -28 -6.6 -25.6L-7.6 -20.4L-5.6 -21.6Q-3.2 -20.6 -1.2 -22.6Z");
   d.face("#1a1a1a");
 };
 // Mantis: antennae, violet-blue leotard, dark bob.
@@ -7915,13 +7918,15 @@ ART["Sylvie"] = d => {
 
 // He Who Remains: purple robe over a dark tunic, gold time emblem, clock behind him.
 ART["He Who Remains"] = d => {
-  d.legs("#2a1a3a"); d.skirt("#4a2a86"); d.torso("#1f2a24");
-  d.suit("#5a34a3", "vest"); d.line2("#2b1a55", 1, "M-10 -11L-8 -8L-10 -5L-8 -2L-10 1");
-  d.oval("#e0b840", 0, -5, 3.6); d.oval("#fff3b0", 0, -5, 2.3); d.line("#4a3a10", 0.8, "M0 -6.6V-5L1.2 -4.4");
-  d.arms("#5a34a3"); d.collar("#5a34a3"); d.head("#7a4a2c");
-  d.hair("#1a1a1a", "short");
-  d.beard("#1a1a1a", "goatee"); d.line2("#1a1a1a", 1.1, "M-.4 -19.6Q-3 -20 -3.6 -17.4");
-  d.eyes("#ffffff"); d.line("#3a1c10", 1, "M-1.6 -18.4H1.6");
+  d.legs("#2a3a30"); d.skirt("#2f6a4a"); d.torso("#2f6a4a");
+  d.suit("#4a2a86", "robe"); d.line2("#d9b860", 1, "M-9 -11L-7 8");
+  d.oval("#e0b840", 0, -4, 3.2); d.oval("#fff3b0", 0, -4, 2);
+  d.arms("#4a2a86"); d.collar("#d9b860"); d.head("#ecd9a8");
+  d.line("#a88a58", 0.9, "M-5 -30.6Q0 -29.4 5 -30.6M-4.4 -28.8Q0 -27.8 4.4 -28.8");
+  d.line2("#a88a58", 0.9, "M-6.6 -21Q-5 -18.6 -5.6 -15.6M-3 -20.4Q-4 -18.8 -3.8 -17");
+  d.shape2("#f4f5f7", "M-1.4 -26.4Q-4 -29.4 -9.6 -27.6L-11 -25.4Q-5 -27 -1.6 -25Z");
+  d.shape2("#f4f5f7", "M-9.6 -24Q-12.4 -20 -11 -14L-8.6 -17Z");
+  d.face("#1a1a1a");
 };
 
 // Franklin Richards: black Future Foundation-style suit, blue collar, F emblem, dark quiff.
@@ -8005,17 +8010,15 @@ ART["Cassie Lang"] = d => {
 // Negasonic Teenage Warhead: shaved head, dark lipstick, studded leather, blazing energy.
 ART["Negasonic Teenage Warhead"] = d => {
   d.legs("#1f2228");
-  d.torso("#23262e");
-  d.shape("#f4d8c8", "M-13 0H13V4H-13Z");
-  d.line2("#c3ccd6", 1.4, "M-9 -9h.01M-7 -6h.01M-9 -4h.01");
-  d.belt("#c3ccd6", "#1a1a1a");
-  d.arms("#23262e");
-  d.collar("#1a1a1a", true);
+  d.torso("#f4d8c8");
+  d.shape("#1f2228", "M-13 -13H13V-4.6H-13Z");
+  d.shape("#8a6a3a", "M-13 -13L-6 -13L-8 9H-13ZM13 -13L6 -13L8 9H13Z");
+  d.belt("#1a1a1a", "#c3ccd6");
+  d.arms("#8a6a3a");
+  d.collar("#8a6a3a", true);
   d.head("#f4d8c8");
-  d.hair("#1a1a1a", "buzz");
-  d.line2("#1a1a1a", 1.2, "M-6.4 -21.6L-1.6 -21.8");
+  d.hair("#b0543a", "buzz");
   d.face("#1a1a1a");
-  d.mouth("#3a1030");
 };
 
 // Gilgamesh: towering Eternal in burnished armor and full steel helm.
@@ -8229,10 +8232,15 @@ ART["Aldrich Killian"] = d => {
 
 // Arthur Harrow: maroon robes, graying shoulder-length hair, crocodile staff.
 ART["Arthur Harrow"] = d => {
-  d.legs("#4a3a30"); d.skirt("#5f2329"); d.torso("#7a2f36");
-  d.line("#4a1a20", 1, "M0 -13V9"); d.line("#e0c9a0", 1.2, "M0 -10h.01M0 -6h.01M0 -2h.01");
+  d.legs("#3f3a36");
+  d.torso("#b8343a");
+  d.line("#6a161c", 1, "M-9 -8Q-6 -2 -9 6M9 -8Q6 -2 9 6M0 -8V-2");
+  d.shape("#f0c8a0", "M-4 -13L0 -6.6L4 -13Z");
   d.belt("#4a3a2a", "#c0a040");
-  d.arms("#7a2f36"); d.collar("#5f2329"); d.head("#e0b894");
+  d.arms("#b8343a");
+  d.head("#f0c8a0");
+  d.hair("#d9682b", "short");
+  d.beard("#d9682b");
   d.face("#1a1a1a");
 };
 
@@ -8424,12 +8432,14 @@ ART["Rocket"] = d => {
 };
 // Winter Soldier: steel left arm with a red star, tactical vest.
 ART["Winter Soldier"] = d => {
-  d.legs("#212529"); d.torso("#2b3036");
-  d.suit("#16181d", "plates"); d.line2("#6b7682", 1.4, "M-8.6 -13L-7 4");
-  d.belt("#4b5563", "#c0c0c0");
-  d.arms("#2b3036", "#c3ccd6"); d.head("#f1c27d");
+  d.legs("#14161b"); d.torso("#1b1e25");
+  d.suit("#2b303a", "plates"); d.line("#c3ccd6", 1.2, "M4 -13L-1 9");
+  d.belt("#c3ccd6", "#8d98a5");
+  d.arms("#1b1e25", "#c3ccd6"); d.head("#f1c27d");
   d.hair("#212529", "short");
-  d.face("#1a1a1a");
+  d.shape2("#14161b", "M0 -26.4Q-5 -28.4 -10 -26L-9.4 -22.4Q-5 -20 -1.4 -22.4L0 -23.6Z");
+  d.lenses("#ffffff", 2.4, 1.4, 0.2);
+  d.mouth("#1a1a1a");
 };
 // Lady Bullseye: white suit with black seams, a red target around one eye, black hair in a bun.
 ART["Lady Bullseye"] = d => {
@@ -8849,17 +8859,17 @@ ART["Fantomex"] = d => {
 // ---- MCU looks ----
 // Captain America (MCU): Steve Rogers in the Endgame suit: navy scale, striped middle, painted-on wings.
 ART["Captain America~mcu"] = d => {
-  d.legs("#1f2f5a");
-  d.torso("#23407f");
-  d.line("#4a68a8", 0.9, "M-12 -10H12M-12 -7.4H12M-12 -4.8H12");
+  d.legs("#18233f");
+  d.torso("#1f3058");
+  d.line("#3a5080", 0.9, "M-12 -10H12M-12 -7.4H12M-12 -4.8H12");
   d.shape("#e9ecf1", "M-7 -1H7V9H-7Z");
   d.line("#b3242f", 2.2, "M-4.6 -1V9M0 -1V9M4.6 -1V9");
   d.star("#f4f5f7", 0, -6.4, 4.8);
-  d.line2("#6b4a30", 1.8, "M-9 -13L-8 6");
+  d.line2("#7a5030", 2.4, "M-9.4 -13L-8 7M-13 -3H-8.6");
   d.belt("#6b4a30", "#c3ccd6");
-  d.arms("#23407f");
+  d.arms("#1f3058");
   d.head("#f0cba4");
-  d.helmet("#23407f", "open");
+  d.helmet("#1f3058", "open");
   d.text("#ffffff", "A", 0, -29.2, 6.8);
   d.line2("#e9ecf1", 1.3, "M-10.6 -28L-7.4 -26.4M-10.8 -26L-7.6 -24.8");
   d.face("#1a1a1a");
@@ -8899,11 +8909,11 @@ ART["Thor~mcu"] = d => {
 };
 // Hulk (MCU): deep green giant in torn dark shorts.
 ART["Hulk~mcu"] = d => {
-  d.legs("#4f8a3f");
+  d.legs("#5a4a72");
   d.torso("#4f8a3f");
   d.suit("#2a5a24", "muscles");
-  d.suit("#3a3446", "shorts");
-  d.line("#221f2e", 1.2, "M-12 8L-9 5L-7 8L-4 5M12 8L9 5L7 8L4 5");
+  d.suit("#5a4a72", "shorts");
+  d.line("#332a45", 1.4, "M-11 4.6H11");
   d.arms("#4f8a3f");
   d.head("#4f8a3f");
   d.hair("#1a1a1a", "short");
@@ -8960,14 +8970,14 @@ ART["Scarlet Witch~mcu"] = d => {
 };
 // Spider-Man (MCU): sleek red and blue suit with black piping and expressive eyes.
 ART["Spider-Man~mcu"] = d => {
-  d.legs("#2b3f8f");
+  d.legs("#181a21");
   d.torso("#c01f2c");
-  d.suit("#2b3f8f", "sides");
-  d.line2("#16181f", 1.2, "M-8.4 -13Q-4.4 -2 -7.4 9");
+  d.suit("#181a21", "sides");
   d.webs("#5a0a14");
-  d.spider("#16181f", -5, 0.7);
-  d.belt("#16181f", "#c01f2c");
+  d.spider("#f4f5f7", -5, 0.8);
+  d.belt("#c01f2c", "#181a21");
   d.arms("#c01f2c");
+  d.line2("#181a21", 3, "M-17.8 -1.4H-11.2");
   d.head("#c01f2c");
   d.webs("#5a0a14");
   d.lenses("#16181f", 4.1, 3.3, 0.4);
@@ -9122,15 +9132,18 @@ ART["Ant-Man~mcu"] = d => {
 };
 // Loki (MCU): slicked black hair, dark leather, green and gold, twin daggers.
 ART["Loki~mcu"] = d => {
-  d.cape("#23563a");
-  d.legs("#16181f");
-  d.torso("#1c2420");
-  d.suit("#2f6b45", "robe");
-  d.line2("#c9a24a", 1.5, "M-11 -11L-6 -4L-9 6");
-  d.belt("#16181f", "#c9a24a");
-  d.arms("#1c2420");
+  d.cape("#1f5234");
+  d.legs("#14161b");
+  d.torso("#1a1c20");
+  d.suit("#23563a", "lapels");
+  d.shape2("#c9a24a", "M-13 -13.4L-6.4 -13.4L-3.4 -5.6L-5.6 -4.4L-9.4 -10.4L-13 -9.4Z");
+  d.line2("#c9a24a", 1.3, "M-5 -3.6L-8 8M-2.2 -1L-3.4 7");
+  d.belt("#2a2118", "#c9a24a");
+  d.arms("#1a1c20");
+  d.shape2("#b8903c", "M-18 -1.4H-11.2L-11.6 4.4H-17.6Z");
+  d.line2("#7a5c1e", 0.8, "M-17.4 0.6H-11.6M-17.4 2.6H-11.6");
   d.pads("#c9a24a");
-  d.collar("#2f6b45", true);
+  d.collar("#23563a", true);
   d.head("#f8e0cb");
   d.hair("#1a1a1a", "short");
   d.face("#1a1a1a");
@@ -9526,11 +9539,12 @@ ART["Star-Lord~mcu"] = d => {
 // Gamora (MCU): green skin with silver markings, magenta-tipped hair, black leather, Godslayer sword.
 ART["Gamora~mcu"] = d => {
   d.legs("#1f1c26");
-  d.torso("#2b2533");
-  d.line2("#6b2f55", 1.6, "M-9 -13L-3 -3L-7 9");
+  d.torso("#481a30");
+  d.line2("#7a3050", 1.6, "M-9 -13L-3 -3L-7 9");
   d.shape("#5a9a5a", "M-3.4 -13L0 -6L3.4 -13Z");
+  d.line("#7a3050", 1, "M0 -6V9");
   d.belt("#1a1a1a", "#c3ccd6");
-  d.arms("#2b2533");
+  d.arms("#481a30");
   d.head("#5a9a5a");
   d.hair("#2a1420", "short");
   d.line2("#d9e4d4", 1.1, "M-9 -22.6Q-6.4 -22 -6 -18.4");
@@ -9555,15 +9569,16 @@ ART["Nebula~mcu"] = d => {
 };
 // Rocket (MCU): gray-brown raccoon in the Guardians' navy and red uniform.
 ART["Rocket~mcu"] = d => {
-  d.legs("#23304f");
-  d.torso("#2f4060");
-  d.suit("#9a2a28", "sides");
+  d.legs("#2b2d33");
+  d.torso("#3a3d45");
+  d.shape("#a8452e", "M-13 -13H13L11 -6H-11Z");
+  d.line2("#a8452e", 2.4, "M-9.6 -5V9");
   d.line("#d9b04a", 1, "M-3 -8L0 -4.6L3 -8L1.4 -2H-1.4Z");
   d.belt("#3a2a20", "#c3ccd6");
   d.arms("#7d6a58");
-  d.pads("#9a2a28");
-  d.head("#8a7663");
-  d.shape2("#5c4d40", "M-3.4 -32L-9.6 -42L-11.4 -28Z");
+  d.pads("#a8452e");
+  d.head("#a08f7c");
+  d.shape2("#6e6258", "M-3.4 -32L-9.6 -42L-11.4 -28Z");
   d.shape2("#cbb8a4", "M-5.8 -33L-9 -38.4L-9.8 -30.6Z");
   d.shape2("#e4dacb", "M-1.4 -27Q-6 -32 -10.4 -27.6L-9 -26Q-5.4 -29 -1.4 -25.6Z");
   d.shape2("#2f2823", "M-.8 -25.4Q-5 -28.6 -10 -25.2L-12.4 -19.6L-8 -20.4Q-3.4 -19.4 -.8 -22Z");
@@ -9672,12 +9687,12 @@ ART["Daredevil~mcu"] = d => {
 };
 // Punisher (MCU): battered black tactical vest with a sprayed white skull.
 ART["Punisher~mcu"] = d => {
-  d.legs("#1f2228");
+  d.legs("#2f3238");
   d.torso("#24272e");
-  d.shape("#2f343d", "M-9 -13H9V6H-9Z");
-  d.shape("#dfe3e8", "M-6.6 -10Q0 -14 6.6 -10Q7.6 -4.6 4 -2.6L3.6 5L2 1L1.2 6L0 1L-1.2 6L-2 1L-3.6 5L-4 -2.6Q-7.6 -4.6 -6.6 -10Z");
-  d.shape2("#24272e", "M-1.2 -5.6L-5 -7.6L-4.6 -4L-2 -3.4Z");
-  d.line2("#14161a", 1.6, "M-7.4 -13V-10");
+  d.shape("#3a3f48", "M-9 -13H9V8H-9Z");
+  d.shape("#a4a9ae", "M-6.6 -10.6Q0 -14 6.6 -10.6Q7.6 -5.6 4 -3.4V-1.6H-4V-3.4Q-7.6 -5.6 -6.6 -10.6Z");
+  d.shape2("#24272e", "M-1.2 -6.2L-5 -8.2L-4.6 -4.6L-2 -4Z");
+  d.shape("#a4a9ae", "M-6 0H-3V6H-6ZM-1.5 0H1.5V6H-1.5ZM3 0H6V6H3Z");
   d.belt("#14161a", "#5b6672");
   d.arms("#1c1e24");
   d.head("#e0b48c");
@@ -11992,16 +12007,16 @@ ART["Jane Foster~mcu"] = d => {
 };
 // Captain Carter (MCU): navy tactical suit with a Union Jack chest, brown waves.
 ART["Captain Carter~mcu"] = d => {
-  d.legs("#1c2a4a");
-  d.torso("#23386a");
-  d.shape("#f4f5f7", "M-9 -11H9V-1H-9Z");
-  d.line("#c4222a", 1.9, "M0 -11V-1M-9 -6H9");
-  d.line2("#c4222a", 0.9, "M-8.6 -10.6L-2 -7M-8.6 -1.4L-2 -5");
-  d.line2("#23386a", 1, "M-6.6 -10.8L-2 -8.4M-6.6 -1.2L-2 -3.6");
+  d.legs("#16203c");
+  d.torso("#1b2a50");
+  d.shape("#c4222a", "M-13 -13H13L11 -9.4L4 -6L0 -9L-4 -6L-11 -9.4Z");
+  d.line("#f4f5f7", 1, "M-12 -8.8L-4 -4.8L0 -7.8L4 -4.8L12 -8.8");
+  d.line2("#0f1730", 1.2, "M-7 -4L-5 8");
   d.belt("#5a3a24", "#c3ccd6");
-  d.arms("#23386a");
-  d.line2("#c4222a", 1.8, "M-17.6 -1H-11.4");
-  d.collar("#1c2a4a", true);
+  d.arms("#1b2a50");
+  d.line2("#c4222a", 2, "M-17.6 -2H-11.4M-17.6 1.4H-11.4");
+  d.pads("#16203c");
+  d.collar("#c4222a", true);
   d.head("#f0cba4");
   d.hair("#5a3422", "parted");
   d.face("#1a1a1a");
@@ -12280,19 +12295,20 @@ ART["Aneka~mcu"] = d => {
 };
 // Classic Loki (MCU): aging variant in the bright yellow and green comic costume with tall soft horns.
 ART["Classic Loki~mcu"] = d => {
-  d.cape("#e0b020");
-  d.legs("#2f8a3a");
-  d.torso("#2f8a3a");
-  d.shape("#e8bc28", "M-13 -13H13L10 -5L7 -8L3.6 -1L0 -6L-3.6 -1L-7 -8L-10 -5Z");
-  d.belt("#e8bc28", "#2f8a3a");
-  d.arms("#2f8a3a");
-  d.head("#f0cba4");
-  d.horns("#e8bc28", "long");
-  d.shape("#e8bc28", "M-11.4 -14Q-13.4 -37 0 -37.4Q13.4 -37 11.4 -14L7.4 -12.4Q9 -28.6 0 -29Q-9 -28.6 -7.4 -12.4Z");
-  d.line("#9a6e0c", 1, "M0 -37V-29M-11 -27Q-8 -33 -4 -34.6");
-  d.line("#c99a78", 0.8, "M-3.6 -27.4Q0 -26.6 3.6 -27.4");
-  d.line2("#c99a78", 0.9, "M-6 -20.4L-4.4 -17M-7 -22L-5.6 -21.4");
-  d.line2("#b8b0a4", 1.3, "M-5.4 -27L-1.8 -26.4");
+  d.cape("#d9a92a");
+  d.legs("#2a6e34");
+  d.torso("#2a6e34");
+  d.belt("#e8bc28", "#a8803a");
+  d.arms("#2a6e34");
+  d.shape("#edc02c", "M-14 -13.6H14L12.6 -4L9 -7.6L7 1.6L3.4 -4.4L0 5L-3.4 -4.4L-7 1.6L-9 -7.6L-12.6 -4Z");
+  d.line("#b08418", 0.9, "M-10 -11.4Q0 -7.4 10 -11.4");
+  d.head("#e8bc9a");
+  d.horns("#8f6a2c", "long");
+  d.shape("#edc02c", "M-11.4 -14Q-13.4 -37 0 -37.4Q13.4 -37 11.4 -14L6.6 -12Q9.4 -28.6 0 -29Q-9.4 -28.6 -6.6 -12Z");
+  d.shape("#8f6a2c", "M-11.6 -26.6Q-11.4 -38 0 -38.2Q11.4 -38 11.6 -26.6Q8 -31.6 0 -31.6Q-8 -31.6 -11.6 -26.6Z");
+  d.line("rgba(255,240,190,0.55)", 1, "M-7.6 -33.6Q-4 -36.4 0 -36.4");
+  d.line2("#a87552", 1, "M-6 -20.6Q-4.6 -19 -4.6 -16.6M-7.4 -22L-6 -21.2M-2.6 -20.4L-3.4 -18");
+  d.line("#a87552", 0.8, "M-3.4 -27.8Q0 -27 3.4 -27.8");
   d.face("#1a1a1a");
 };
 // Yellowjacket (MCU): black and yellow shrinking suit, sleek helmet with glowing amber lenses.
